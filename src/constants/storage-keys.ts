@@ -1,5 +1,5 @@
 export const STORAGE_KEYS = {
-  authToken: 'cms.auth.token',
-  authUser: 'cms.auth.user',
+  /** Full AuthSession JSON (token + user identity). */
+  authSession: 'cms.auth.session',
   lastSyncAt: 'cms.sync.lastAt',
 } as const

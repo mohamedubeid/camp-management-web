@@ -58,8 +58,10 @@ Status: **mostly done**
 
 ### Follow-ups in this phase
 
-- [ ] Demo login that works **while online** when the API is down (don’t require Chrome Offline)
-- [ ] Ensure `camp_management` IndexedDB opens on first authenticated session
+- [x] Ensure `camp_management` IndexedDB opens on first authenticated session
+- [x] Persistent Sanctum session (first login online; reopen offline without API)
+- [x] Auto-sync when logged in + online + valid token
+- [x] Soft 401 (keep local data, pause sync, re-login to resume)
 
 ---
 
@@ -69,11 +71,13 @@ Status: **current focus**
 
 Goal: a demable product with no Laravel.
 
-### 2.1 Mock authentication
+### 2.1 Authentication
 
-- [ ] Reliable local/demo sign-in without Network → Offline
-- [ ] Persist session across refresh
-- [ ] Logout clears session
+- [x] First login requires internet (Laravel Sanctum)
+- [x] Persist session across refresh / reopen (no server call on startup)
+- [x] Logout clears local auth session
+- [x] Auto-sync when online with valid token (+ Sync Now)
+- [x] Soft 401 keeps IndexedDB data
 
 ### 2.2 Core CRUD (via services only)
 
@@ -120,9 +124,10 @@ Goal: a demable product with no Laravel.
 
 ## Phase 4 — Synchronization
 
-- [ ] Real login replaces mock when API is available
+- [x] Soft 401 + auto-sync when online with valid token (client-side)
+- [ ] Real login against Laravel (requires API running)
 - [ ] Initial pull (download server snapshot into Dexie)
-- [ ] Push pending `sync_queue` operations
+- [ ] Push pending `sync_queue` operations (endpoints)
 - [ ] Mark local rows `synced` / handle failures
 - [ ] Conflict policy (if needed; start simple: last-write or server-wins)
 - [ ] Keep UI usable when API is down (queue + retry)
@@ -131,7 +136,7 @@ Goal: a demable product with no Laravel.
 
 ## Suggested build order (Phase 2)
 
-1. Fix mock auth for online-without-API demos  
+1. [x] Persistent auth + auto-sync (no demo login)  
 2. Camps + sections UI  
 3. Families + people UI (including head-of-household flow)  
 4. Lookups + person health links  

@@ -11,7 +11,7 @@ export function ProtectedRoute() {
   const hydrate = useAuthStore((state) => state.hydrate)
 
   useEffect(() => {
-    if (!isHydrated) hydrate()
+    if (!isHydrated) void hydrate()
   }, [hydrate, isHydrated])
 
   if (!isHydrated) {

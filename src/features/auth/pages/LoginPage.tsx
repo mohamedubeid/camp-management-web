@@ -9,14 +9,17 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const hasToken = useAuthStore((state) => state.hasToken)
+  const needsReauth = useAuthStore((state) => state.needsReauth)
   const login = useAuthStore((state) => state.login)
 
-  const [email, setEmail] = useState('manager@camp.local')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState('admin@camp.test')
+  const [password, setPassword] = useState('password')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  if (isAuthenticated) {
+  // Already signed in with a valid token — go to the app.
+  if (isAuthenticated && hasToken && !needsReauth) {
     return <Navigate to={ROUTES.dashboard} replace />
   }
 
@@ -49,7 +52,9 @@ export function LoginPage() {
             Camp Management
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sign in to manage families and people offline-first.
+            {needsReauth
+              ? 'Sign in again to resume synchronization. Your local data is safe.'
+              : 'Internet is required for the first sign-in. After that, you can work offline.'}
           </p>
         </div>
 
@@ -58,6 +63,7 @@ export function LoginPage() {
           <input
             type="email"
             required
+            autoComplete="username"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -69,6 +75,7 @@ export function LoginPage() {
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"

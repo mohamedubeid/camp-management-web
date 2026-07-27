@@ -1,49 +1,75 @@
 import { create } from 'zustand'
 
 import { authService, type AuthSession } from '@/services/auth.service'
+import { syncEngine } from '@/sync'
 
 interface AuthState {
-  token: string | null
-  user: AuthSession['user'] | null
+  session: AuthSession | null
+  /** True when a local session exists (token optional — offline use after 401). */
   isAuthenticated: boolean
+  /** True when a Sanctum token is present and sync may run. */
+  hasToken: boolean
+  /** Token was rejected; user must sign in again before sync. Local data kept. */
+  needsReauth: boolean
   isHydrated: boolean
-  hydrate: () => void
+  hydrate: () => Promise<void>
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  handleUnauthorized: () => void
+}
+
+function derive(session: AuthSession | null) {
+  return {
+    session,
+    isAuthenticated: Boolean(session?.userId),
+    hasToken: Boolean(session?.token),
+    needsReauth: Boolean(session && !session.token),
+  }
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  user: null,
+  session: null,
   isAuthenticated: false,
+  hasToken: false,
+  needsReauth: false,
   isHydrated: false,
 
-  hydrate: () => {
+  hydrate: async () => {
     const session = authService.getStoredSession()
+    if (session) {
+      await authService.ensureLocalDatabase()
+    }
+
     set({
-      token: session?.token ?? null,
-      user: session?.user ?? null,
-      isAuthenticated: Boolean(session?.token),
+      ...derive(session),
       isHydrated: true,
     })
   },
 
   login: async (email, password) => {
     const session = await authService.login({ email, password })
+    syncEngine.resumeAfterLogin()
     set({
-      token: session.token,
-      user: session.user,
-      isAuthenticated: true,
+      ...derive(session),
       isHydrated: true,
     })
+    // Resume auto-sync after a successful (re)login.
+    void syncEngine.run({ reason: 'login' })
   },
 
   logout: async () => {
+    syncEngine.pause('logout')
     await authService.logout()
     set({
-      token: null,
-      user: null,
-      isAuthenticated: false,
+      ...derive(null),
+    })
+  },
+
+  handleUnauthorized: () => {
+    const session = authService.invalidateToken()
+    syncEngine.pause('unauthorized')
+    set({
+      ...derive(session),
     })
   },
 }))

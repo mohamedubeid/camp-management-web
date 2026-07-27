@@ -7,11 +7,15 @@ interface AppState {
   syncStatus: SyncEngineStatus
   pendingSyncCount: number
   lastSyncAt: string | null
+  syncPausedForAuth: boolean
+  lastSyncError: string | null
   setOnline: (isOnline: boolean) => void
   setSyncState: (payload: {
     syncStatus: SyncEngineStatus
     pendingSyncCount: number
     lastSyncAt?: string | null
+    syncPausedForAuth?: boolean
+    lastSyncError?: string | null
   }) => void
 }
 
@@ -20,6 +24,8 @@ export const useAppStore = create<AppState>((set) => ({
   syncStatus: 'idle',
   pendingSyncCount: 0,
   lastSyncAt: null,
+  syncPausedForAuth: false,
+  lastSyncError: null,
   setOnline: (isOnline) => set({ isOnline }),
   setSyncState: (payload) =>
     set((state) => ({
@@ -29,5 +35,13 @@ export const useAppStore = create<AppState>((set) => ({
         payload.lastSyncAt === undefined
           ? state.lastSyncAt
           : payload.lastSyncAt,
+      syncPausedForAuth:
+        payload.syncPausedForAuth === undefined
+          ? state.syncPausedForAuth
+          : payload.syncPausedForAuth,
+      lastSyncError:
+        payload.lastSyncError === undefined
+          ? state.lastSyncError
+          : payload.lastSyncError,
     })),
 }))

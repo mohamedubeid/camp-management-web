@@ -29,4 +29,9 @@ export interface SyncQueueItem {
   status: SyncQueueStatus
 }
 
-export type SyncEngineStatus = 'idle' | 'syncing' | 'error'
+export type SyncEngineStatus =
+  | 'idle'
+  | 'syncing'
+  | 'error'
+  | 'auth_required'
+  | 'paused'
