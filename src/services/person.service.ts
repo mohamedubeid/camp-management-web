@@ -1,3 +1,4 @@
+import { familyRepository } from '@/repositories/family.repository'
 import {
   personRepository,
   type PersonInput,
@@ -10,5 +11,28 @@ export const personService = {
   create: (input: PersonInput) => personRepository.create(input),
   update: (id: string, patch: Partial<PersonInput>) =>
     personRepository.update(id, patch),
-  softDelete: (id: string) => personRepository.softDelete(id),
+
+  async softDelete(id: string): Promise<void> {
+    const person = await personRepository.getById(id)
+    if (!person || person.deletedAt) return
+
+    await personRepository.softDelete(id)
+
+    const family = await familyRepository.getById(person.familyId)
+    if (family?.headPersonId === id) {
+      await familyRepository.update(family.id, { headPersonId: null })
+    }
+  },
+
+  async createAndMaybeSetHead(
+    input: PersonInput,
+    setAsHead: boolean,
+  ): Promise<void> {
+    const person = await personRepository.create(input)
+    if (setAsHead) {
+      await familyRepository.update(person.familyId, {
+        headPersonId: person.id,
+      })
+    }
+  },
 }

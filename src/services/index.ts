@@ -3,3 +3,12 @@ export { campService } from './camp.service'
 export { sectionService } from './section.service'
 export { familyService } from './family.service'
 export { personService } from './person.service'
+export {
+  governorateService,
+  cityService,
+  diseaseService,
+  disabilityTypeService,
+  specialConditionService,
+  seedLocalLookups,
+} from './lookup.service'
+export { personHealthService } from './person-health.service'

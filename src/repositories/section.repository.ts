@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import type { EntityInput, Section } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -46,12 +47,8 @@ export const sectionRepository = {
     return section
   },
 
-  async update(
-    id: string,
-    patch: Partial<SectionInput>,
-  ): Promise<Section | undefined> {
-    const existing = await db.sections.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  async update(id: string, patch: Partial<SectionInput>): Promise<Section> {
+    const existing = assertActiveEntity(await db.sections.get(id), 'Section')
 
     const updated: Section = {
       ...existing,

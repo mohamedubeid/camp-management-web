@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import type { EntityInput, Family } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -46,12 +47,8 @@ export const familyRepository = {
     return family
   },
 
-  async update(
-    id: string,
-    patch: Partial<FamilyInput>,
-  ): Promise<Family | undefined> {
-    const existing = await db.families.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  async update(id: string, patch: Partial<FamilyInput>): Promise<Family> {
+    const existing = assertActiveEntity(await db.families.get(id), 'Family')
 
     const updated: Family = {
       ...existing,

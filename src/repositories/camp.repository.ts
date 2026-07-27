@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import type { Camp, EntityInput } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -38,9 +39,8 @@ export const campRepository = {
     return camp
   },
 
-  async update(id: string, patch: Partial<CampInput>): Promise<Camp | undefined> {
-    const existing = await db.camps.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  async update(id: string, patch: Partial<CampInput>): Promise<Camp> {
+    const existing = assertActiveEntity(await db.camps.get(id), 'Camp')
 
     const updated: Camp = {
       ...existing,

@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 
 import { Header } from '@/components/layout/Header'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { CreateFamilySheet } from '@/features/families/components/CreateFamilySheet'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useSync } from '@/hooks/useSync'
 
@@ -18,6 +19,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <CreateFamilySheet />
     </div>
   )
 }

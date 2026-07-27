@@ -1,0 +1,146 @@
+import { useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { fieldClassName } from '@/components/forms/field-styles'
+
+interface NamedItem {
+  id: string
+  name: string
+}
+
+interface NamedLookupManagerProps {
+  title: string
+  description: string
+  items: NamedItem[]
+  isLoading?: boolean
+  isSaving?: boolean
+  onCreate: (name: string) => Promise<unknown>
+  onUpdate: (id: string, name: string) => Promise<unknown>
+  onDelete: (id: string) => Promise<unknown>
+}
+
+export function NamedLookupManager({
+  title,
+  description,
+  items,
+  isLoading = false,
+  isSaving = false,
+  onCreate,
+  onUpdate,
+  onDelete,
+}: NamedLookupManagerProps) {
+  const [name, setName] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingName, setEditingName] = useState('')
+
+  async function handleCreate() {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    await onCreate(trimmed)
+    setName('')
+  }
+
+  async function handleSaveEdit() {
+    if (!editingId) return
+    const trimmed = editingName.trim()
+    if (!trimmed) return
+    await onUpdate(editingId, trimmed)
+    setEditingId(null)
+    setEditingName('')
+  }
+
+  return (
+    <section className="space-y-4 rounded-xl border border-border p-4 text-left">
+      <div>
+        <h2 className="text-sm font-medium">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <input
+          className={`${fieldClassName} max-w-sm flex-1`}
+          placeholder={`New ${title.toLowerCase().replace(/s$/, '')} name`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <Button
+          type="button"
+          disabled={isSaving || !name.trim()}
+          onClick={() => void handleCreate()}
+        >
+          Add
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No items yet.</p>
+      ) : (
+        <ul className="divide-y divide-border rounded-lg border border-border">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+            >
+              {editingId === item.id ? (
+                <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+                  <input
+                    className={`${fieldClassName} max-w-sm flex-1`}
+                    value={editingName}
+                    onChange={(event) => setEditingName(event.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isSaving}
+                    onClick={() => void handleSaveEdit()}
+                  >
+                    Save
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEditingId(null)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <span className="text-sm font-medium">{item.name}</span>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingId(item.id)
+                        setEditingName(item.name)
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      disabled={isSaving}
+                      onClick={() => {
+                        const ok = window.confirm(`Delete “${item.name}”?`)
+                        if (ok) void onDelete(item.id)
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

@@ -6,9 +6,9 @@ import { ROUTES } from '@/constants/routes'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { FamiliesPage } from '@/features/families/pages/FamiliesPage'
+import { FamilyDetailPage } from '@/features/families/pages/FamilyDetailPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
-import { SectionsPage } from '@/features/sections/pages/SectionsPage'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 
 export const router = createBrowserRouter([
@@ -31,16 +31,28 @@ export const router = createBrowserRouter([
             element: <DashboardPage />,
           },
           {
+            path: ROUTES.camps,
+            element: <Navigate to={ROUTES.settings} replace />,
+          },
+          {
+            path: '/camps/:campId',
+            element: <Navigate to={ROUTES.settings} replace />,
+          },
+          {
+            path: ROUTES.sections,
+            element: <Navigate to={ROUTES.settings} replace />,
+          },
+          {
             path: ROUTES.families,
             element: <FamiliesPage />,
           },
           {
-            path: ROUTES.people,
-            element: <PeoplePage />,
+            path: '/families/:familyId',
+            element: <FamilyDetailPage />,
           },
           {
-            path: ROUTES.sections,
-            element: <SectionsPage />,
+            path: ROUTES.people,
+            element: <PeoplePage />,
           },
           {
             path: ROUTES.reports,

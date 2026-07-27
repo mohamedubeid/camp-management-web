@@ -81,13 +81,13 @@ Goal: a demable product with no Laravel.
 
 ### 2.2 Core CRUD (via services only)
 
-- [ ] Camps (`isActive`, description, soft delete)
-- [ ] Sections (per camp, code, notes)
-- [ ] Families (phones, origin governorate/city, head person flow)
-- [ ] People (roles, names, health flags, validation rules)
-- [ ] Governorates + cities (lookup data, seedable locally)
-- [ ] Diseases / disability types / special conditions
-- [ ] Person junction links (diseases, disabilities, conditions)
+- [x] Camps (`isActive`, description, soft delete)
+- [x] Sections (per camp, code, notes)
+- [x] Families (phones, origin governorate/city, head person flow)
+- [x] People (roles, names, health flags, validation rules)
+- [x] Governorates + cities (lookup data, seedable locally)
+- [x] Diseases / disability types / special conditions
+- [x] Person junction links (diseases, disabilities, conditions)
 
 ### 2.3 UX product features
 
@@ -137,9 +137,9 @@ Goal: a demable product with no Laravel.
 ## Suggested build order (Phase 2)
 
 1. [x] Persistent auth + auto-sync (no demo login)  
-2. Camps + sections UI  
-3. Families + people UI (including head-of-household flow)  
-4. Lookups + person health links  
+2. [x] Camps + sections UI  
+3. [x] Families + people UI (including head-of-household flow)  
+4. [x] Settings (camps, sections, reference data) + person health links  
 5. Search / filters  
 6. Dashboard + local reports  
 7. i18n + RTL polish  

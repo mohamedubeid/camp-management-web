@@ -1,2 +1,2 @@
-/** Shared form components will live here. */
-export {}
+/** Shared form helpers. */
+export { fieldClassName, textareaClassName } from './field-styles'

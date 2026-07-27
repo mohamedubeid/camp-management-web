@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import type { EntityInput, Governorate } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -43,9 +44,11 @@ export const governorateRepository = {
   async update(
     id: string,
     patch: Partial<GovernorateInput>,
-  ): Promise<Governorate | undefined> {
-    const existing = await db.governorates.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  ): Promise<Governorate> {
+    const existing = assertActiveEntity(
+      await db.governorates.get(id),
+      'Governorate',
+    )
 
     const updated: Governorate = {
       ...existing,

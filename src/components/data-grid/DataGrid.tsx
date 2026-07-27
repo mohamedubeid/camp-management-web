@@ -1,0 +1,334 @@
+import { useRef, useState } from 'react'
+import {
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type FilterFn,
+  type SortingState,
+  type VisibilityState,
+} from '@tanstack/react-table'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import {
+  exportRowsToXlsx,
+  type ExportColumn,
+} from '@/lib/export/xlsx'
+import { cn } from '@/lib/utils'
+
+export type DataGridColumnMeta = {
+  /** Exclude from Excel export (e.g. actions). Default false. */
+  excludeFromExport?: boolean
+  /** Header label in Excel. Defaults to column header string. */
+  exportHeader?: string
+}
+
+declare module '@tanstack/react-table' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData, TValue> extends DataGridColumnMeta {}
+}
+
+interface DataGridProps<TData> {
+  data: TData[]
+  columns: ColumnDef<TData, unknown>[]
+  isLoading?: boolean
+  emptyMessage?: string
+  searchPlaceholder?: string
+  /** Text used by the global search box. */
+  getRowSearchText: (row: TData) => string
+  exportFileName: string
+  /** Optional controls rendered in the toolbar (e.g. section filter). */
+  toolbarExtra?: React.ReactNode
+  className?: string
+  /** Viewport height for virtualized rows. */
+  height?: number
+}
+
+const ROW_HEIGHT = 44
+
+export function DataGrid<TData>({
+  data,
+  columns,
+  isLoading = false,
+  emptyMessage = 'No rows found.',
+  searchPlaceholder = 'Search…',
+  getRowSearchText,
+  exportFileName,
+  toolbarExtra,
+  className,
+  height = 480,
+}: DataGridProps<TData>) {
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+
+  const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
+    const query = String(filterValue ?? '')
+      .trim()
+      .toLowerCase()
+    if (!query) return true
+    return getRowSearchText(row.original).toLowerCase().includes(query)
+  }
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: {
+      sorting,
+      globalFilter,
+      columnFilters,
+      columnVisibility,
+    },
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+    globalFilterFn,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+  })
+
+  const { rows } = table.getRowModel()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const colCount = table.getVisibleLeafColumns().length || 1
+
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 12,
+  })
+
+  const virtualRows = virtualizer.getVirtualItems()
+  const paddingTop = virtualRows.length > 0 ? virtualRows[0]?.start ?? 0 : 0
+  const paddingBottom =
+    virtualRows.length > 0
+      ? virtualizer.getTotalSize() -
+        (virtualRows[virtualRows.length - 1]?.end ?? 0)
+      : 0
+
+  function handleExport() {
+    const exportable = table
+      .getAllLeafColumns()
+      .filter(
+        (column) =>
+          column.getIsVisible() && !column.columnDef.meta?.excludeFromExport,
+      )
+
+    const exportColumns: ExportColumn[] = exportable.map((column) => ({
+      key: column.id,
+      header:
+        column.columnDef.meta?.exportHeader ??
+        (typeof column.columnDef.header === 'string'
+          ? column.columnDef.header
+          : column.id),
+    }))
+
+    const sheetRows = rows.map((row) => {
+      const out: Record<string, string | number | boolean | null | undefined> =
+        {}
+      for (const column of exportable) {
+        const value = row.getValue(column.id)
+        if (
+          typeof value === 'string' ||
+          typeof value === 'number' ||
+          typeof value === 'boolean' ||
+          value == null
+        ) {
+          out[column.id] = value
+        } else {
+          out[column.id] = String(value)
+        }
+      }
+      return out
+    })
+
+    exportRowsToXlsx(sheetRows, exportColumns, exportFileName)
+  }
+
+  const hideableColumns = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide())
+
+  return (
+    <div className={cn('space-y-3', className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          className="max-w-xs"
+          placeholder={searchPlaceholder}
+          value={globalFilter}
+          onChange={(event) => setGlobalFilter(event.target.value)}
+        />
+        {toolbarExtra}
+        <div className="ms-auto flex flex-wrap gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="sm">
+                <Columns3 data-icon="inline-start" />
+                Columns
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {hideableColumns.map((column) => (
+                <DropdownMenuCheckboxItem
+                  key={column.id}
+                  checked={column.getIsVisible()}
+                  onCheckedChange={(value) =>
+                    column.toggleVisibility(Boolean(value))
+                  }
+                  onSelect={(event) => event.preventDefault()}
+                >
+                  {typeof column.columnDef.header === 'string'
+                    ? column.columnDef.header
+                    : column.id}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={rows.length === 0}
+            onClick={handleExport}
+          >
+            <Download data-icon="inline-start" />
+            Export Excel
+          </Button>
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        {isLoading
+          ? 'Loading…'
+          : `${rows.length.toLocaleString()} row${rows.length === 1 ? '' : 's'}`}
+      </p>
+
+      <div
+        ref={scrollRef}
+        className="overflow-auto rounded-xl border border-border"
+        style={{ height }}
+      >
+        <table className="w-full caption-bottom text-sm">
+          <thead className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id} className="border-b">
+                {headerGroup.headers.map((header) => {
+                  const canSort = header.column.getCanSort()
+                  const sorted = header.column.getIsSorted()
+                  return (
+                    <th
+                      key={header.id}
+                      className="h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground"
+                      style={{ width: header.getSize() }}
+                    >
+                      {header.isPlaceholder ? null : canSort ? (
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                          {sorted === 'asc' ? (
+                            <ArrowUp className="size-3.5" />
+                          ) : sorted === 'desc' ? (
+                            <ArrowDown className="size-3.5" />
+                          ) : (
+                            <ArrowUpDown className="size-3.5 opacity-40" />
+                          )}
+                        </button>
+                      ) : (
+                        flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )
+                      )}
+                    </th>
+                  )
+                })}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={colCount} className="p-4 text-muted-foreground">
+                  Loading…
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td colSpan={colCount} className="p-4 text-muted-foreground">
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : (
+              <>
+                {paddingTop > 0 ? (
+                  <tr aria-hidden>
+                    <td
+                      colSpan={colCount}
+                      style={{ height: paddingTop, padding: 0, border: 0 }}
+                    />
+                  </tr>
+                ) : null}
+                {virtualRows.map((virtualRow) => {
+                  const row = rows[virtualRow.index]
+                  return (
+                    <tr
+                      key={row.id}
+                      className="border-b transition-colors hover:bg-muted/50"
+                      style={{ height: ROW_HEIGHT }}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td
+                          key={cell.id}
+                          className="max-w-[16rem] truncate px-3 py-2 align-middle whitespace-nowrap"
+                          style={{ width: cell.column.getSize() }}
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  )
+                })}
+                {paddingBottom > 0 ? (
+                  <tr aria-hidden>
+                    <td
+                      colSpan={colCount}
+                      style={{ height: paddingBottom, padding: 0, border: 0 }}
+                    />
+                  </tr>
+                ) : null}
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

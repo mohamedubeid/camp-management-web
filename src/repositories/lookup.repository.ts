@@ -7,6 +7,7 @@ import type {
   SpecialCondition,
 } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -39,12 +40,8 @@ export const diseaseRepository = {
     return row
   },
 
-  async update(
-    id: string,
-    patch: Partial<DiseaseInput>,
-  ): Promise<Disease | undefined> {
-    const existing = await db.diseases.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  async update(id: string, patch: Partial<DiseaseInput>): Promise<Disease> {
+    const existing = assertActiveEntity(await db.diseases.get(id), 'Disease')
     const updated: Disease = {
       ...existing,
       ...patch,
@@ -118,9 +115,11 @@ export const disabilityTypeRepository = {
   async update(
     id: string,
     patch: Partial<DisabilityTypeInput>,
-  ): Promise<DisabilityType | undefined> {
-    const existing = await db.disability_types.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  ): Promise<DisabilityType> {
+    const existing = assertActiveEntity(
+      await db.disability_types.get(id),
+      'Disability type',
+    )
     const updated: DisabilityType = {
       ...existing,
       ...patch,
@@ -199,9 +198,11 @@ export const specialConditionRepository = {
   async update(
     id: string,
     patch: Partial<SpecialConditionInput>,
-  ): Promise<SpecialCondition | undefined> {
-    const existing = await db.special_conditions.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  ): Promise<SpecialCondition> {
+    const existing = assertActiveEntity(
+      await db.special_conditions.get(id),
+      'Special condition',
+    )
     const updated: SpecialCondition = {
       ...existing,
       ...patch,

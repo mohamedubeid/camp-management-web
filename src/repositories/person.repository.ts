@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import type { EntityInput, Person } from '@/types/entities'
 import {
+  assertActiveEntity,
   createSyncMeta,
   enqueueSyncOp,
   touchSyncMeta,
@@ -58,12 +59,8 @@ export const personRepository = {
     return person
   },
 
-  async update(
-    id: string,
-    patch: Partial<PersonInput>,
-  ): Promise<Person | undefined> {
-    const existing = await db.people.get(id)
-    if (!existing || existing.deletedAt) return undefined
+  async update(id: string, patch: Partial<PersonInput>): Promise<Person> {
+    const existing = assertActiveEntity(await db.people.get(id), 'Person')
 
     const updated: Person = {
       ...existing,

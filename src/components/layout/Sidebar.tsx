@@ -2,27 +2,30 @@ import { NavLink } from 'react-router-dom'
 import {
   ClipboardList,
   LayoutDashboard,
-  MapPinned,
+  Plus,
   Settings,
   Users,
   UserRound,
 } from 'lucide-react'
 
 import { useUiStore } from '@/app/store/ui-store'
+import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
+import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/utils'
 
 const navItems = [
   { to: ROUTES.dashboard, label: 'Dashboard', icon: LayoutDashboard },
   { to: ROUTES.families, label: 'Families', icon: Users },
   { to: ROUTES.people, label: 'People', icon: UserRound },
-  { to: ROUTES.sections, label: 'Sections', icon: MapPinned },
   { to: ROUTES.reports, label: 'Reports', icon: ClipboardList },
   { to: ROUTES.settings, label: 'Settings', icon: Settings },
 ] as const
 
 export function Sidebar() {
   const sidebarOpen = useUiStore((state) => state.sidebarOpen)
+  const openCreateFamily = useUiStore((state) => state.openCreateFamily)
+  const { sections } = useSections()
 
   return (
     <aside
@@ -64,6 +67,28 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="border-t border-sidebar-border p-2">
+        <Button
+          type="button"
+          variant="outline"
+          size={sidebarOpen ? 'default' : 'icon'}
+          className={cn(
+            'w-full',
+            sidebarOpen ? 'justify-start gap-3 px-3' : 'mx-auto',
+          )}
+          disabled={sections.length === 0}
+          title={
+            sections.length === 0
+              ? 'Create a camp and section in Settings first'
+              : 'New family'
+          }
+          onClick={openCreateFamily}
+        >
+          <Plus className="size-4 shrink-0" />
+          <span className={cn(!sidebarOpen && 'sr-only')}>New family</span>
+        </Button>
+      </div>
     </aside>
   )
 }

@@ -13,12 +13,25 @@ export function createSyncMeta(): SyncMeta {
   }
 }
 
+/** Only sync metadata — never spread the full entity (that would wipe `...patch`). */
 export function touchSyncMeta(existing: SyncMeta): SyncMeta {
   return {
-    ...existing,
+    createdAt: existing.createdAt,
     updatedAt: nowIso(),
+    deletedAt: existing.deletedAt,
     syncStatus: 'pending',
   }
+}
+
+/** Ensures update/delete targets an existing, non-deleted row. */
+export function assertActiveEntity<T extends { deletedAt: string | null }>(
+  existing: T | undefined,
+  entityLabel: string,
+): T {
+  if (!existing || existing.deletedAt) {
+    throw new Error(`${entityLabel} not found or already deleted`)
+  }
+  return existing
 }
 
 export async function enqueueSyncOp(params: {
