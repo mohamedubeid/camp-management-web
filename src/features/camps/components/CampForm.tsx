@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import {
   campFormSchema,
   type CampFormValues,
 } from '@/features/camps/schemas/camp.schema'
+import { translateMessage } from '@/lib/i18n'
 import type { Camp } from '@/types/entities'
 
 interface CampFormProps {
@@ -22,11 +24,12 @@ interface CampFormProps {
 
 export function CampForm({
   initial,
-  submitLabel = 'Save camp',
+  submitLabel,
   onSubmit,
   onCancel,
   isSaving = false,
 }: CampFormProps) {
+  const { t } = useTranslation()
   const {
     register,
     handleSubmit,
@@ -45,10 +48,10 @@ export function CampForm({
       onSubmit={handleSubmit(async (values) => {
         await onSubmit(values)
       })}
-      className="space-y-4 text-left"
+      className="space-y-4 text-start"
     >
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Name</span>
+        <span className="font-medium">{t('settings.camps.fields.name')}</span>
         <input
           type="text"
           autoComplete="off"
@@ -56,32 +59,36 @@ export function CampForm({
           {...register('name')}
         />
         {errors.name ? (
-          <p className="text-sm text-destructive">{errors.name.message}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, errors.name.message)}
+          </p>
         ) : null}
       </label>
 
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Description</span>
+        <span className="font-medium">
+          {t('settings.camps.fields.description')}
+        </span>
         <textarea className={textareaClassName} {...register('description')} />
         {errors.description ? (
           <p className="text-sm text-destructive">
-            {errors.description.message}
+            {translateMessage(t, errors.description.message)}
           </p>
         ) : null}
       </label>
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" className="size-4 rounded border" {...register('isActive')} />
-        <span>Active camp</span>
+        <span>{t('settings.camps.fields.active')}</span>
       </label>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Saving…' : submitLabel}
+          {isSaving ? t('common.saving') : (submitLabel ?? t('settings.camps.save'))}
         </Button>
         {onCancel ? (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         ) : null}
       </div>

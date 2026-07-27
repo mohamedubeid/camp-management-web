@@ -1,7 +1,10 @@
 import { useEffect, type ReactNode } from 'react'
+import { I18nextProvider } from 'react-i18next'
 
 import { useAuthStore } from '@/app/store/auth-store'
+import { useUiStore } from '@/app/store/ui-store'
 import { AUTH_UNAUTHORIZED_EVENT } from '@/lib/api/client'
+import { i18n } from '@/lib/i18n'
 
 interface AppProvidersProps {
   children: ReactNode
@@ -10,6 +13,11 @@ interface AppProvidersProps {
 export function AppProviders({ children }: AppProvidersProps) {
   const hydrate = useAuthStore((state) => state.hydrate)
   const handleUnauthorized = useAuthStore((state) => state.handleUnauthorized)
+  const hydrateLocale = useUiStore((state) => state.hydrateLocale)
+
+  useEffect(() => {
+    hydrateLocale()
+  }, [hydrateLocale])
 
   useEffect(() => {
     void hydrate()
@@ -27,5 +35,5 @@ export function AppProviders({ children }: AppProvidersProps) {
     }
   }, [handleUnauthorized])
 
-  return children
+  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
 }

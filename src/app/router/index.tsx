@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants/routes'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { FamiliesPage } from '@/features/families/pages/FamiliesPage'
+import { FamilyCreatePage } from '@/features/families/pages/FamilyCreatePage'
 import { FamilyDetailPage } from '@/features/families/pages/FamilyDetailPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
@@ -45,6 +46,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.families,
             element: <FamiliesPage />,
+          },
+          {
+            path: ROUTES.familyNew,
+            element: <FamilyCreatePage />,
           },
           {
             path: '/families/:familyId',

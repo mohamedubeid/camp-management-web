@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 import { useAppStore } from '@/app/store/app-store'
 
 export function DashboardPage() {
+  const { t } = useTranslation()
   const isOnline = useAppStore((state) => state.isOnline)
   const pendingSyncCount = useAppStore((state) => state.pendingSyncCount)
   const syncStatus = useAppStore((state) => state.syncStatus)
@@ -8,20 +11,25 @@ export function DashboardPage() {
   const syncPausedForAuth = useAppStore((state) => state.syncPausedForAuth)
 
   return (
-    <div className="space-y-2 text-left">
-      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+    <div className="space-y-2 text-start">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {t('dashboard.pageTitle')}
+      </h1>
       <p className="text-sm text-muted-foreground">
-        Offline-first foundation is ready. Domain modules can be built on Dexie
-        next.
+        {t('dashboard.description')}
       </p>
       <ul className="mt-4 space-y-1 text-sm text-muted-foreground">
-        <li>Connection: {isOnline ? 'online' : 'offline'}</li>
-        <li>Sync status: {syncStatus}</li>
-        <li>Pending sync operations: {pendingSyncCount}</li>
-        {syncPausedForAuth ? (
-          <li>Sync paused — sign in again to resume</li>
+        <li>
+          {t('dashboard.connection', {
+            status: isOnline ? t('header.online') : t('header.offline'),
+          })}
+        </li>
+        <li>{t('dashboard.syncStatus', { status: syncStatus })}</li>
+        <li>{t('dashboard.pendingOps', { count: pendingSyncCount })}</li>
+        {syncPausedForAuth ? <li>{t('dashboard.syncPaused')}</li> : null}
+        {lastSyncError ? (
+          <li>{t('dashboard.lastSyncNote', { note: lastSyncError })}</li>
         ) : null}
-        {lastSyncError ? <li>Last sync note: {lastSyncError}</li> : null}
       </ul>
     </div>
   )

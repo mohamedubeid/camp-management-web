@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { selectClassName } from '@/components/forms/field-styles'
@@ -26,6 +27,7 @@ function emptyToNull(value?: string) {
 }
 
 export function CampsManager() {
+  const { t } = useTranslation()
   const {
     camps,
     isLoading: campsLoading,
@@ -68,7 +70,7 @@ export function CampsManager() {
 
   async function handleDeleteCamp(camp: Camp) {
     const confirmed = window.confirm(
-      `Soft-delete camp “${camp.name}”? Sections stay in the database but the camp will be hidden.`,
+      t('settings.camps.confirmDelete', { name: camp.name }),
     )
     if (!confirmed) return
     await deleteCamp(camp.id)
@@ -98,19 +100,21 @@ export function CampsManager() {
   }
 
   async function handleDeleteSection(section: Section) {
-    const confirmed = window.confirm(`Soft-delete section “${section.name}”?`)
+    const confirmed = window.confirm(
+      t('settings.sections.confirmDelete', { name: section.name }),
+    )
     if (!confirmed) return
     await deleteSection(section.id)
   }
 
   return (
-    <div className="space-y-6 text-left">
+    <div className="space-y-6 text-start">
       <section className="space-y-4 rounded-xl border border-border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-medium">Camps</h2>
+            <h2 className="text-sm font-medium">{t('settings.camps.title')}</h2>
             <p className="text-sm text-muted-foreground">
-              Select a camp to manage its sections below.
+              {t('settings.camps.hint')}
             </p>
           </div>
           {!showCampCreate && !editingCamp ? (
@@ -123,7 +127,7 @@ export function CampsManager() {
               }}
             >
               <Plus data-icon="inline-start" />
-              New camp
+              {t('settings.camps.new')}
             </Button>
           ) : null}
         </div>
@@ -134,9 +138,11 @@ export function CampsManager() {
 
         {showCampCreate ? (
           <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">New camp</h3>
+            <h3 className="mb-3 text-sm font-medium">
+              {t('settings.camps.new')}
+            </h3>
             <CampForm
-              submitLabel="Create camp"
+              submitLabel={t('settings.camps.create')}
               isSaving={isCampSaving}
               onSubmit={handleCreateCamp}
               onCancel={() => setShowCampCreate(false)}
@@ -147,11 +153,12 @@ export function CampsManager() {
         {editingCamp ? (
           <div className="rounded-lg border border-border p-3">
             <h3 className="mb-3 text-sm font-medium">
-              Edit camp — {editingCamp.name}
+              {t('settings.camps.editNamed', { name: editingCamp.name })}
             </h3>
             <CampForm
               key={editingCamp.id + editingCamp.updatedAt}
               initial={editingCamp}
+              submitLabel={t('settings.camps.save')}
               isSaving={isCampSaving}
               onSubmit={handleUpdateCamp}
               onCancel={() => setEditingCamp(null)}
@@ -160,9 +167,11 @@ export function CampsManager() {
         ) : null}
 
         {campsLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
         ) : camps.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No camps yet.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.camps.empty')}
+          </p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {camps.map((camp) => (
@@ -173,7 +182,7 @@ export function CampsManager() {
                 <button
                   type="button"
                   className={cn(
-                    'min-w-0 text-left text-sm font-medium hover:underline',
+                    'min-w-0 text-start text-sm font-medium hover:underline',
                     activeCampId === camp.id && 'text-foreground',
                   )}
                   onClick={() => {
@@ -185,13 +194,15 @@ export function CampsManager() {
                   <span>{camp.name}</span>
                   <span
                     className={cn(
-                      'ml-2 inline-flex rounded-md px-1.5 py-0.5 text-xs font-medium',
+                      'ms-2 inline-flex rounded-md px-1.5 py-0.5 text-xs font-medium',
                       camp.isActive
                         ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                         : 'bg-muted text-muted-foreground',
                     )}
                   >
-                    {camp.isActive ? 'Active' : 'Inactive'}
+                    {camp.isActive
+                      ? t('settings.camps.active')
+                      : t('settings.camps.inactive')}
                   </span>
                 </button>
                 <div className="flex gap-2">
@@ -205,7 +216,7 @@ export function CampsManager() {
                       setSelectedCampId(camp.id)
                     }}
                   >
-                    Edit
+                    {t('common.edit')}
                   </Button>
                   <Button
                     type="button"
@@ -214,7 +225,7 @@ export function CampsManager() {
                     disabled={isCampSaving}
                     onClick={() => void handleDeleteCamp(camp)}
                   >
-                    Delete
+                    {t('common.delete')}
                   </Button>
                 </div>
               </li>
@@ -226,9 +237,11 @@ export function CampsManager() {
       <section className="space-y-4 rounded-xl border border-border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-medium">Sections</h2>
+            <h2 className="text-sm font-medium">
+              {t('settings.sections.title')}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Sections belong to a camp.
+              {t('settings.sections.hint')}
             </p>
           </div>
           {!showSectionCreate && !editingSection ? (
@@ -242,13 +255,13 @@ export function CampsManager() {
               }}
             >
               <Plus data-icon="inline-start" />
-              New section
+              {t('settings.sections.new')}
             </Button>
           ) : null}
         </div>
 
         <label className="block max-w-sm space-y-1.5 text-sm">
-          <span className="font-medium">Camp</span>
+          <span className="font-medium">{t('common.camp')}</span>
           <select
             className={selectClassName}
             value={activeCampId}
@@ -258,7 +271,7 @@ export function CampsManager() {
               setEditingSection(null)
             }}
           >
-            <option value="">Select camp</option>
+            <option value="">{t('families.selectCamp')}</option>
             {camps.map((camp) => (
               <option key={camp.id} value={camp.id}>
                 {camp.name}
@@ -273,9 +286,11 @@ export function CampsManager() {
 
         {showSectionCreate ? (
           <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">New section</h3>
+            <h3 className="mb-3 text-sm font-medium">
+              {t('settings.sections.new')}
+            </h3>
             <SectionForm
-              submitLabel="Create section"
+              submitLabel={t('settings.sections.create')}
               isSaving={isSectionSaving}
               onSubmit={handleCreateSection}
               onCancel={() => setShowSectionCreate(false)}
@@ -286,11 +301,14 @@ export function CampsManager() {
         {editingSection ? (
           <div className="rounded-lg border border-border p-3">
             <h3 className="mb-3 text-sm font-medium">
-              Edit section — {editingSection.name}
+              {t('settings.sections.editNamed', {
+                name: editingSection.name,
+              })}
             </h3>
             <SectionForm
               key={editingSection.id}
               initial={editingSection}
+              submitLabel={t('settings.sections.save')}
               isSaving={isSectionSaving}
               onSubmit={handleUpdateSection}
               onCancel={() => setEditingSection(null)}
@@ -299,13 +317,17 @@ export function CampsManager() {
         ) : null}
 
         {sectionsLoading ? (
-          <p className="text-sm text-muted-foreground">Loading sections…</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.sections.loading')}
+          </p>
         ) : !activeCampId ? (
           <p className="text-sm text-muted-foreground">
-            Select a camp to manage sections.
+            {t('settings.sections.selectCampHint')}
           </p>
         ) : sections.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No sections yet.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.sections.empty')}
+          </p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {sections.map((section) => (
@@ -316,7 +338,9 @@ export function CampsManager() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{section.name}</p>
                   <p className="text-sm text-muted-foreground">
-                    {section.code ? `Code: ${section.code}` : 'No code'}
+                    {section.code
+                      ? t('settings.sections.code', { code: section.code })
+                      : t('settings.sections.noCode')}
                     {section.notes?.trim()
                       ? ` · ${section.notes.trim()}`
                       : ''}
@@ -332,7 +356,7 @@ export function CampsManager() {
                       setEditingSection(section)
                     }}
                   >
-                    Edit
+                    {t('common.edit')}
                   </Button>
                   <Button
                     type="button"
@@ -341,7 +365,7 @@ export function CampsManager() {
                     disabled={isSectionSaving}
                     onClick={() => void handleDeleteSection(section)}
                   >
-                    Delete
+                    {t('common.delete')}
                   </Button>
                 </div>
               </li>

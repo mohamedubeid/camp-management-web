@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import {
   sectionFormSchema,
   type SectionFormValues,
 } from '@/features/sections/schemas/section.schema'
+import { translateMessage } from '@/lib/i18n'
 import type { Section } from '@/types/entities'
 
 interface SectionFormProps {
@@ -22,11 +24,12 @@ interface SectionFormProps {
 
 export function SectionForm({
   initial,
-  submitLabel = 'Save section',
+  submitLabel,
   onSubmit,
   onCancel,
   isSaving = false,
 }: SectionFormProps) {
+  const { t } = useTranslation()
   const {
     register,
     handleSubmit,
@@ -45,10 +48,12 @@ export function SectionForm({
       onSubmit={handleSubmit(async (values) => {
         await onSubmit(values)
       })}
-      className="space-y-4 text-left"
+      className="space-y-4 text-start"
     >
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Name</span>
+        <span className="font-medium">
+          {t('settings.sections.fields.name')}
+        </span>
         <input
           type="text"
           autoComplete="off"
@@ -56,12 +61,16 @@ export function SectionForm({
           {...register('name')}
         />
         {errors.name ? (
-          <p className="text-sm text-destructive">{errors.name.message}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, errors.name.message)}
+          </p>
         ) : null}
       </label>
 
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Code</span>
+        <span className="font-medium">
+          {t('settings.sections.fields.code')}
+        </span>
         <input
           type="text"
           autoComplete="off"
@@ -69,25 +78,33 @@ export function SectionForm({
           {...register('code')}
         />
         {errors.code ? (
-          <p className="text-sm text-destructive">{errors.code.message}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, errors.code.message)}
+          </p>
         ) : null}
       </label>
 
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Notes</span>
+        <span className="font-medium">
+          {t('settings.sections.fields.notes')}
+        </span>
         <textarea className={textareaClassName} {...register('notes')} />
         {errors.notes ? (
-          <p className="text-sm text-destructive">{errors.notes.message}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, errors.notes.message)}
+          </p>
         ) : null}
       </label>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isSaving}>
-          {isSaving ? 'Saving…' : submitLabel}
+          {isSaving
+            ? t('common.saving')
+            : (submitLabel ?? t('settings.sections.save'))}
         </Button>
         {onCancel ? (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         ) : null}
       </div>

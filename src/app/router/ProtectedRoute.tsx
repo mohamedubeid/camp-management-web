@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useAuthStore } from '@/app/store/auth-store'
 import { ROUTES } from '@/constants/routes'
 
 export function ProtectedRoute() {
+  const { t } = useTranslation()
   const location = useLocation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const isHydrated = useAuthStore((state) => state.isHydrated)
@@ -17,7 +19,7 @@ export function ProtectedRoute() {
   if (!isHydrated) {
     return (
       <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading…
+        {t('common.loading')}
       </div>
     )
   }

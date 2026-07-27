@@ -5,6 +5,12 @@ import type {
   PersonSpecialCondition,
 } from '@/types/entities'
 
+export type HealthLinksReplaceInput = {
+  diseaseIds: string[]
+  disabilityIds: string[]
+  specialConditions: { specialConditionId: string; notes: string | null }[]
+}
+
 export const personHealthService = {
   listDiseases: (personId: string) =>
     personHealthRepository.listDiseases(personId),
@@ -49,5 +55,87 @@ export const personHealthService = {
       personHealthRepository.listSpecialConditions(personId),
     ])
     return { diseases, disabilities, specialConditions }
+  },
+
+  async replaceLinks(
+    personId: string,
+    input: HealthLinksReplaceInput,
+  ): Promise<void> {
+    const current = await personHealthService.getLinks(personId)
+
+    const nextDiseases = new Set(input.diseaseIds)
+    for (const row of current.diseases) {
+      if (!nextDiseases.has(row.diseaseId)) {
+        await personHealthRepository.removeDisease(personId, row.diseaseId)
+      }
+    }
+    const existingDiseases = new Set(current.diseases.map((row) => row.diseaseId))
+    for (const diseaseId of input.diseaseIds) {
+      if (!existingDiseases.has(diseaseId)) {
+        await personHealthRepository.addDisease({ personId, diseaseId })
+      }
+    }
+
+    const nextDisabilities = new Set(input.disabilityIds)
+    for (const row of current.disabilities) {
+      if (!nextDisabilities.has(row.disabilityTypeId)) {
+        await personHealthRepository.removeDisability(
+          personId,
+          row.disabilityTypeId,
+        )
+      }
+    }
+    const existingDisabilities = new Set(
+      current.disabilities.map((row) => row.disabilityTypeId),
+    )
+    for (const disabilityTypeId of input.disabilityIds) {
+      if (!existingDisabilities.has(disabilityTypeId)) {
+        await personHealthRepository.addDisability({
+          personId,
+          disabilityTypeId,
+        })
+      }
+    }
+
+    const nextConditions = new Map(
+      input.specialConditions.map((row) => [
+        row.specialConditionId,
+        row.notes ?? null,
+      ]),
+    )
+    for (const row of current.specialConditions) {
+      if (!nextConditions.has(row.specialConditionId)) {
+        await personHealthRepository.removeSpecialCondition(
+          personId,
+          row.specialConditionId,
+        )
+      }
+    }
+    const existingConditions = new Map(
+      current.specialConditions.map((row) => [
+        row.specialConditionId,
+        row.notes ?? null,
+      ]),
+    )
+    for (const [specialConditionId, notes] of nextConditions) {
+      const existingNotes = existingConditions.get(specialConditionId)
+      if (existingNotes === undefined) {
+        await personHealthRepository.addSpecialCondition({
+          personId,
+          specialConditionId,
+          notes,
+        })
+      } else if (existingNotes !== notes) {
+        await personHealthRepository.removeSpecialCondition(
+          personId,
+          specialConditionId,
+        )
+        await personHealthRepository.addSpecialCondition({
+          personId,
+          specialConditionId,
+          notes,
+        })
+      }
+    }
   },
 }

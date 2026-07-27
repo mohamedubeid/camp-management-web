@@ -5,6 +5,7 @@ export const ROUTES = {
   camps: '/camps',
   campDetail: (campId: string) => `/camps/${campId}`,
   families: '/families',
+  familyNew: '/families/new',
   familyDetail: (familyId: string) => `/families/${familyId}`,
   people: '/people',
   sections: '/sections',
@@ -13,6 +14,9 @@ export const ROUTES = {
 } as const
 
 export type AppRoute =
-  | (typeof ROUTES)[Exclude<keyof typeof ROUTES, 'campDetail' | 'familyDetail'>]
+  | (typeof ROUTES)[Exclude<
+      keyof typeof ROUTES,
+      'campDetail' | 'familyDetail'
+    >]
   | ReturnType<typeof ROUTES.campDetail>
   | ReturnType<typeof ROUTES.familyDetail>

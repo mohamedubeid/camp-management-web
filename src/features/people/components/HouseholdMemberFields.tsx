@@ -1,0 +1,582 @@
+import {
+  type Control,
+  type FieldErrors,
+  type FieldValues,
+  type UseFormRegister,
+  type UseFormSetValue,
+  useWatch,
+} from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+
+import { IdMultiSelect } from '@/components/forms/IdMultiSelect'
+import { Button } from '@/components/ui/button'
+import {
+  fieldClassName,
+  selectClassName,
+  textareaClassName,
+} from '@/components/forms/field-styles'
+import {
+  FAMILY_ROLE_OPTIONS,
+  GENDER_OPTIONS,
+  MARITAL_STATUS_OPTIONS,
+} from '@/constants/demographics'
+import {
+  ageFromBirthDate,
+  defaultGenderForRole,
+  defaultMaritalForRole,
+  type MemberFormValues,
+} from '@/features/families/schemas/household.schema'
+import {
+  useCities,
+  useDisabilityTypes,
+  useDiseases,
+  useGovernorates,
+  useSpecialConditions,
+} from '@/hooks/useLookups'
+import { translateMessage } from '@/lib/i18n'
+import type { FamilyRole } from '@/types/entities'
+
+function fieldPath(prefix: string, name: string) {
+  return prefix ? `${prefix}.${name}` : name
+}
+
+interface HouseholdMemberFieldsProps {
+  control: Control<FieldValues>
+  register: UseFormRegister<FieldValues>
+  setValue: UseFormSetValue<FieldValues>
+  errors?: FieldErrors<FieldValues>
+  namePrefix?: string
+  isHead?: boolean
+  showFamilyContactFields?: boolean
+  title?: string
+  onRemove?: () => void
+}
+
+export function HouseholdMemberFields({
+  control,
+  register,
+  setValue,
+  errors,
+  namePrefix = '',
+  isHead = false,
+  showFamilyContactFields = false,
+  title,
+  onRemove,
+}: HouseholdMemberFieldsProps) {
+  const { t } = useTranslation()
+  const p = (name: string) => fieldPath(namePrefix, name)
+
+  const familyRole = useWatch({ control, name: p('familyRole') }) as FamilyRole
+  const gender = useWatch({ control, name: p('gender') }) as string
+  const birthDate = useWatch({ control, name: p('birthDate') }) as string
+  const governorateId = useWatch({
+    control,
+    name: p('originalGovernorateId'),
+  }) as string
+  const isPregnant = useWatch({ control, name: p('isPregnant') }) as boolean
+  const isDeceased = useWatch({ control, name: p('isDeceased') }) as boolean
+  const hasDiseases = useWatch({
+    control,
+    name: p('health.hasDiseases'),
+  }) as boolean
+  const diseaseIds =
+    (useWatch({ control, name: p('health.diseaseIds') }) as string[]) ?? []
+  const hasDisabilities = useWatch({
+    control,
+    name: p('health.hasDisabilities'),
+  }) as boolean
+  const disabilityIds =
+    (useWatch({ control, name: p('health.disabilityIds') }) as string[]) ?? []
+  const hasSpecialConditions = useWatch({
+    control,
+    name: p('health.hasSpecialConditions'),
+  }) as boolean
+  const specialConditionIds =
+    (useWatch({
+      control,
+      name: p('health.specialConditionIds'),
+    }) as string[]) ?? []
+
+  const { governorates } = useGovernorates()
+  const { cities } = useCities(governorateId || undefined)
+  const { diseases } = useDiseases()
+  const { disabilityTypes } = useDisabilityTypes()
+  const { specialConditions } = useSpecialConditions()
+
+  const isFemale = gender === 'FEMALE'
+  const age = ageFromBirthDate(birthDate)
+  const maritalOptions = MARITAL_STATUS_OPTIONS.filter((option) => {
+    if (familyRole === 'HUSBAND' || familyRole === 'WIFE') {
+      return option.value !== 'SINGLE'
+    }
+    return true
+  })
+
+  const memberErrors = (
+    namePrefix
+      ? namePrefix.split('.').reduce<unknown>((acc, key) => {
+          if (acc && typeof acc === 'object' && key in acc) {
+            return (acc as Record<string, unknown>)[key]
+          }
+          return undefined
+        }, errors)
+      : errors
+  ) as FieldErrors<MemberFormValues> | undefined
+
+  function applyRoleDefaults(role: FamilyRole) {
+    setValue(p('gender'), defaultGenderForRole(role), { shouldValidate: true })
+    setValue(p('maritalStatus'), defaultMaritalForRole(role), {
+      shouldValidate: true,
+    })
+    if (role === 'HUSBAND') {
+      setValue(p('isPregnant'), false)
+      setValue(p('isBreastfeeding'), false)
+      setValue(p('pregnancyMonth'), '')
+    }
+  }
+
+  return (
+    <section className="space-y-5 rounded-xl border border-border p-4 text-start">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-medium">
+            {title ??
+              (isHead
+                ? t('household.headPersonalTitle')
+                : t('household.memberPersonalTitle'))}
+          </h3>
+          {isHead ? (
+            <p className="text-sm text-muted-foreground">
+              {t('household.headPersonalHint')}
+            </p>
+          ) : null}
+        </div>
+        {onRemove ? (
+          <Button type="button" variant="destructive" size="sm" onClick={onRemove}>
+            {t('common.remove')}
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.familyRole')}</span>
+          <select
+            className={selectClassName}
+            {...register(p('familyRole'), {
+              onChange: (event) => {
+                applyRoleDefaults(event.target.value as FamilyRole)
+              },
+            })}
+          >
+            {FAMILY_ROLE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.gender')}</span>
+          <select
+            className={selectClassName}
+            {...register(p('gender'), {
+              onChange: (event) => {
+                if (event.target.value !== 'FEMALE') {
+                  setValue(p('isPregnant'), false)
+                  setValue(p('isBreastfeeding'), false)
+                  setValue(p('pregnancyMonth'), '')
+                }
+              },
+            })}
+          >
+            {GENDER_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.firstName')}</span>
+          <input className={fieldClassName} {...register(p('firstName'))} />
+          {memberErrors?.firstName ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.firstName.message)}
+            </p>
+          ) : null}
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.fatherName')}</span>
+          <input className={fieldClassName} {...register(p('fatherName'))} />
+          {memberErrors?.fatherName ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.fatherName.message)}
+            </p>
+          ) : null}
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">
+            {t('people.fields.grandfatherName')}
+          </span>
+          <input
+            className={fieldClassName}
+            {...register(p('grandfatherName'))}
+          />
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.lastName')}</span>
+          <input className={fieldClassName} {...register(p('lastName'))} />
+          {memberErrors?.lastName ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.lastName.message)}
+            </p>
+          ) : null}
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.nationalId')}</span>
+          <input className={fieldClassName} {...register(p('nationalId'))} />
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.birthDate')}</span>
+          <input
+            type="date"
+            className={fieldClassName}
+            {...register(p('birthDate'))}
+          />
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('household.age')}</span>
+          <input
+            className={fieldClassName}
+            value={age == null ? '' : String(age)}
+            readOnly
+            placeholder={t('household.ageFromBirthDate')}
+          />
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.maritalStatus')}</span>
+          <select className={selectClassName} {...register(p('maritalStatus'))}>
+            <option value="">{t('common.notSet')}</option>
+            {maritalOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {showFamilyContactFields ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium">{t('families.fields.phone')}</span>
+              <input
+                type="tel"
+                className={fieldClassName}
+                {...register(p('phone'))}
+              />
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium">
+                {t('families.fields.alternatePhone')}
+              </span>
+              <input
+                type="tel"
+                className={fieldClassName}
+                {...register(p('alternatePhone'))}
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium">
+                {t('families.fields.originGovernorate')}
+              </span>
+              <select
+                className={selectClassName}
+                {...register(p('originalGovernorateId'), {
+                  onChange: () => {
+                    setValue(p('originalCityId'), '')
+                  },
+                })}
+              >
+                <option value="">{t('common.notSet')}</option>
+                {governorates.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium">
+                {t('families.fields.originCity')}
+              </span>
+              <select
+                className={selectClassName}
+                disabled={!governorateId}
+                {...register(p('originalCityId'))}
+              >
+                <option value="">{t('common.notSet')}</option>
+                {cities.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label className="block space-y-1.5 text-sm">
+            <span className="font-medium">
+              {t('families.fields.addressDetails')}
+            </span>
+            <textarea
+              className={textareaClassName}
+              {...register(p('originalAddressDetails'))}
+            />
+          </label>
+        </>
+      ) : null}
+
+      <label className="block space-y-1.5 text-sm">
+        <span className="font-medium">{t('people.fields.occupation')}</span>
+        <input className={fieldClassName} {...register(p('occupation'))} />
+      </label>
+
+      <div className="space-y-3 rounded-lg border border-border p-3">
+        <div>
+          <h4 className="text-sm font-medium">
+            {isHead
+              ? t('household.headHealthTitle')
+              : t('household.memberHealthTitle')}
+          </h4>
+          <p className="text-sm text-muted-foreground">
+            {t('household.healthHint')}
+          </p>
+        </div>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="size-4"
+            {...register(p('health.hasDiseases'), {
+              onChange: (event) => {
+                if (!event.target.checked) {
+                  setValue(p('health.diseaseIds'), [])
+                }
+              },
+            })}
+          />
+          {t('people.healthPanel.diseases')}
+        </label>
+        {hasDiseases ? (
+          <div className="space-y-1">
+            <IdMultiSelect
+              options={diseases}
+              value={diseaseIds}
+              onChange={(next) =>
+                setValue(p('health.diseaseIds'), next, { shouldValidate: true })
+              }
+              emptyLabel={t('people.healthPanel.noLookups')}
+            />
+            {memberErrors?.health &&
+            'diseaseIds' in memberErrors.health &&
+            memberErrors.health.diseaseIds ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(
+                  t,
+                  (memberErrors.health.diseaseIds as { message?: string })
+                    .message,
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="size-4"
+            {...register(p('health.hasDisabilities'), {
+              onChange: (event) => {
+                if (!event.target.checked) {
+                  setValue(p('health.disabilityIds'), [])
+                }
+              },
+            })}
+          />
+          {t('people.healthPanel.disabilities')}
+        </label>
+        {hasDisabilities ? (
+          <div className="space-y-1">
+            <IdMultiSelect
+              options={disabilityTypes}
+              value={disabilityIds}
+              onChange={(next) =>
+                setValue(p('health.disabilityIds'), next, {
+                  shouldValidate: true,
+                })
+              }
+              emptyLabel={t('people.healthPanel.noLookups')}
+            />
+            {memberErrors?.health &&
+            'disabilityIds' in memberErrors.health &&
+            memberErrors.health.disabilityIds ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(
+                  t,
+                  (memberErrors.health.disabilityIds as { message?: string })
+                    .message,
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="size-4"
+            {...register(p('health.hasSpecialConditions'), {
+              onChange: (event) => {
+                if (!event.target.checked) {
+                  setValue(p('health.specialConditionIds'), [])
+                  setValue(p('health.specialConditionNotes'), '')
+                }
+              },
+            })}
+          />
+          {t('people.healthPanel.conditions')}
+        </label>
+        {hasSpecialConditions ? (
+          <div className="space-y-2">
+            <IdMultiSelect
+              options={specialConditions}
+              value={specialConditionIds}
+              onChange={(next) =>
+                setValue(p('health.specialConditionIds'), next, {
+                  shouldValidate: true,
+                })
+              }
+              emptyLabel={t('people.healthPanel.noLookups')}
+            />
+            <input
+              className={fieldClassName}
+              placeholder={t('people.healthPanel.optionalNotes')}
+              {...register(p('health.specialConditionNotes'))}
+            />
+            {memberErrors?.health &&
+            'specialConditionIds' in memberErrors.health &&
+            memberErrors.health.specialConditionIds ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(
+                  t,
+                  (
+                    memberErrors.health.specialConditionIds as {
+                      message?: string
+                    }
+                  ).message,
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.healthNotes')}</span>
+          <textarea
+            className={textareaClassName}
+            {...register(p('healthNotes'))}
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap gap-4 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="size-4" {...register(p('student'))} />
+          {t('people.fields.student')}
+        </label>
+        {isFemale ? (
+          <>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4"
+                {...register(p('isPregnant'))}
+              />
+              {t('people.fields.pregnant')}
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4"
+                {...register(p('isBreastfeeding'))}
+              />
+              {t('people.fields.breastfeeding')}
+            </label>
+          </>
+        ) : null}
+        {!isHead ? (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4"
+              {...register(p('isDeceased'))}
+            />
+            {t('people.fields.deceased')}
+          </label>
+        ) : null}
+      </div>
+
+      {isPregnant && isFemale ? (
+        <label className="block max-w-xs space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.pregnancyMonth')}</span>
+          <input
+            type="number"
+            min={1}
+            max={9}
+            className={fieldClassName}
+            {...register(p('pregnancyMonth'))}
+          />
+          {memberErrors?.pregnancyMonth ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.pregnancyMonth.message)}
+            </p>
+          ) : null}
+        </label>
+      ) : null}
+
+      {!isHead && isDeceased ? (
+        <label className="block max-w-xs space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.dateOfDeath')}</span>
+          <input
+            type="date"
+            className={fieldClassName}
+            {...register(p('dateOfDeath'))}
+          />
+          {memberErrors?.dateOfDeath ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.dateOfDeath.message)}
+            </p>
+          ) : null}
+        </label>
+      ) : null}
+
+      <label className="block space-y-1.5 text-sm">
+        <span className="font-medium">{t('people.fields.notes')}</span>
+        <textarea className={textareaClassName} {...register(p('notes'))} />
+      </label>
+    </section>
+  )
+}

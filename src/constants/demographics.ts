@@ -1,25 +1,28 @@
 import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
-export const FAMILY_ROLE_OPTIONS: { value: FamilyRole; label: string }[] = [
-  { value: 'HUSBAND', label: 'Husband' },
-  { value: 'WIFE', label: 'Wife' },
-  { value: 'CHILD', label: 'Child' },
-  { value: 'SINGLE_WOMAN', label: 'Single woman' },
+export const FAMILY_ROLE_OPTIONS: {
+  value: FamilyRole
+  labelKey: string
+}[] = [
+  { value: 'HUSBAND', labelKey: 'demographics.roles.husband' },
+  { value: 'WIFE', labelKey: 'demographics.roles.wife' },
+  { value: 'CHILD', labelKey: 'demographics.roles.child' },
+  { value: 'SINGLE_WOMAN', labelKey: 'demographics.roles.singleWoman' },
 ]
 
-export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
-  { value: 'MALE', label: 'Male' },
-  { value: 'FEMALE', label: 'Female' },
+export const GENDER_OPTIONS: { value: Gender; labelKey: string }[] = [
+  { value: 'MALE', labelKey: 'demographics.genders.male' },
+  { value: 'FEMALE', labelKey: 'demographics.genders.female' },
 ]
 
 export const MARITAL_STATUS_OPTIONS: {
   value: MaritalStatus
-  label: string
+  labelKey: string
 }[] = [
-  { value: 'SINGLE', label: 'Single' },
-  { value: 'MARRIED', label: 'Married' },
-  { value: 'WIDOWED', label: 'Widowed' },
-  { value: 'DIVORCED', label: 'Divorced' },
+  { value: 'SINGLE', labelKey: 'demographics.marital.single' },
+  { value: 'MARRIED', labelKey: 'demographics.marital.married' },
+  { value: 'WIDOWED', labelKey: 'demographics.marital.widowed' },
+  { value: 'DIVORCED', labelKey: 'demographics.marital.divorced' },
 ]
 
 export function personDisplayName(person: {

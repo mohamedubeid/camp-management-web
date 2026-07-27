@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuthStore } from '@/app/store/auth-store'
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 
 export function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -35,7 +37,7 @@ export function LoginPage() {
           ?.pathname ?? ROUTES.dashboard
       navigate(redirectTo, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in')
+      setError(err instanceof Error ? err.message : t('auth.unableToSignIn'))
     } finally {
       setIsSubmitting(false)
     }
@@ -47,19 +49,17 @@ export function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-background/95 p-6 shadow-sm backdrop-blur"
       >
-        <div className="space-y-1 text-left">
+        <div className="space-y-1 text-start">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Camp Management
+            {t('auth.title')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {needsReauth
-              ? 'Sign in again to resume synchronization. Your local data is safe.'
-              : 'Internet is required for the first sign-in. After that, you can work offline.'}
+            {needsReauth ? t('auth.reauthHint') : t('auth.firstLoginHint')}
           </p>
         </div>
 
-        <label className="block space-y-1.5 text-left text-sm">
-          <span className="font-medium text-foreground">Email</span>
+        <label className="block space-y-1.5 text-start text-sm">
+          <span className="font-medium text-foreground">{t('auth.email')}</span>
           <input
             type="email"
             required
@@ -70,8 +70,10 @@ export function LoginPage() {
           />
         </label>
 
-        <label className="block space-y-1.5 text-left text-sm">
-          <span className="font-medium text-foreground">Password</span>
+        <label className="block space-y-1.5 text-start text-sm">
+          <span className="font-medium text-foreground">
+            {t('auth.password')}
+          </span>
           <input
             type="password"
             required
@@ -83,11 +85,11 @@ export function LoginPage() {
         </label>
 
         {error ? (
-          <p className="text-left text-sm text-destructive">{error}</p>
+          <p className="text-start text-sm text-destructive">{error}</p>
         ) : null}
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
+          {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
         </Button>
       </form>
     </div>

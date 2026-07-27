@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   flexRender,
   getCoreRowModel,
@@ -64,14 +65,15 @@ export function DataGrid<TData>({
   data,
   columns,
   isLoading = false,
-  emptyMessage = 'No rows found.',
-  searchPlaceholder = 'Search…',
+  emptyMessage,
+  searchPlaceholder,
   getRowSearchText,
   exportFileName,
   toolbarExtra,
   className,
   height = 480,
 }: DataGridProps<TData>) {
+  const { t } = useTranslation()
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -171,7 +173,7 @@ export function DataGrid<TData>({
       <div className="flex flex-wrap items-center gap-2">
         <Input
           className="max-w-xs"
-          placeholder={searchPlaceholder}
+          placeholder={searchPlaceholder ?? t('dataGrid.search')}
           value={globalFilter}
           onChange={(event) => setGlobalFilter(event.target.value)}
         />
@@ -181,11 +183,11 @@ export function DataGrid<TData>({
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="outline" size="sm">
                 <Columns3 data-icon="inline-start" />
-                Columns
+                {t('dataGrid.columns')}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('dataGrid.toggleColumns')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {hideableColumns.map((column) => (
                 <DropdownMenuCheckboxItem
@@ -211,15 +213,15 @@ export function DataGrid<TData>({
             onClick={handleExport}
           >
             <Download data-icon="inline-start" />
-            Export Excel
+            {t('dataGrid.exportExcel')}
           </Button>
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground">
         {isLoading
-          ? 'Loading…'
-          : `${rows.length.toLocaleString()} row${rows.length === 1 ? '' : 's'}`}
+          ? t('common.loading')
+          : t('dataGrid.rowCount', { count: rows.length })}
       </p>
 
       <div
@@ -237,7 +239,7 @@ export function DataGrid<TData>({
                   return (
                     <th
                       key={header.id}
-                      className="h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground"
+                      className="h-10 px-3 text-start align-middle font-medium whitespace-nowrap text-foreground"
                       style={{ width: header.getSize() }}
                     >
                       {header.isPlaceholder ? null : canSort ? (
@@ -274,13 +276,13 @@ export function DataGrid<TData>({
             {isLoading ? (
               <tr>
                 <td colSpan={colCount} className="p-4 text-muted-foreground">
-                  Loading…
+                  {t('common.loading')}
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={colCount} className="p-4 text-muted-foreground">
-                  {emptyMessage}
+                  {emptyMessage ?? t('dataGrid.empty')}
                 </td>
               </tr>
             ) : (

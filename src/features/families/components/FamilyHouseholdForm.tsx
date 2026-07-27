@@ -1,0 +1,214 @@
+import { useEffect, useState } from 'react'
+import { useFieldArray, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
+import { Button } from '@/components/ui/button'
+import {
+  selectClassName,
+  textareaClassName,
+} from '@/components/forms/field-styles'
+import { HouseholdMemberFields } from '@/features/people/components/HouseholdMemberFields'
+import { toHouseholdSaveInput } from '@/features/families/lib/household-mappers'
+import {
+  createEmptyHousehold,
+  createEmptyMember,
+  householdFormSchema,
+  type HouseholdFormValues,
+} from '@/features/families/schemas/household.schema'
+import { ROUTES } from '@/constants/routes'
+import { useCamps } from '@/hooks/useCamps'
+import { useSections } from '@/hooks/useSections'
+import { translateMessage } from '@/lib/i18n'
+import type { Family } from '@/types/entities'
+
+interface FamilyHouseholdFormProps {
+  mode: 'create' | 'edit'
+  initial?: HouseholdFormValues
+  familyId?: string
+  isSaving?: boolean
+  error?: string | null
+  onSubmit: (family: Family) => Promise<void> | void
+  onCancel?: () => void
+  saveHousehold: (
+    input: ReturnType<typeof toHouseholdSaveInput>,
+  ) => Promise<Family>
+}
+
+export function FamilyHouseholdForm({
+  mode,
+  initial,
+  familyId,
+  isSaving = false,
+  error = null,
+  onSubmit,
+  onCancel,
+  saveHousehold,
+}: FamilyHouseholdFormProps) {
+  const { t } = useTranslation()
+  const { camps } = useCamps()
+  const { sections } = useSections()
+  const [campId, setCampId] = useState('')
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<HouseholdFormValues>({
+    resolver: zodResolver(householdFormSchema),
+    defaultValues: initial ?? createEmptyHousehold(),
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'members',
+    keyName: '_fieldId',
+  })
+
+  const sectionsForCamp = sections.filter((section) => section.campId === campId)
+  const campSelectDisabled = camps.length <= 1
+
+  useEffect(() => {
+    if (!initial?.sectionId || sections.length === 0) {
+      if (!campId && camps[0]) setCampId(camps[0].id)
+      return
+    }
+    const section = sections.find((row) => row.id === initial.sectionId)
+    if (section) setCampId(section.campId)
+  }, [initial?.sectionId, sections, camps, campId])
+
+  useEffect(() => {
+    if (initial?.sectionId && sections.some((s) => s.id === initial.sectionId)) {
+      setValue('sectionId', initial.sectionId)
+    }
+  }, [initial?.sectionId, sections, setValue])
+
+  async function handleSave(values: HouseholdFormValues) {
+    const family = await saveHousehold(toHouseholdSaveInput(values, familyId))
+    await onSubmit(family)
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) => void handleSave(values))}
+      className="mx-auto w-full max-w-3xl space-y-6 text-start"
+    >
+      {sections.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('families.needSetup')}{' '}
+          <Link to={ROUTES.settings} className="underline">
+            {t('common.goToSettings')}
+          </Link>
+        </p>
+      ) : null}
+
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+      <section className="space-y-4 rounded-xl border border-border p-4">
+        <h2 className="text-sm font-medium">{t('household.placementTitle')}</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-1.5 text-sm">
+            <span className="font-medium">{t('families.fields.camp')}</span>
+            <select
+              className={selectClassName}
+              value={campId}
+              disabled={campSelectDisabled || mode === 'edit'}
+              onChange={(event) => {
+                setCampId(event.target.value)
+                setValue('sectionId', '', { shouldValidate: true })
+              }}
+            >
+              <option value="">{t('families.selectCamp')}</option>
+              {camps.map((camp) => (
+                <option key={camp.id} value={camp.id}>
+                  {camp.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block space-y-1.5 text-sm">
+            <span className="font-medium">{t('families.fields.section')}</span>
+            <select className={selectClassName} {...register('sectionId')}>
+              <option value="">{t('families.selectSection')}</option>
+              {sectionsForCamp.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.name}
+                  {section.code ? ` (${section.code})` : ''}
+                </option>
+              ))}
+            </select>
+            {errors.sectionId ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(t, errors.sectionId.message)}
+              </p>
+            ) : null}
+          </label>
+        </div>
+      </section>
+
+      {fields.map((field, index) => (
+        <HouseholdMemberFields
+          key={field._fieldId}
+          control={control as never}
+          register={register as never}
+          setValue={setValue as never}
+          errors={errors as never}
+          namePrefix={`members.${index}`}
+          isHead={index === 0}
+          showFamilyContactFields={index === 0}
+          title={
+            index === 0
+              ? t('household.headPersonalTitle')
+              : t('household.memberTitle', { number: index + 1 })
+          }
+          onRemove={
+            index === 0
+              ? undefined
+              : () => {
+                  remove(index)
+                }
+          }
+        />
+      ))}
+
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
+            append(createEmptyMember({ familyRole: 'CHILD' }))
+          }
+        >
+          <Plus data-icon="inline-start" />
+          {t('household.addMember')}
+        </Button>
+      </div>
+
+      <section className="space-y-2 rounded-xl border border-border p-4">
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('household.familyNotes')}</span>
+          <textarea className={textareaClassName} {...register('notes')} />
+        </label>
+      </section>
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={isSaving || sections.length === 0}>
+          {isSaving
+            ? t('common.saving')
+            : mode === 'create'
+              ? t('families.create')
+              : t('families.save')}
+        </Button>
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  )
+}

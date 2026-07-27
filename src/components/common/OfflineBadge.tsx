@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
+
 import { useAppStore } from '@/app/store/app-store'
 import { cn } from '@/lib/utils'
 
 export function OfflineBadge() {
+  const { t } = useTranslation()
   const isOnline = useAppStore((state) => state.isOnline)
 
   return (
@@ -13,7 +16,7 @@ export function OfflineBadge() {
           : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
       )}
     >
-      {isOnline ? 'Online' : 'Offline'}
+      {isOnline ? t('header.online') : t('header.offline')}
     </span>
   )
 }

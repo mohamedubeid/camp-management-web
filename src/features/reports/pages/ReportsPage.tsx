@@ -1,9 +1,15 @@
+import { useTranslation } from 'react-i18next'
+
 export function ReportsPage() {
+  const { t } = useTranslation()
+
   return (
-    <div className="space-y-2 text-left">
-      <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+    <div className="space-y-2 text-start">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {t('reports.pageTitle')}
+      </h1>
       <p className="text-sm text-muted-foreground">
-        Population and health statistics will be generated from local Dexie data.
+        {t('reports.description')}
       </p>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useState } from 'react'
 
+import type { HouseholdSaveInput } from '@/features/families/lib/household-mappers'
 import type { FamilyInput } from '@/repositories/family.repository'
 import { familyService } from '@/services/family.service'
 import type { Family } from '@/types/entities'
@@ -83,6 +84,21 @@ export function useFamilies(sectionId?: string) {
     [],
   )
 
+  const saveHousehold = useCallback(async (input: HouseholdSaveInput) => {
+    setIsSaving(true)
+    setError(null)
+    try {
+      return await familyService.saveHousehold(input)
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to save household'
+      setError(message)
+      throw err
+    } finally {
+      setIsSaving(false)
+    }
+  }, [])
+
   return {
     families,
     isLoading: familiesQuery === undefined,
@@ -92,6 +108,7 @@ export function useFamilies(sectionId?: string) {
     updateFamily,
     deleteFamily,
     setHeadPerson,
+    saveHousehold,
   }
 }
 

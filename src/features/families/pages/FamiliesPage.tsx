@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Plus, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
-import { useUiStore } from '@/app/store/ui-store'
 import { DataGrid } from '@/components/data-grid'
 import { Button } from '@/components/ui/button'
 import { selectClassName } from '@/components/forms/field-styles'
@@ -26,15 +26,19 @@ type FamilyRow = {
   headRole: string
 }
 
-function roleLabel(role: Person['familyRole'] | undefined) {
-  if (!role) return '—'
-  return (
-    FAMILY_ROLE_OPTIONS.find((option) => option.value === role)?.label ?? role
-  )
+function roleLabel(
+  t: (key: string) => string,
+  role: Person['familyRole'] | undefined,
+) {
+  if (!role) return t('common.emDash')
+  const labelKey = FAMILY_ROLE_OPTIONS.find(
+    (option) => option.value === role,
+  )?.labelKey
+  return labelKey ? t(labelKey) : role
 }
 
 export function FamiliesPage() {
-  const openCreateFamily = useUiStore((state) => state.openCreateFamily)
+  const { t } = useTranslation()
   const { sections } = useSections()
   const { people } = usePeople()
   const { families, isLoading, error, isSaving, deleteFamily } = useFamilies()
@@ -50,9 +54,7 @@ export function FamiliesPage() {
   )
 
   async function handleDelete(id: string) {
-    const confirmed = window.confirm(
-      'Soft-delete this family? Members stay in IndexedDB but the family will be hidden.',
-    )
+    const confirmed = window.confirm(t('families.confirmDelete'))
     if (!confirmed) return
     await deleteFamily(id)
   }
@@ -69,76 +71,79 @@ export function FamiliesPage() {
           : null
         return {
           family,
-          sectionName: section?.name ?? '—',
+          sectionName: section?.name ?? t('common.emDash'),
           head,
-          headName: head ? personDisplayName(head) : '—',
-          headNationalId: head?.nationalId?.trim() || '—',
-          headRole: roleLabel(head?.familyRole),
+          headName: head ? personDisplayName(head) : t('common.emDash'),
+          headNationalId: head?.nationalId?.trim() || t('common.emDash'),
+          headRole: roleLabel(t, head?.familyRole),
         }
       })
-  }, [families, personById, sectionById, sectionFilter])
+  }, [families, personById, sectionById, sectionFilter, t])
 
   const columns = useMemo((): ColumnDef<FamilyRow, unknown>[] => {
     return [
       {
         id: 'section',
-        header: 'Section',
+        header: t('families.columns.section'),
         accessorFn: (row) => row.sectionName,
         cell: ({ row }) => row.original.sectionName,
         size: 140,
       },
       {
         id: 'phone',
-        header: 'Phone',
+        header: t('families.columns.phone'),
         accessorFn: (row) => row.family.phone ?? '',
-        cell: ({ row }) => row.original.family.phone?.trim() || '—',
+        cell: ({ row }) => row.original.family.phone?.trim() || t('common.emDash'),
         size: 130,
       },
       {
         id: 'alternatePhone',
-        header: 'Alt. phone',
+        header: t('families.columns.alternatePhone'),
         accessorFn: (row) => row.family.alternatePhone ?? '',
-        cell: ({ row }) => row.original.family.alternatePhone?.trim() || '—',
+        cell: ({ row }) =>
+          row.original.family.alternatePhone?.trim() || t('common.emDash'),
         size: 130,
       },
       {
         id: 'headName',
-        header: 'Head name',
+        header: t('families.columns.headName'),
         accessorFn: (row) => row.headName,
         cell: ({ row }) => row.original.headName,
         size: 180,
       },
       {
         id: 'headNationalId',
-        header: 'Head national ID',
+        header: t('families.columns.headNationalId'),
         accessorFn: (row) => row.headNationalId,
         cell: ({ row }) => row.original.headNationalId,
         size: 150,
       },
       {
         id: 'headRole',
-        header: 'Head role',
+        header: t('families.columns.headRole'),
         accessorFn: (row) => row.headRole,
         cell: ({ row }) => row.original.headRole,
         size: 120,
       },
       {
         id: 'notes',
-        header: 'Notes',
+        header: t('families.columns.notes'),
         accessorFn: (row) => row.family.notes ?? '',
-        cell: ({ row }) => row.original.family.notes?.trim() || '—',
+        cell: ({ row }) => row.original.family.notes?.trim() || t('common.emDash'),
         size: 160,
       },
       {
         id: 'actions',
-        header: 'Actions',
+        header: t('families.columns.actions'),
         enableSorting: false,
         enableHiding: false,
         meta: { excludeFromExport: true },
         cell: ({ row }) => (
           <div className="flex gap-2">
             <Button asChild type="button" variant="outline" size="sm">
-              <Link to={ROUTES.familyDetail(row.original.family.id)}>Open</Link>
+              <Link to={ROUTES.familyDetail(row.original.family.id)}>
+                {t('families.open')}
+              </Link>
             </Button>
             <Button
               type="button"
@@ -147,14 +152,14 @@ export function FamiliesPage() {
               disabled={isSaving}
               onClick={() => void handleDelete(row.original.family.id)}
             >
-              Delete
+              {t('common.delete')}
             </Button>
           </div>
         ),
         size: 160,
       },
     ]
-  }, [isSaving])
+  }, [isSaving, t])
 
   function getRowSearchText(row: FamilyRow) {
     return [
@@ -174,30 +179,29 @@ export function FamiliesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 text-left">
+    <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Families</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {t('families.pageTitle')}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Register families in a section, then add people and set the head of
-            household.
+            {t('families.description')}
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={openCreateFamily}
-          disabled={sections.length === 0}
-        >
-          <Plus data-icon="inline-start" />
-          New family
+        <Button asChild type="button" disabled={sections.length === 0}>
+          <Link to={ROUTES.familyNew}>
+            <Plus data-icon="inline-start" />
+            {t('nav.newFamily')}
+          </Link>
         </Button>
       </div>
 
       {sections.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Create a camp and section first, then add families.{' '}
+          {t('families.needSetup')}{' '}
           <Link to={ROUTES.settings} className="underline">
-            Go to Settings
+            {t('common.goToSettings')}
           </Link>
         </p>
       ) : null}
@@ -207,9 +211,9 @@ export function FamiliesPage() {
       {!isLoading && families.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border px-6 py-10 text-center">
           <Users className="mx-auto mb-3 size-8 text-muted-foreground" />
-          <p className="text-sm font-medium">No families yet</p>
+          <p className="text-sm font-medium">{t('families.emptyTitle')}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add a family to start registering people.
+            {t('families.emptyHint')}
           </p>
         </div>
       ) : (
@@ -217,19 +221,21 @@ export function FamiliesPage() {
           data={rows}
           columns={columns}
           isLoading={isLoading}
-          emptyMessage="No families match your search or filters."
-          searchPlaceholder="Search section, phone, head name, national ID…"
+          emptyMessage={t('families.emptyFiltered')}
+          searchPlaceholder={t('families.searchPlaceholder')}
           getRowSearchText={getRowSearchText}
           exportFileName="families"
           toolbarExtra={
             <label className="flex items-center gap-2 text-sm">
-              <span className="whitespace-nowrap font-medium">Section</span>
+              <span className="whitespace-nowrap font-medium">
+                {t('families.filterSection')}
+              </span>
               <select
                 className={`${selectClassName} w-auto min-w-40`}
                 value={sectionFilter}
                 onChange={(event) => setSectionFilter(event.target.value)}
               >
-                <option value="">All sections</option>
+                <option value="">{t('families.allSections')}</option>
                 {sections.map((section) => (
                   <option key={section.id} value={section.id}>
                     {section.name}

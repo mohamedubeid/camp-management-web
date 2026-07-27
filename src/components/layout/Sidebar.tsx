@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   ClipboardList,
   LayoutDashboard,
@@ -15,22 +16,23 @@ import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/utils'
 
 const navItems = [
-  { to: ROUTES.dashboard, label: 'Dashboard', icon: LayoutDashboard },
-  { to: ROUTES.families, label: 'Families', icon: Users },
-  { to: ROUTES.people, label: 'People', icon: UserRound },
-  { to: ROUTES.reports, label: 'Reports', icon: ClipboardList },
-  { to: ROUTES.settings, label: 'Settings', icon: Settings },
+  { to: ROUTES.dashboard, labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { to: ROUTES.families, labelKey: 'nav.families', icon: Users },
+  { to: ROUTES.people, labelKey: 'nav.people', icon: UserRound },
+  { to: ROUTES.reports, labelKey: 'nav.reports', icon: ClipboardList },
+  { to: ROUTES.settings, labelKey: 'nav.settings', icon: Settings },
 ] as const
 
 export function Sidebar() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
   const sidebarOpen = useUiStore((state) => state.sidebarOpen)
-  const openCreateFamily = useUiStore((state) => state.openCreateFamily)
   const { sections } = useSections()
 
   return (
     <aside
       className={cn(
-        'flex h-full flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
+        'flex h-full flex-col border-e border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
         sidebarOpen ? 'w-56' : 'w-16',
       )}
     >
@@ -41,15 +43,17 @@ export function Sidebar() {
             !sidebarOpen && 'sr-only',
           )}
         >
-          Camp Management
+          {t('common.appName')}
         </span>
         {!sidebarOpen && (
-          <span className="mx-auto text-xs font-semibold">CM</span>
+          <span className="mx-auto text-xs font-semibold">
+            {t('common.appNameShort')}
+          </span>
         )}
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 p-2">
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {navItems.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -63,7 +67,7 @@ export function Sidebar() {
             }
           >
             <Icon className="size-4 shrink-0" />
-            <span className={cn(!sidebarOpen && 'sr-only')}>{label}</span>
+            <span className={cn(!sidebarOpen && 'sr-only')}>{t(labelKey)}</span>
           </NavLink>
         ))}
       </nav>
@@ -80,13 +84,15 @@ export function Sidebar() {
           disabled={sections.length === 0}
           title={
             sections.length === 0
-              ? 'Create a camp and section in Settings first'
-              : 'New family'
+              ? t('nav.newFamilyDisabled')
+              : t('nav.newFamily')
           }
-          onClick={openCreateFamily}
+          onClick={() => navigate(ROUTES.familyNew)}
         >
           <Plus className="size-4 shrink-0" />
-          <span className={cn(!sidebarOpen && 'sr-only')}>New family</span>
+          <span className={cn(!sidebarOpen && 'sr-only')}>
+            {t('nav.newFamily')}
+          </span>
         </Button>
       </div>
     </aside>

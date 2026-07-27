@@ -3,6 +3,9 @@ import {
   type FamilyInput,
 } from '@/repositories/family.repository'
 import { personRepository } from '@/repositories/person.repository'
+import { personHealthService } from '@/services/person-health.service'
+import type { HouseholdSaveInput } from '@/features/families/lib/household-mappers'
+import type { Family } from '@/types/entities'
 
 export const familyService = {
   list: () => familyRepository.listActive(),
@@ -26,5 +29,78 @@ export const familyService = {
     }
 
     await familyRepository.update(familyId, { headPersonId })
+  },
+
+  async saveHousehold(input: HouseholdSaveInput): Promise<Family> {
+    if (input.members.length === 0) {
+      throw new Error('At least one household member is required')
+    }
+
+    const familyFields: FamilyInput = {
+      sectionId: input.sectionId,
+      phone: input.phone,
+      alternatePhone: input.alternatePhone,
+      originalGovernorateId: input.originalGovernorateId,
+      originalCityId: input.originalCityId,
+      originalAddressDetails: input.originalAddressDetails,
+      notes: input.notes,
+      headPersonId: null,
+    }
+
+    let family: Family
+    if (input.familyId) {
+      const existing = await familyRepository.getById(input.familyId)
+      if (!existing || existing.deletedAt) {
+        throw new Error('Family not found or already deleted')
+      }
+      family = (await familyRepository.update(input.familyId, familyFields))!
+    } else {
+      family = await familyRepository.create(familyFields)
+    }
+
+    const existingPeople = input.familyId
+      ? await personRepository.listByFamily(family.id)
+      : []
+    const keptIds = new Set(
+      input.members
+        .map((member) => member.id)
+        .filter((id): id is string => Boolean(id)),
+    )
+
+    for (const person of existingPeople) {
+      if (!keptIds.has(person.id)) {
+        await personRepository.softDelete(person.id)
+      }
+    }
+
+    let headPersonId: string | null = null
+
+    for (let index = 0; index < input.members.length; index += 1) {
+      const member = input.members[index]!
+      const personInput = { ...member.person, familyId: family.id }
+
+      let personId = member.id
+      if (personId) {
+        const existing = await personRepository.getById(personId)
+        if (!existing || existing.deletedAt || existing.familyId !== family.id) {
+          const created = await personRepository.create(personInput)
+          personId = created.id
+        } else {
+          await personRepository.update(personId, personInput)
+        }
+      } else {
+        const created = await personRepository.create(personInput)
+        personId = created.id
+      }
+
+      if (index === 0) {
+        headPersonId = personId
+      }
+
+      await personHealthService.replaceLinks(personId, member.health)
+    }
+
+    family = (await familyRepository.update(family.id, { headPersonId }))!
+    return family
   },
 }

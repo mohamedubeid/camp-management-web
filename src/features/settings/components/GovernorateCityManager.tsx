@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -17,6 +18,7 @@ interface GovernorateCityManagerProps {
 export function GovernorateCityManager({
   mutations,
 }: GovernorateCityManagerProps) {
+  const { t } = useTranslation()
   const { governorates, isLoading: govLoading } = useGovernorates()
   const [selectedGovernorateId, setSelectedGovernorateId] = useState('')
   const { cities, isLoading: cityLoading } = useCities(
@@ -34,19 +36,21 @@ export function GovernorateCityManager({
     selectedGovernorateId || governorates[0]?.id || ''
 
   return (
-    <div className="space-y-6 text-left">
+    <div className="space-y-6 text-start">
       <section className="space-y-4 rounded-xl border border-border p-4">
         <div>
-          <h2 className="text-sm font-medium">Governorates</h2>
+          <h2 className="text-sm font-medium">
+            {t('settings.locations.governoratesTitle')}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Used for family origin location.
+            {t('settings.locations.governoratesHint')}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <input
             className={`${fieldClassName} max-w-sm flex-1`}
-            placeholder="New governorate"
+            placeholder={t('settings.locations.newGovernorate')}
             value={govName}
             onChange={(event) => setGovName(event.target.value)}
           />
@@ -59,12 +63,12 @@ export function GovernorateCityManager({
               })
             }}
           >
-            Add governorate
+            {t('settings.locations.addGovernorate')}
           </Button>
         </div>
 
         {govLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {governorates.map((row) => (
@@ -92,7 +96,7 @@ export function GovernorateCityManager({
                           })
                       }}
                     >
-                      Save
+                      {t('common.save')}
                     </Button>
                     <Button
                       type="button"
@@ -103,14 +107,14 @@ export function GovernorateCityManager({
                         setEditingGovName('')
                       }}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </Button>
                   </div>
                 ) : (
                   <>
                     <button
                       type="button"
-                      className={`text-left text-sm font-medium hover:underline ${
+                      className={`text-start text-sm font-medium hover:underline ${
                         activeGovernorateId === row.id ? 'text-foreground' : ''
                       }`}
                       onClick={() => setSelectedGovernorateId(row.id)}
@@ -127,7 +131,7 @@ export function GovernorateCityManager({
                           setEditingGovName(row.name)
                         }}
                       >
-                        Edit
+                        {t('common.edit')}
                       </Button>
                       <Button
                         type="button"
@@ -135,11 +139,13 @@ export function GovernorateCityManager({
                         variant="destructive"
                         disabled={mutations.isSaving}
                         onClick={() => {
-                          const ok = window.confirm(`Delete “${row.name}”?`)
+                          const ok = window.confirm(
+                            t('common.confirmDeleteNamed', { name: row.name }),
+                          )
                           if (ok) void mutations.deleteGovernorate(row.id)
                         }}
                       >
-                        Delete
+                        {t('common.delete')}
                       </Button>
                     </div>
                   </>
@@ -152,20 +158,24 @@ export function GovernorateCityManager({
 
       <section className="space-y-4 rounded-xl border border-border p-4">
         <div>
-          <h2 className="text-sm font-medium">Cities</h2>
+          <h2 className="text-sm font-medium">
+            {t('settings.locations.citiesTitle')}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Cities belong to a governorate.
+            {t('settings.locations.citiesHint')}
           </p>
         </div>
 
         <label className="block max-w-sm space-y-1.5 text-sm">
-          <span className="font-medium">Governorate</span>
+          <span className="font-medium">
+            {t('settings.locations.governorate')}
+          </span>
           <select
             className={selectClassName}
             value={activeGovernorateId}
             onChange={(event) => setSelectedGovernorateId(event.target.value)}
           >
-            <option value="">Select governorate</option>
+            <option value="">{t('settings.locations.selectGovernorate')}</option>
             {governorates.map((row) => (
               <option key={row.id} value={row.id}>
                 {row.name}
@@ -177,7 +187,7 @@ export function GovernorateCityManager({
         <div className="flex flex-wrap gap-2">
           <input
             className={`${fieldClassName} max-w-sm flex-1`}
-            placeholder="New city"
+            placeholder={t('settings.locations.newCity')}
             value={cityName}
             disabled={!activeGovernorateId}
             onChange={(event) => setCityName(event.target.value)}
@@ -193,18 +203,22 @@ export function GovernorateCityManager({
                 .then(() => setCityName(''))
             }}
           >
-            Add city
+            {t('settings.locations.addCity')}
           </Button>
         </div>
 
         {cityLoading ? (
-          <p className="text-sm text-muted-foreground">Loading cities…</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.locations.loadingCities')}
+          </p>
         ) : !activeGovernorateId ? (
           <p className="text-sm text-muted-foreground">
-            Select a governorate to manage cities.
+            {t('settings.locations.selectGovernorateHint')}
           </p>
         ) : cities.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No cities yet.</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.locations.emptyCities')}
+          </p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {cities.map((row) => (
@@ -234,7 +248,7 @@ export function GovernorateCityManager({
                           })
                       }}
                     >
-                      Save
+                      {t('common.save')}
                     </Button>
                     <Button
                       type="button"
@@ -245,7 +259,7 @@ export function GovernorateCityManager({
                         setEditingCityName('')
                       }}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </Button>
                   </div>
                 ) : (
@@ -261,7 +275,7 @@ export function GovernorateCityManager({
                           setEditingCityName(row.name)
                         }}
                       >
-                        Edit
+                        {t('common.edit')}
                       </Button>
                       <Button
                         type="button"
@@ -269,11 +283,13 @@ export function GovernorateCityManager({
                         variant="destructive"
                         disabled={mutations.isSaving}
                         onClick={() => {
-                          const ok = window.confirm(`Delete “${row.name}”?`)
+                          const ok = window.confirm(
+                            t('common.confirmDeleteNamed', { name: row.name }),
+                          )
                           if (ok) void mutations.deleteCity(row.id)
                         }}
                       >
-                        Delete
+                        {t('common.delete')}
                       </Button>
                     </div>
                   </>

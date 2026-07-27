@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { BookOpen } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
+import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
 import { CampsManager } from '@/features/settings/components/CampsManager'
 import { GovernorateCityManager } from '@/features/settings/components/GovernorateCityManager'
@@ -11,6 +13,7 @@ import {
   useLookupMutations,
   useSpecialConditions,
 } from '@/hooks/useLookups'
+import { type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 type TabId =
@@ -20,12 +23,12 @@ type TabId =
   | 'disabilities'
   | 'conditions'
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'camps', label: 'Camps & sections' },
-  { id: 'locations', label: 'Locations' },
-  { id: 'diseases', label: 'Diseases' },
-  { id: 'disabilities', label: 'Disabilities' },
-  { id: 'conditions', label: 'Special conditions' },
+const TABS: { id: TabId; labelKey: string }[] = [
+  { id: 'camps', labelKey: 'settings.tabs.camps' },
+  { id: 'locations', labelKey: 'settings.tabs.locations' },
+  { id: 'diseases', labelKey: 'settings.tabs.diseases' },
+  { id: 'disabilities', labelKey: 'settings.tabs.disabilities' },
+  { id: 'conditions', labelKey: 'settings.tabs.conditions' },
 ]
 
 const LOOKUP_TABS = new Set<TabId>([
@@ -36,7 +39,10 @@ const LOOKUP_TABS = new Set<TabId>([
 ])
 
 export function SettingsPage() {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<TabId>('camps')
+  const locale = useUiStore((state) => state.locale)
+  const setLocale = useUiStore((state) => state.setLocale)
   const mutations = useLookupMutations()
   const { diseases, isLoading: diseasesLoading } = useDiseases()
   const { disabilityTypes, isLoading: disabilitiesLoading } =
@@ -53,13 +59,20 @@ export function SettingsPage() {
 
   const showSeed = LOOKUP_TABS.has(tab)
 
+  const languageOptions: { id: Locale; label: string }[] = [
+    { id: 'ar', label: t('common.arabic') },
+    { id: 'en', label: t('common.english') },
+  ]
+
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 text-left">
+    <div className="mx-auto w-full max-w-3xl space-y-6 text-start">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {t('settings.pageTitle')}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Manage camps, sections, and reference lists used across the app.
+            {t('settings.description')}
           </p>
         </div>
         {showSeed ? (
@@ -70,10 +83,35 @@ export function SettingsPage() {
             onClick={() => void mutations.seedLookups()}
           >
             <BookOpen data-icon="inline-start" />
-            Seed demo data
+            {t('settings.seedDemo')}
           </Button>
         ) : null}
       </div>
+
+      <section className="space-y-3 rounded-xl border border-border p-4">
+        <div className="space-y-1">
+          <h2 className="text-sm font-semibold tracking-tight">
+            {t('settings.languageTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.languageDescription')}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {languageOptions.map((option) => (
+            <Button
+              key={option.id}
+              type="button"
+              size="sm"
+              variant={locale === option.id ? 'default' : 'outline'}
+              className={cn(locale === option.id && 'pointer-events-none')}
+              onClick={() => setLocale(option.id)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+      </section>
 
       {showSeed && mutations.error ? (
         <p className="text-sm text-destructive">{mutations.error}</p>
@@ -82,8 +120,14 @@ export function SettingsPage() {
       {showSeed && mutations.seedResult ? (
         <p className="text-sm text-emerald-700 dark:text-emerald-400">
           {totalSeeded === 0
-            ? 'Reference tables already had data — nothing new was added.'
-            : `Seeded ${mutations.seedResult.governoratesAdded} governorates, ${mutations.seedResult.citiesAdded} cities, ${mutations.seedResult.diseasesAdded} diseases, ${mutations.seedResult.disabilityTypesAdded} disability types, ${mutations.seedResult.specialConditionsAdded} special conditions.`}
+            ? t('settings.seedNothingNew')
+            : t('settings.seedSuccess', {
+                governorates: mutations.seedResult.governoratesAdded,
+                cities: mutations.seedResult.citiesAdded,
+                diseases: mutations.seedResult.diseasesAdded,
+                disabilityTypes: mutations.seedResult.disabilityTypesAdded,
+                specialConditions: mutations.seedResult.specialConditionsAdded,
+              })}
         </p>
       ) : null}
 
@@ -97,7 +141,7 @@ export function SettingsPage() {
             className={cn(tab === item.id && 'pointer-events-none')}
             onClick={() => setTab(item.id)}
           >
-            {item.label}
+            {t(item.labelKey)}
           </Button>
         ))}
       </div>
@@ -110,8 +154,8 @@ export function SettingsPage() {
 
       {tab === 'diseases' ? (
         <NamedLookupManager
-          title="Diseases"
-          description="Link diseases to people from the family page."
+          title={t('settings.lookups.diseasesTitle')}
+          description={t('settings.lookups.diseasesDescription')}
           items={diseases}
           isLoading={diseasesLoading}
           isSaving={mutations.isSaving}
@@ -123,8 +167,8 @@ export function SettingsPage() {
 
       {tab === 'disabilities' ? (
         <NamedLookupManager
-          title="Disability types"
-          description="Standard disability categories for person records."
+          title={t('settings.lookups.disabilitiesTitle')}
+          description={t('settings.lookups.disabilitiesDescription')}
           items={disabilityTypes}
           isLoading={disabilitiesLoading}
           isSaving={mutations.isSaving}
@@ -136,8 +180,8 @@ export function SettingsPage() {
 
       {tab === 'conditions' ? (
         <NamedLookupManager
-          title="Special conditions"
-          description="Vulnerability / special situation tags for people."
+          title={t('settings.lookups.conditionsTitle')}
+          description={t('settings.lookups.conditionsDescription')}
           items={specialConditions}
           isLoading={conditionsLoading}
           isSaving={mutations.isSaving}

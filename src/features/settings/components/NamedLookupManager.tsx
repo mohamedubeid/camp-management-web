@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { fieldClassName } from '@/components/forms/field-styles'
@@ -11,6 +12,7 @@ interface NamedItem {
 interface NamedLookupManagerProps {
   title: string
   description: string
+  namePlaceholder?: string
   items: NamedItem[]
   isLoading?: boolean
   isSaving?: boolean
@@ -22,6 +24,7 @@ interface NamedLookupManagerProps {
 export function NamedLookupManager({
   title,
   description,
+  namePlaceholder,
   items,
   isLoading = false,
   isSaving = false,
@@ -29,6 +32,7 @@ export function NamedLookupManager({
   onUpdate,
   onDelete,
 }: NamedLookupManagerProps) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
@@ -50,7 +54,7 @@ export function NamedLookupManager({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-border p-4 text-left">
+    <section className="space-y-4 rounded-xl border border-border p-4 text-start">
       <div>
         <h2 className="text-sm font-medium">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -59,7 +63,7 @@ export function NamedLookupManager({
       <div className="flex flex-wrap gap-2">
         <input
           className={`${fieldClassName} max-w-sm flex-1`}
-          placeholder={`New ${title.toLowerCase().replace(/s$/, '')} name`}
+          placeholder={namePlaceholder ?? t('settings.lookups.newNamePlaceholder')}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
@@ -68,14 +72,16 @@ export function NamedLookupManager({
           disabled={isSaving || !name.trim()}
           onClick={() => void handleCreate()}
         >
-          Add
+          {t('common.add')}
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No items yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {t('settings.lookups.empty')}
+        </p>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {items.map((item) => (
@@ -96,7 +102,7 @@ export function NamedLookupManager({
                     disabled={isSaving}
                     onClick={() => void handleSaveEdit()}
                   >
-                    Save
+                    {t('common.save')}
                   </Button>
                   <Button
                     type="button"
@@ -104,7 +110,7 @@ export function NamedLookupManager({
                     variant="outline"
                     onClick={() => setEditingId(null)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                 </div>
               ) : (
@@ -120,7 +126,7 @@ export function NamedLookupManager({
                         setEditingName(item.name)
                       }}
                     >
-                      Edit
+                      {t('common.edit')}
                     </Button>
                     <Button
                       type="button"
@@ -128,11 +134,13 @@ export function NamedLookupManager({
                       variant="destructive"
                       disabled={isSaving}
                       onClick={() => {
-                        const ok = window.confirm(`Delete “${item.name}”?`)
+                        const ok = window.confirm(
+                          t('common.confirmDeleteNamed', { name: item.name }),
+                        )
                         if (ok) void onDelete(item.id)
                       }}
                     >
-                      Delete
+                      {t('common.delete')}
                     </Button>
                   </div>
                 </>

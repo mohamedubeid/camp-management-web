@@ -1,4 +1,5 @@
 import { Menu, RefreshCw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { useAppStore } from '@/app/store/app-store'
@@ -10,6 +11,7 @@ import { ROUTES } from '@/constants/routes'
 import { syncEngine } from '@/sync'
 
 export function Header() {
+  const { t } = useTranslation()
   const toggleSidebar = useUiStore((state) => state.toggleSidebar)
   const session = useAuthStore((state) => state.session)
   const needsReauth = useAuthStore((state) => state.needsReauth)
@@ -25,11 +27,9 @@ export function Header() {
     <header className="border-b border-border bg-background">
       {needsReauth ? (
         <div className="flex items-center justify-between gap-2 bg-amber-500/10 px-4 py-2 text-sm text-amber-900 dark:text-amber-200">
-          <span>
-            Session expired. Local data is safe — sign in again to synchronize.
-          </span>
+          <span>{t('header.sessionExpired')}</span>
           <Button asChild type="button" variant="outline" size="sm">
-            <Link to={ROUTES.login}>Sign in</Link>
+            <Link to={ROUTES.login}>{t('header.signIn')}</Link>
           </Button>
         </div>
       ) : null}
@@ -41,14 +41,14 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={toggleSidebar}
-            aria-label="Toggle navigation"
+            aria-label={t('header.toggleNav')}
           >
             <Menu />
           </Button>
           <OfflineBadge />
           {pendingSyncCount > 0 ? (
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              Pending: {pendingSyncCount}
+              {t('header.pending', { count: pendingSyncCount })}
             </span>
           ) : null}
         </div>
@@ -61,10 +61,10 @@ export function Header() {
             disabled={!canSync}
             title={
               !isOnline
-                ? 'Connect to the internet to sync'
+                ? t('header.syncOffline')
                 : needsReauth
-                  ? 'Sign in again to sync'
-                  : 'Synchronize now'
+                  ? t('header.syncNeedsReauth')
+                  : t('header.syncReady')
             }
             onClick={() => void syncEngine.run({ reason: 'manual' })}
           >
@@ -72,12 +72,12 @@ export function Header() {
               data-icon="inline-start"
               className={syncStatus === 'syncing' ? 'animate-spin' : undefined}
             />
-            Sync Now
+            {t('header.syncNow')}
             {pendingSyncCount > 0 ? ` (${pendingSyncCount})` : ''}
           </Button>
 
           <span className="hidden text-sm text-muted-foreground sm:inline">
-            {session?.name ?? 'Guest'}
+            {session?.name ?? t('common.guest')}
           </span>
 
           <Button
@@ -86,7 +86,7 @@ export function Header() {
             size="sm"
             onClick={() => void logout()}
           >
-            Log out
+            {t('header.logOut')}
           </Button>
         </div>
       </div>

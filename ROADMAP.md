@@ -34,7 +34,7 @@ Later, services/sync engine push the same outbox to Laravel without rewriting pa
 - [ ] Search and filtering
 - [ ] Reports (calculated locally)
 - [ ] Forms + validation (Zod)
-- [ ] RTL / Arabic (i18n)
+- [x] RTL / Arabic (i18n)
 - [x] Offline persistence (IndexedDB / Dexie)
 - [x] PWA install + offline app shell
 
@@ -54,7 +54,7 @@ Status: **mostly done**
 - [x] Repositories + thin services
 - [x] Sync engine skeleton + outbox
 - [x] PWA (vite-plugin-pwa)
-- [ ] i18n scaffolding (placeholder only)
+- [x] i18n scaffolding (en/ar + RTL + persisted locale)
 
 ### Follow-ups in this phase
 
@@ -99,9 +99,9 @@ Goal: a demable product with no Laravel.
 
 ### 2.4 i18n + RTL
 
-- [ ] English + Arabic strings
-- [ ] RTL layout support
-- [ ] Locale persisted in settings
+- [x] English + Arabic strings (shell + feature pages; dynamic data unchanged)
+- [x] RTL layout support
+- [x] Locale persisted in settings
 
 ### 2.5 Offline demo checklist
 
@@ -142,7 +142,7 @@ Goal: a demable product with no Laravel.
 4. [x] Settings (camps, sections, reference data) + person health links  
 5. Search / filters  
 6. Dashboard + local reports  
-7. i18n + RTL polish  
+7. i18n + RTL polish (feature pages)  
 
 ---
 
