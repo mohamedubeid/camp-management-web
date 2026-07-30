@@ -59,7 +59,7 @@ export function FamiliesPage() {
     if (!confirmed) return
     try {
       await deleteFamily(id)
-      toast.success(t('common.toast.deleted'))
+      toast.success(t('families.toastDeleted'))
     } catch {
       // Error is already surfaced via the families hook.
     }

@@ -76,7 +76,7 @@ export function FamilyDetailPage() {
     if (!confirmed || !familyId) return
     try {
       await deleteFamily(familyId)
-      toast.success(t('common.toast.deleted'))
+      toast.success(t('families.toastDeleted'))
       navigate(ROUTES.families)
     } catch {
       // Error is already surfaced via the families hook.
@@ -124,7 +124,7 @@ export function FamilyDetailPage() {
         error={error}
         saveHousehold={saveHousehold}
         onSubmit={() => {
-          toast.success(t('common.toast.updated'))
+          toast.success(t('families.toastUpdated'))
           navigate(ROUTES.families)
         }}
       />
