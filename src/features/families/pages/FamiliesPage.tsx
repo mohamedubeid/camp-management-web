@@ -181,14 +181,9 @@ export function FamiliesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('families.pageTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('families.description')}
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t('families.pageTitle')}
+        </h1>
         <Button asChild type="button" disabled={sections.length === 0}>
           <Link to={ROUTES.familyNew}>
             <Plus data-icon="inline-start" />
@@ -196,15 +191,6 @@ export function FamiliesPage() {
           </Link>
         </Button>
       </div>
-
-      {sections.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('families.needSetup')}{' '}
-          <Link to={ROUTES.settings} className="underline">
-            {t('common.goToSettings')}
-          </Link>
-        </p>
-      ) : null}
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 

@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import {
   selectClassName,
   textareaClassName,
@@ -131,7 +132,7 @@ export function FamilyHouseholdForm({
             </select>
           </label>
           <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">{t('families.fields.section')}</span>
+            <FieldLabel required>{t('families.fields.section')}</FieldLabel>
             <select className={selectClassName} {...register('sectionId')}>
               <option value="">{t('families.selectSection')}</option>
               {sectionsForCamp.map((section) => (

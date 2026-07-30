@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { selectClassName } from '@/components/forms/field-styles'
 import {
   Sheet,
@@ -181,7 +182,7 @@ export function PersonEditorSheet({
             >
               {mode === 'create' ? (
                 <label className="block space-y-1.5 text-sm">
-                  <span className="font-medium">{t('people.pickFamily')}</span>
+                  <FieldLabel required>{t('people.pickFamily')}</FieldLabel>
                   <select
                     className={selectClassName}
                     value={familyId}

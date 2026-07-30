@@ -114,14 +114,17 @@
     "selectDiseases": "Select at least one disease",
     "selectDisabilities": "Select at least one disability",
     "selectSpecialConditions": "Select at least one special condition",
-    "familyRequired": "Family is required"
+    "familyRequired": "Family is required",
+    "requiredLegend": "Required fields",
+    "requiredWhenPregnant": "Required when marked pregnant",
+    "requiredWhenDeceased": "Required when marked deceased",
+    "requiredWhenHealthChecked": "Required when this health option is checked"
   },
   "household": {
     "placementTitle": "Camp & section",
     "createDescription": "Register the head of household, optional members, health details, and family notes.",
     "editDescription": "Update household members, health links, and family details.",
     "headPersonalTitle": "Head of family — personal info",
-    "headPersonalHint": "Contact and origin details are saved on the family record.",
     "memberPersonalTitle": "Member — personal info",
     "memberTitle": "Member {{number}}",
     "headHealthTitle": "Head of family — health status",
@@ -168,9 +171,9 @@
       "section": "Section",
       "phone": "Phone",
       "alternatePhone": "Alternate phone",
-      "originGovernorate": "Origin governorate",
-      "originCity": "Origin city",
-      "addressDetails": "Original address details",
+      "originGovernorate": "Governorate before displacement",
+      "originCity": "City before displacement",
+      "addressDetails": "Address details before displacement",
       "notes": "Notes",
       "head": "Head of household"
     },

@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { IdMultiSelect } from '@/components/forms/IdMultiSelect'
+import { FieldLabel, RequiredFieldsNote } from '@/components/forms/FieldLabel'
 import { Button } from '@/components/ui/button'
 import {
   fieldClassName,
@@ -145,11 +146,6 @@ export function HouseholdMemberFields({
                 ? t('household.headPersonalTitle')
                 : t('household.memberPersonalTitle'))}
           </h3>
-          {isHead ? (
-            <p className="text-sm text-muted-foreground">
-              {t('household.headPersonalHint')}
-            </p>
-          ) : null}
         </div>
         {onRemove ? (
           <Button type="button" variant="destructive" size="sm" onClick={onRemove}>
@@ -158,9 +154,11 @@ export function HouseholdMemberFields({
         ) : null}
       </div>
 
+      <RequiredFieldsNote />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.familyRole')}</span>
+          <FieldLabel required>{t('people.fields.familyRole')}</FieldLabel>
           <select
             className={selectClassName}
             {...register(p('familyRole'), {
@@ -178,7 +176,7 @@ export function HouseholdMemberFields({
         </label>
 
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.gender')}</span>
+          <FieldLabel required>{t('people.fields.gender')}</FieldLabel>
           <select
             className={selectClassName}
             {...register(p('gender'), {
@@ -202,7 +200,7 @@ export function HouseholdMemberFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.firstName')}</span>
+          <FieldLabel required>{t('people.fields.firstName')}</FieldLabel>
           <input className={fieldClassName} {...register(p('firstName'))} />
           {memberErrors?.firstName ? (
             <p className="text-sm text-destructive">
@@ -211,7 +209,7 @@ export function HouseholdMemberFields({
           ) : null}
         </label>
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.fatherName')}</span>
+          <FieldLabel required>{t('people.fields.fatherName')}</FieldLabel>
           <input className={fieldClassName} {...register(p('fatherName'))} />
           {memberErrors?.fatherName ? (
             <p className="text-sm text-destructive">
@@ -220,16 +218,14 @@ export function HouseholdMemberFields({
           ) : null}
         </label>
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">
-            {t('people.fields.grandfatherName')}
-          </span>
+          <FieldLabel>{t('people.fields.grandfatherName')}</FieldLabel>
           <input
             className={fieldClassName}
             {...register(p('grandfatherName'))}
           />
         </label>
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.lastName')}</span>
+          <FieldLabel required>{t('people.fields.lastName')}</FieldLabel>
           <input className={fieldClassName} {...register(p('lastName'))} />
           {memberErrors?.lastName ? (
             <p className="text-sm text-destructive">
@@ -243,6 +239,17 @@ export function HouseholdMemberFields({
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.nationalId')}</span>
           <input className={fieldClassName} {...register(p('nationalId'))} />
+        </label>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.maritalStatus')}</span>
+          <select className={selectClassName} {...register(p('maritalStatus'))}>
+            <option value="">{t('common.notSet')}</option>
+            {maritalOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.birthDate')}</span>
@@ -260,17 +267,6 @@ export function HouseholdMemberFields({
             readOnly
             placeholder={t('household.ageFromBirthDate')}
           />
-        </label>
-        <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.maritalStatus')}</span>
-          <select className={selectClassName} {...register(p('maritalStatus'))}>
-            <option value="">{t('common.notSet')}</option>
-            {maritalOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {t(option.labelKey)}
-              </option>
-            ))}
-          </select>
         </label>
       </div>
 
@@ -349,10 +345,16 @@ export function HouseholdMemberFields({
         </>
       ) : null}
 
-      <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">{t('people.fields.occupation')}</span>
-        <input className={fieldClassName} {...register(p('occupation'))} />
-      </label>
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('people.fields.occupation')}</span>
+          <input className={fieldClassName} {...register(p('occupation'))} />
+        </label>
+        <label className="flex items-center gap-2 pb-2 text-sm">
+          <input type="checkbox" className="size-4" {...register(p('student'))} />
+          {t('people.fields.student')}
+        </label>
+      </div>
 
       <div className="space-y-3 rounded-lg border border-border p-3">
         <div>
@@ -382,6 +384,10 @@ export function HouseholdMemberFields({
         </label>
         {hasDiseases ? (
           <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">
+              <span className="text-destructive">*</span>{' '}
+              {t('validation.requiredWhenHealthChecked')}
+            </p>
             <IdMultiSelect
               options={diseases}
               value={diseaseIds}
@@ -420,6 +426,10 @@ export function HouseholdMemberFields({
         </label>
         {hasDisabilities ? (
           <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">
+              <span className="text-destructive">*</span>{' '}
+              {t('validation.requiredWhenHealthChecked')}
+            </p>
             <IdMultiSelect
               options={disabilityTypes}
               value={disabilityIds}
@@ -461,6 +471,10 @@ export function HouseholdMemberFields({
         </label>
         {hasSpecialConditions ? (
           <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              <span className="text-destructive">*</span>{' '}
+              {t('validation.requiredWhenHealthChecked')}
+            </p>
             <IdMultiSelect
               options={specialConditions}
               value={specialConditionIds}
@@ -502,46 +516,44 @@ export function HouseholdMemberFields({
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="size-4" {...register(p('student'))} />
-          {t('people.fields.student')}
-        </label>
-        {isFemale ? (
-          <>
+      {(isFemale || !isHead) ? (
+        <div className="flex flex-wrap gap-4 text-sm">
+          {isFemale ? (
+            <>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4"
+                  {...register(p('isPregnant'))}
+                />
+                {t('people.fields.pregnant')}
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4"
+                  {...register(p('isBreastfeeding'))}
+                />
+                {t('people.fields.breastfeeding')}
+              </label>
+            </>
+          ) : null}
+          {!isHead ? (
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 className="size-4"
-                {...register(p('isPregnant'))}
+                {...register(p('isDeceased'))}
               />
-              {t('people.fields.pregnant')}
+              {t('people.fields.deceased')}
             </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-4"
-                {...register(p('isBreastfeeding'))}
-              />
-              {t('people.fields.breastfeeding')}
-            </label>
-          </>
-        ) : null}
-        {!isHead ? (
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-4"
-              {...register(p('isDeceased'))}
-            />
-            {t('people.fields.deceased')}
-          </label>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {isPregnant && isFemale ? (
         <label className="block max-w-xs space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.pregnancyMonth')}</span>
+          <FieldLabel required>{t('people.fields.pregnancyMonth')}</FieldLabel>
           <input
             type="number"
             min={1}
@@ -549,6 +561,9 @@ export function HouseholdMemberFields({
             className={fieldClassName}
             {...register(p('pregnancyMonth'))}
           />
+          <p className="text-xs text-muted-foreground">
+            {t('validation.requiredWhenPregnant')}
+          </p>
           {memberErrors?.pregnancyMonth ? (
             <p className="text-sm text-destructive">
               {translateMessage(t, memberErrors.pregnancyMonth.message)}
@@ -559,12 +574,15 @@ export function HouseholdMemberFields({
 
       {!isHead && isDeceased ? (
         <label className="block max-w-xs space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.dateOfDeath')}</span>
+          <FieldLabel required>{t('people.fields.dateOfDeath')}</FieldLabel>
           <input
             type="date"
             className={fieldClassName}
             {...register(p('dateOfDeath'))}
           />
+          <p className="text-xs text-muted-foreground">
+            {t('validation.requiredWhenDeceased')}
+          </p>
           {memberErrors?.dateOfDeath ? (
             <p className="text-sm text-destructive">
               {translateMessage(t, memberErrors.dateOfDeath.message)}
