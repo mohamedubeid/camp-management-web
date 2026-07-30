@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
+import { ROUTES } from '@/constants/routes'
 import { CampsManager } from '@/features/settings/components/CampsManager'
 import { GovernorateCityManager } from '@/features/settings/components/GovernorateCityManager'
 import { NamedLookupManager } from '@/features/settings/components/NamedLookupManager'
+import {
+  DEFAULT_SETTINGS_TAB,
+  SETTINGS_TABS,
+  SETTINGS_TAB_LABEL_KEYS,
+  isSettingsTabId,
+  type SettingsTabId,
+} from '@/features/settings/constants'
 import {
   useDisabilityTypes,
   useDiseases,
@@ -16,22 +24,7 @@ import {
 import { type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-type TabId =
-  | 'camps'
-  | 'locations'
-  | 'diseases'
-  | 'disabilities'
-  | 'conditions'
-
-const TABS: { id: TabId; labelKey: string }[] = [
-  { id: 'camps', labelKey: 'settings.tabs.camps' },
-  { id: 'locations', labelKey: 'settings.tabs.locations' },
-  { id: 'diseases', labelKey: 'settings.tabs.diseases' },
-  { id: 'disabilities', labelKey: 'settings.tabs.disabilities' },
-  { id: 'conditions', labelKey: 'settings.tabs.conditions' },
-]
-
-const LOOKUP_TABS = new Set<TabId>([
+const LOOKUP_TABS = new Set<SettingsTabId>([
   'locations',
   'diseases',
   'disabilities',
@@ -40,7 +33,8 @@ const LOOKUP_TABS = new Set<TabId>([
 
 export function SettingsPage() {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<TabId>('camps')
+  const navigate = useNavigate()
+  const { tab: tabParam } = useParams<{ tab: string }>()
   const locale = useUiStore((state) => state.locale)
   const setLocale = useUiStore((state) => state.setLocale)
   const mutations = useLookupMutations()
@@ -50,6 +44,13 @@ export function SettingsPage() {
   const { specialConditions, isLoading: conditionsLoading } =
     useSpecialConditions()
 
+  if (!isSettingsTabId(tabParam)) {
+    return (
+      <Navigate to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)} replace />
+    )
+  }
+
+  const tab = tabParam
   const totalSeeded =
     (mutations.seedResult?.governoratesAdded ?? 0) +
     (mutations.seedResult?.citiesAdded ?? 0) +
@@ -63,6 +64,10 @@ export function SettingsPage() {
     { id: 'ar', label: t('common.arabic') },
     { id: 'en', label: t('common.english') },
   ]
+
+  function setTab(next: SettingsTabId) {
+    navigate(ROUTES.settingsTab(next))
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 text-start">
@@ -132,16 +137,16 @@ export function SettingsPage() {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        {TABS.map((item) => (
+        {SETTINGS_TABS.map((id) => (
           <Button
-            key={item.id}
+            key={id}
             type="button"
             size="sm"
-            variant={tab === item.id ? 'default' : 'outline'}
-            className={cn(tab === item.id && 'pointer-events-none')}
-            onClick={() => setTab(item.id)}
+            variant={tab === id ? 'default' : 'outline'}
+            className={cn(tab === id && 'pointer-events-none')}
+            onClick={() => setTab(id)}
           >
-            {t(item.labelKey)}
+            {t(SETTINGS_TAB_LABEL_KEYS[id])}
           </Button>
         ))}
       </div>

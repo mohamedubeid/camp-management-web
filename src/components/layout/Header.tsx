@@ -1,6 +1,6 @@
-import { Menu, RefreshCw } from 'lucide-react'
+import { Menu, Plus, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { useAppStore } from '@/app/store/app-store'
 import { useAuthStore } from '@/app/store/auth-store'
@@ -8,18 +8,20 @@ import { useUiStore } from '@/app/store/ui-store'
 import { OfflineBadge } from '@/components/common/OfflineBadge'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
+import { useSections } from '@/hooks/useSections'
 import { syncEngine } from '@/sync'
 
 export function Header() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const toggleSidebar = useUiStore((state) => state.toggleSidebar)
   const session = useAuthStore((state) => state.session)
   const needsReauth = useAuthStore((state) => state.needsReauth)
   const hasToken = useAuthStore((state) => state.hasToken)
-  const logout = useAuthStore((state) => state.logout)
   const syncStatus = useAppStore((state) => state.syncStatus)
   const pendingSyncCount = useAppStore((state) => state.pendingSyncCount)
   const isOnline = useAppStore((state) => state.isOnline)
+  const { sections } = useSections()
 
   const canSync = isOnline && hasToken && syncStatus !== 'syncing'
 
@@ -82,11 +84,17 @@ export function Header() {
 
           <Button
             type="button"
-            variant="ghost"
             size="sm"
-            onClick={() => void logout()}
+            disabled={sections.length === 0}
+            title={
+              sections.length === 0
+                ? t('nav.newFamilyDisabled')
+                : t('nav.newFamily')
+            }
+            onClick={() => navigate(ROUTES.familyNew)}
           >
-            {t('header.logOut')}
+            <Plus data-icon="inline-start" />
+            {t('nav.newFamily')}
           </Button>
         </div>
       </div>

@@ -10,6 +10,7 @@ import { FamilyCreatePage } from '@/features/families/pages/FamilyCreatePage'
 import { FamilyDetailPage } from '@/features/families/pages/FamilyDetailPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
+import { DEFAULT_SETTINGS_TAB } from '@/features/settings/constants'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 
 export const router = createBrowserRouter([
@@ -33,15 +34,21 @@ export const router = createBrowserRouter([
           },
           {
             path: ROUTES.camps,
-            element: <Navigate to={ROUTES.settings} replace />,
+            element: (
+              <Navigate to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)} replace />
+            ),
           },
           {
             path: '/camps/:campId',
-            element: <Navigate to={ROUTES.settings} replace />,
+            element: (
+              <Navigate to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)} replace />
+            ),
           },
           {
             path: ROUTES.sections,
-            element: <Navigate to={ROUTES.settings} replace />,
+            element: (
+              <Navigate to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)} replace />
+            ),
           },
           {
             path: 'families',
@@ -69,8 +76,22 @@ export const router = createBrowserRouter([
             element: <ReportsPage />,
           },
           {
-            path: ROUTES.settings,
-            element: <SettingsPage />,
+            path: 'settings',
+            children: [
+              {
+                index: true,
+                element: (
+                  <Navigate
+                    to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)}
+                    replace
+                  />
+                ),
+              },
+              {
+                path: ':tab',
+                element: <SettingsPage />,
+              },
+            ],
           },
         ],
       },

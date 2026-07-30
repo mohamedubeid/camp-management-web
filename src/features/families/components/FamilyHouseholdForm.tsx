@@ -101,7 +101,7 @@ export function FamilyHouseholdForm({
       {sections.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('families.needSetup')}{' '}
-          <Link to={ROUTES.settings} className="underline">
+          <Link to={ROUTES.settingsTab('camps')} className="underline">
             {t('common.goToSettings')}
           </Link>
         </p>
