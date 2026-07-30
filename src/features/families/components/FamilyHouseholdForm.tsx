@@ -192,7 +192,11 @@ export function FamilyHouseholdForm({
       <section className="space-y-2 rounded-xl border border-border p-4">
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('household.familyNotes')}</span>
-          <textarea className={textareaClassName} {...register('notes')} />
+          <textarea
+            className={textareaClassName}
+            placeholder={t('household.placeholders.familyNotes')}
+            {...register('notes')}
+          />
         </label>
       </section>
 

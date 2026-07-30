@@ -201,7 +201,11 @@ export function HouseholdMemberFields({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.firstName')}</FieldLabel>
-          <input className={fieldClassName} {...register(p('firstName'))} />
+          <input
+            className={fieldClassName}
+            placeholder={t('household.placeholders.firstName')}
+            {...register(p('firstName'))}
+          />
           {memberErrors?.firstName ? (
             <p className="text-sm text-destructive">
               {translateMessage(t, memberErrors.firstName.message)}
@@ -210,7 +214,11 @@ export function HouseholdMemberFields({
         </label>
         <label className="block space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.fatherName')}</FieldLabel>
-          <input className={fieldClassName} {...register(p('fatherName'))} />
+          <input
+            className={fieldClassName}
+            placeholder={t('household.placeholders.fatherName')}
+            {...register(p('fatherName'))}
+          />
           {memberErrors?.fatherName ? (
             <p className="text-sm text-destructive">
               {translateMessage(t, memberErrors.fatherName.message)}
@@ -221,12 +229,17 @@ export function HouseholdMemberFields({
           <FieldLabel>{t('people.fields.grandfatherName')}</FieldLabel>
           <input
             className={fieldClassName}
+            placeholder={t('household.placeholders.grandfatherName')}
             {...register(p('grandfatherName'))}
           />
         </label>
         <label className="block space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.lastName')}</FieldLabel>
-          <input className={fieldClassName} {...register(p('lastName'))} />
+          <input
+            className={fieldClassName}
+            placeholder={t('household.placeholders.lastName')}
+            {...register(p('lastName'))}
+          />
           {memberErrors?.lastName ? (
             <p className="text-sm text-destructive">
               {translateMessage(t, memberErrors.lastName.message)}
@@ -238,7 +251,11 @@ export function HouseholdMemberFields({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.nationalId')}</span>
-          <input className={fieldClassName} {...register(p('nationalId'))} />
+          <input
+            className={fieldClassName}
+            placeholder={t('household.placeholders.nationalId')}
+            {...register(p('nationalId'))}
+          />
         </label>
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.maritalStatus')}</span>
@@ -278,6 +295,7 @@ export function HouseholdMemberFields({
               <input
                 type="tel"
                 className={fieldClassName}
+                placeholder={t('household.placeholders.phone')}
                 {...register(p('phone'))}
               />
             </label>
@@ -288,6 +306,7 @@ export function HouseholdMemberFields({
               <input
                 type="tel"
                 className={fieldClassName}
+                placeholder={t('household.placeholders.alternatePhone')}
                 {...register(p('alternatePhone'))}
               />
             </label>
@@ -339,6 +358,7 @@ export function HouseholdMemberFields({
             </span>
             <textarea
               className={textareaClassName}
+              placeholder={t('household.placeholders.addressDetails')}
               {...register(p('originalAddressDetails'))}
             />
           </label>
@@ -348,7 +368,11 @@ export function HouseholdMemberFields({
       <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.occupation')}</span>
-          <input className={fieldClassName} {...register(p('occupation'))} />
+          <input
+            className={fieldClassName}
+            placeholder={t('household.placeholders.occupation')}
+            {...register(p('occupation'))}
+          />
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm">
           <input type="checkbox" className="size-4" {...register(p('student'))} />
@@ -511,6 +535,7 @@ export function HouseholdMemberFields({
           <span className="font-medium">{t('people.fields.healthNotes')}</span>
           <textarea
             className={textareaClassName}
+            placeholder={t('household.placeholders.healthNotes')}
             {...register(p('healthNotes'))}
           />
         </label>
@@ -559,6 +584,7 @@ export function HouseholdMemberFields({
             min={1}
             max={9}
             className={fieldClassName}
+            placeholder={t('household.placeholders.pregnancyMonth')}
             {...register(p('pregnancyMonth'))}
           />
           <p className="text-xs text-muted-foreground">
@@ -593,7 +619,11 @@ export function HouseholdMemberFields({
 
       <label className="block space-y-1.5 text-sm">
         <span className="font-medium">{t('people.fields.notes')}</span>
-        <textarea className={textareaClassName} {...register(p('notes'))} />
+        <textarea
+          className={textareaClassName}
+          placeholder={t('household.placeholders.memberNotes')}
+          {...register(p('notes'))}
+        />
       </label>
     </section>
   )

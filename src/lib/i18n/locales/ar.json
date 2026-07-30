@@ -122,8 +122,8 @@
   },
   "household": {
     "placementTitle": "المخيم والقاطع",
-    "createDescription": "سجّل رب الأسرة والأعضاء الاختياريين والحالة الصحية وملاحظات العائلة.",
-    "editDescription": "حدّث أعضاء الأسرة والروابط الصحية وتفاصيل العائلة.",
+    "createDescription": "سجّل الأسرة في القاطع مع الأفراد والحالة الصحية والأصل قبل النزوح.",
+    "editDescription": "حدّث أفراد الأسرة والحالة الصحية وملاحظات العائلة.",
     "headPersonalTitle": "رب الأسرة — المعلومات الشخصية",
     "memberPersonalTitle": "عضو — المعلومات الشخصية",
     "memberTitle": "العضو {{number}}",
@@ -133,7 +133,22 @@
     "age": "العمر",
     "ageFromBirthDate": "يُحسب من تاريخ الميلاد",
     "addMember": "إضافة فرد من الأسرة",
-    "familyNotes": "ملاحظات العائلة"
+    "familyNotes": "ملاحظات العائلة",
+    "placeholders": {
+      "firstName": "مثال: أحمد",
+      "fatherName": "مثال: محمود",
+      "grandfatherName": "مثال: حسن",
+      "lastName": "مثال: العلي",
+      "nationalId": "مثال: 400123456",
+      "phone": "مثال: 0599000000",
+      "alternatePhone": "مثال: 0567000000",
+      "addressDetails": "الحي، الشارع، أو أقرب معلم…",
+      "occupation": "مثال: معلم، عامل، ربة منزل",
+      "pregnancyMonth": "من 1 إلى 9",
+      "healthNotes": "ملاحظات صحية إضافية…",
+      "memberNotes": "ملاحظات عن الفرد…",
+      "familyNotes": "ملاحظات عامة عن الأسرة…"
+    }
   },
   "families": {
     "pageTitle": "العائلات",

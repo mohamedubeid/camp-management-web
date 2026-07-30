@@ -122,8 +122,8 @@
   },
   "household": {
     "placementTitle": "Camp & section",
-    "createDescription": "Register the head of household, optional members, health details, and family notes.",
-    "editDescription": "Update household members, health links, and family details.",
+    "createDescription": "Register the household in a section with members, health status, and origin before displacement.",
+    "editDescription": "Update household members, health status, and family notes.",
     "headPersonalTitle": "Head of family — personal info",
     "memberPersonalTitle": "Member — personal info",
     "memberTitle": "Member {{number}}",
@@ -133,7 +133,22 @@
     "age": "Age",
     "ageFromBirthDate": "Calculated from birth date",
     "addMember": "Add family member",
-    "familyNotes": "Family notes"
+    "familyNotes": "Family notes",
+    "placeholders": {
+      "firstName": "e.g. Ahmad",
+      "fatherName": "e.g. Mahmoud",
+      "grandfatherName": "e.g. Hassan",
+      "lastName": "e.g. Al-Ali",
+      "nationalId": "e.g. 400123456",
+      "phone": "e.g. 0599000000",
+      "alternatePhone": "e.g. 0567000000",
+      "addressDetails": "Neighborhood, street, or landmark…",
+      "occupation": "e.g. Teacher, worker, homemaker",
+      "pregnancyMonth": "1 to 9",
+      "healthNotes": "Additional health notes…",
+      "memberNotes": "Notes about this person…",
+      "familyNotes": "General notes about the household…"
+    }
   },
   "families": {
     "pageTitle": "Families",
