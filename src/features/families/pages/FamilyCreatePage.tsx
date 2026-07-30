@@ -43,9 +43,9 @@ export function FamilyCreatePage() {
           error={error}
           saveHousehold={saveHousehold}
           onCancel={() => navigate(ROUTES.families)}
-          onSubmit={(family) => {
+          onSubmit={() => {
             toast.success(t('common.toast.created'))
-            navigate(ROUTES.familyDetail(family.id))
+            navigate(ROUTES.families)
           }}
         />
       )}

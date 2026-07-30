@@ -125,6 +125,7 @@ export function FamilyDetailPage() {
         saveHousehold={saveHousehold}
         onSubmit={() => {
           toast.success(t('common.toast.updated'))
+          navigate(ROUTES.families)
         }}
       />
     </div>
