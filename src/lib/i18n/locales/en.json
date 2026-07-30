@@ -129,6 +129,7 @@
     "headPersonalTitle": "Head of household details",
     "memberPersonalTitle": "Member — personal info",
     "memberTitle": "Member {{number}}",
+    "memberNamePending": "Name appears as you type…",
     "headHealthTitle": "Head of family — health status",
     "memberHealthTitle": "Member — health status",
     "healthHint": "Check a category to choose one or more lookup values.",

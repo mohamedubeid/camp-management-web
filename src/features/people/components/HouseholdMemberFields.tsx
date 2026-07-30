@@ -35,6 +35,7 @@ import {
   useSpecialConditions,
 } from '@/hooks/useLookups'
 import { translateMessage } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import type { FamilyRole } from '@/types/entities'
 
 function fieldPath(prefix: string, name: string) {
@@ -49,6 +50,8 @@ interface HouseholdMemberFieldsProps {
   namePrefix?: string
   isHead?: boolean
   showFamilyContactFields?: boolean
+  /** 1-based member number for visual identity */
+  memberNumber?: number
   title?: string
   onRemove?: () => void
 }
@@ -61,6 +64,7 @@ export function HouseholdMemberFields({
   namePrefix = '',
   isHead = false,
   showFamilyContactFields = false,
+  memberNumber = 1,
   title,
   onRemove,
 }: HouseholdMemberFieldsProps) {
@@ -69,6 +73,9 @@ export function HouseholdMemberFields({
 
   const familyRole = useWatch({ control, name: p('familyRole') }) as FamilyRole
   const gender = useWatch({ control, name: p('gender') }) as string
+  const firstName = useWatch({ control, name: p('firstName') }) as string
+  const fatherName = useWatch({ control, name: p('fatherName') }) as string
+  const lastName = useWatch({ control, name: p('lastName') }) as string
   const birthDate = useWatch({ control, name: p('birthDate') }) as string
   const governorateId = useWatch({
     control,
@@ -106,6 +113,11 @@ export function HouseholdMemberFields({
 
   const isFemale = gender === 'FEMALE'
   const age = ageFromBirthDate(birthDate)
+  const liveName = [firstName, fatherName, lastName]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(' ')
+  const stripeTone = memberNumber % 2 === 0 ? 'even' : 'odd'
   const maritalOptions = MARITAL_STATUS_OPTIONS.filter((option) => {
     if (familyRole === 'HUSBAND' || familyRole === 'WIFE') {
       return option.value !== 'SINGLE'
@@ -137,15 +149,57 @@ export function HouseholdMemberFields({
   }
 
   return (
-    <section className="space-y-5 rounded-xl border border-border p-4 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-medium">
-            {title ??
-              (isHead
-                ? t('household.headPersonalTitle')
-                : t('household.memberPersonalTitle'))}
-          </h3>
+    <section
+      id={`household-member-${memberNumber}`}
+      className={cn(
+        'scroll-mt-4 space-y-5 overflow-hidden rounded-xl border text-start shadow-sm',
+        isHead
+          ? 'border-primary/35 bg-primary/3'
+          : stripeTone === 'even'
+            ? 'border-border bg-muted/35'
+            : 'border-border bg-background',
+      )}
+    >
+      <div
+        className={cn(
+          'sticky top-0 z-10 flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3 backdrop-blur-sm',
+          isHead
+            ? 'border-primary/20 bg-primary/10'
+            : stripeTone === 'even'
+              ? 'border-border bg-muted/80'
+              : 'border-border bg-background/95',
+        )}
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className={cn(
+              'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums',
+              isHead
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-foreground/90 text-background',
+            )}
+            aria-hidden
+          >
+            {memberNumber}
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold tracking-tight">
+                {title ??
+                  (isHead
+                    ? t('household.headPersonalTitle')
+                    : t('household.memberTitle', { number: memberNumber }))}
+              </h3>
+              {isHead ? (
+                <span className="inline-flex rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+                  {t('people.headBadge')}
+                </span>
+              ) : null}
+            </div>
+            <p className="truncate text-sm text-muted-foreground">
+              {liveName || t('household.memberNamePending')}
+            </p>
+          </div>
         </div>
         {onRemove ? (
           <Button type="button" variant="destructive" size="sm" onClick={onRemove}>
@@ -154,6 +208,7 @@ export function HouseholdMemberFields({
         ) : null}
       </div>
 
+      <div className="space-y-5 px-4 pb-4">
       <RequiredFieldsNote />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -639,6 +694,7 @@ export function HouseholdMemberFields({
           {...register(p('notes'))}
         />
       </label>
+      </div>
     </section>
   )
 }

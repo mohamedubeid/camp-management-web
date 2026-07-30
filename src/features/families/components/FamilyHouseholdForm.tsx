@@ -96,7 +96,7 @@ export function FamilyHouseholdForm({
   return (
     <form
       onSubmit={handleSubmit((values) => void handleSave(values))}
-      className="mx-auto w-full max-w-3xl space-y-6 text-start"
+      className="mx-auto w-full max-w-3xl space-y-8 text-start"
     >
       {sections.length === 0 ? (
         <p className="text-sm text-muted-foreground">
@@ -159,6 +159,7 @@ export function FamilyHouseholdForm({
           setValue={setValue as never}
           errors={errors as never}
           namePrefix={`members.${index}`}
+          memberNumber={index + 1}
           isHead={index === 0}
           showFamilyContactFields={index === 0}
           title={

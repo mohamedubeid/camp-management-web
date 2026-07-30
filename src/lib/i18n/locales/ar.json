@@ -129,6 +129,7 @@
     "headPersonalTitle": "بيانات رب الأسرة",
     "memberPersonalTitle": "عضو — المعلومات الشخصية",
     "memberTitle": "العضو {{number}}",
+    "memberNamePending": "يظهر الاسم أثناء الكتابة…",
     "headHealthTitle": "رب الأسرة — الحالة الصحية",
     "memberHealthTitle": "عضو — الحالة الصحية",
     "healthHint": "فعّل الفئة لاختيار قيمة أو أكثر من القوائم المرجعية.",
