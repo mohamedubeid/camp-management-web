@@ -44,16 +44,21 @@ export const router = createBrowserRouter([
             element: <Navigate to={ROUTES.settings} replace />,
           },
           {
-            path: ROUTES.families,
-            element: <FamiliesPage />,
-          },
-          {
-            path: ROUTES.familyNew,
-            element: <FamilyCreatePage />,
-          },
-          {
-            path: '/families/:familyId',
-            element: <FamilyDetailPage />,
+            path: 'families',
+            children: [
+              {
+                index: true,
+                element: <FamiliesPage />,
+              },
+              {
+                path: 'new',
+                element: <FamilyCreatePage />,
+              },
+              {
+                path: ':familyId',
+                element: <FamilyDetailPage />,
+              },
+            ],
           },
           {
             path: ROUTES.people,

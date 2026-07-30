@@ -50,7 +50,7 @@ export function FamilyDetailPage() {
     return <Navigate to={ROUTES.families} replace />
   }
 
-  if (isLoading || peopleLoading || !initial) {
+  if (isLoading || peopleLoading) {
     return <p className="text-sm text-muted-foreground">{t('families.loading')}</p>
   }
 
@@ -63,6 +63,10 @@ export function FamilyDetailPage() {
         </Button>
       </div>
     )
+  }
+
+  if (!initial) {
+    return <p className="text-sm text-muted-foreground">{t('families.loading')}</p>
   }
 
   const section = sections.find((row) => row.id === family.sectionId)

@@ -11,7 +11,7 @@ import { useSections } from '@/hooks/useSections'
 export function FamilyCreatePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { sections } = useSections()
+  const { isLoading: sectionsLoading } = useSections()
   const { saveHousehold, isSaving, error } = useFamilies()
 
   return (
@@ -33,13 +33,8 @@ export function FamilyCreatePage() {
         </div>
       </div>
 
-      {sections.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('families.needSetup')}{' '}
-          <Link to={ROUTES.settings} className="underline">
-            {t('common.goToSettings')}
-          </Link>
-        </p>
+      {sectionsLoading ? (
+        <p className="text-sm text-muted-foreground">{t('families.loading')}</p>
       ) : (
         <FamilyHouseholdForm
           mode="create"
