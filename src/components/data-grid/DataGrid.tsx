@@ -59,7 +59,7 @@ interface DataGridProps<TData> {
   height?: number
 }
 
-const ROW_HEIGHT = 44
+const ROW_HEIGHT = 48
 
 export function DataGrid<TData>({
   data,
@@ -170,9 +170,9 @@ export function DataGrid<TData>({
 
   return (
     <div className={cn('space-y-3', className)}>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/25 p-3">
         <Input
-          className="max-w-xs"
+          className="max-w-xs bg-background"
           placeholder={searchPlaceholder ?? t('dataGrid.search')}
           value={globalFilter}
           onChange={(event) => setGlobalFilter(event.target.value)}
@@ -226,26 +226,26 @@ export function DataGrid<TData>({
 
       <div
         ref={scrollRef}
-        className="overflow-auto rounded-xl border border-border"
+        className="overflow-auto rounded-xl border border-sky-500/20 bg-background shadow-sm"
         style={{ height }}
       >
         <table className="w-full caption-bottom text-sm">
-          <thead className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
+          <thead className="sticky top-0 z-10 bg-sky-500/10 shadow-[0_1px_0_0_color-mix(in_oklab,var(--color-sky-500)_25%,transparent)] backdrop-blur-sm">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b">
+              <tr key={headerGroup.id} className="border-b border-sky-500/15">
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort()
                   const sorted = header.column.getIsSorted()
                   return (
                     <th
                       key={header.id}
-                      className="h-10 px-3 text-start align-middle font-medium whitespace-nowrap text-foreground"
+                      className="h-11 px-3 text-start align-middle text-xs font-semibold tracking-wide whitespace-nowrap text-foreground/90"
                       style={{ width: header.getSize() }}
                     >
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          className="inline-flex items-center gap-1 hover:text-sky-800 dark:hover:text-sky-200"
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(
@@ -253,9 +253,9 @@ export function DataGrid<TData>({
                             header.getContext(),
                           )}
                           {sorted === 'asc' ? (
-                            <ArrowUp className="size-3.5" />
+                            <ArrowUp className="size-3.5 text-sky-700 dark:text-sky-300" />
                           ) : sorted === 'desc' ? (
-                            <ArrowDown className="size-3.5" />
+                            <ArrowDown className="size-3.5 text-sky-700 dark:text-sky-300" />
                           ) : (
                             <ArrowUpDown className="size-3.5 opacity-40" />
                           )}
@@ -297,10 +297,14 @@ export function DataGrid<TData>({
                 ) : null}
                 {virtualRows.map((virtualRow) => {
                   const row = rows[virtualRow.index]
+                  const zebra = virtualRow.index % 2 === 1
                   return (
                     <tr
                       key={row.id}
-                      className="border-b transition-colors hover:bg-muted/50"
+                      className={cn(
+                        'border-b border-border/60 transition-colors hover:bg-sky-500/8',
+                        zebra && 'bg-muted/30',
+                      )}
                       style={{ height: ROW_HEIGHT }}
                     >
                       {row.getVisibleCells().map((cell) => (

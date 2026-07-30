@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Plus, Users } from 'lucide-react'
@@ -8,11 +8,16 @@ import { toast } from 'sonner'
 import { DataGrid } from '@/components/data-grid'
 import { Button } from '@/components/ui/button'
 import { selectClassName } from '@/components/forms/field-styles'
-import { personDisplayName, GENDER_OPTIONS, MARITAL_STATUS_OPTIONS } from '@/constants/demographics'
+import {
+  GENDER_OPTIONS,
+  MARITAL_STATUS_OPTIONS,
+  personDisplayName,
+} from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
 import { useFamilies } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import { cn } from '@/lib/utils'
 import type { Family, Gender, MaritalStatus, Person, Section } from '@/types/entities'
 
 type FamilyRow = {
@@ -22,6 +27,7 @@ type FamilyRow = {
   headName: string
   headNationalId: string
   headGender: string
+  headGenderValue: Gender | null
   headMaritalStatus: string
   memberCount: number
 }
@@ -42,6 +48,25 @@ function maritalLabel(
     (option) => option.value === status,
   )?.labelKey
   return labelKey ? t(labelKey) : status
+}
+
+function SoftBadge({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex max-w-full truncate rounded-md px-2 py-0.5 text-xs font-medium',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
 }
 
 export function FamiliesPage() {
@@ -96,6 +121,7 @@ export function FamiliesPage() {
           headName: head ? personDisplayName(head) : t('common.emDash'),
           headNationalId: head?.nationalId?.trim() || t('common.emDash'),
           headGender: genderLabel(t, head?.gender),
+          headGenderValue: head?.gender ?? null,
           headMaritalStatus: maritalLabel(t, head?.maritalStatus),
           memberCount: memberCountByFamilyId.get(family.id) ?? 0,
         }
@@ -108,57 +134,99 @@ export function FamiliesPage() {
         id: 'headName',
         header: t('families.columns.headName'),
         accessorFn: (row) => row.headName,
-        cell: ({ row }) => row.original.headName,
+        cell: ({ row }) => (
+          <span className="font-medium text-foreground">
+            {row.original.headName}
+          </span>
+        ),
         size: 180,
       },
       {
         id: 'headNationalId',
         header: t('families.columns.headNationalId'),
         accessorFn: (row) => row.headNationalId,
-        cell: ({ row }) => row.original.headNationalId,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {row.original.headNationalId}
+          </span>
+        ),
         size: 150,
       },
       {
         id: 'headGender',
         header: t('families.columns.headGender'),
         accessorFn: (row) => row.headGender,
-        cell: ({ row }) => row.original.headGender,
+        cell: ({ row }) => {
+          const gender = row.original.headGenderValue
+          return (
+            <SoftBadge
+              className={
+                gender === 'MALE'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200'
+                  : gender === 'FEMALE'
+                    ? 'bg-rose-500/15 text-rose-800 dark:text-rose-200'
+                    : 'bg-muted text-muted-foreground'
+              }
+            >
+              {row.original.headGender}
+            </SoftBadge>
+          )
+        },
         size: 100,
       },
       {
         id: 'headMaritalStatus',
         header: t('families.columns.headMaritalStatus'),
         accessorFn: (row) => row.headMaritalStatus,
-        cell: ({ row }) => row.original.headMaritalStatus,
+        cell: ({ row }) => (
+          <SoftBadge className="bg-amber-500/15 text-amber-900 dark:text-amber-200">
+            {row.original.headMaritalStatus}
+          </SoftBadge>
+        ),
         size: 130,
       },
       {
         id: 'phone',
         header: t('families.columns.phone'),
         accessorFn: (row) => row.family.phone ?? '',
-        cell: ({ row }) => row.original.family.phone?.trim() || t('common.emDash'),
+        cell: ({ row }) => (
+          <span className="tabular-nums">
+            {row.original.family.phone?.trim() || t('common.emDash')}
+          </span>
+        ),
         size: 130,
       },
       {
         id: 'alternatePhone',
         header: t('families.columns.alternatePhone'),
         accessorFn: (row) => row.family.alternatePhone ?? '',
-        cell: ({ row }) =>
-          row.original.family.alternatePhone?.trim() || t('common.emDash'),
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.family.alternatePhone?.trim() || t('common.emDash')}
+          </span>
+        ),
         size: 130,
       },
       {
         id: 'section',
         header: t('families.columns.section'),
         accessorFn: (row) => row.sectionName,
-        cell: ({ row }) => row.original.sectionName,
+        cell: ({ row }) => (
+          <SoftBadge className="bg-teal-500/15 text-teal-900 dark:text-teal-200">
+            {row.original.sectionName}
+          </SoftBadge>
+        ),
         size: 140,
       },
       {
         id: 'memberCount',
         header: t('families.columns.memberCount'),
         accessorFn: (row) => row.memberCount,
-        cell: ({ row }) => row.original.memberCount,
+        cell: ({ row }) => (
+          <SoftBadge className="bg-emerald-500/15 text-emerald-900 dark:text-emerald-200">
+            {row.original.memberCount}
+          </SoftBadge>
+        ),
         size: 120,
       },
       {
@@ -210,23 +278,39 @@ export function FamiliesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('families.pageTitle')}
-        </h1>
-        <Button asChild type="button" disabled={sections.length === 0}>
-          <Link to={ROUTES.familyNew}>
-            <Plus data-icon="inline-start" />
-            {t('nav.newFamily')}
-          </Link>
-        </Button>
-      </div>
+      <section className="overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-500/4 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sky-500/15 bg-sky-500/10 px-4 py-4 sm:px-5">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {t('families.pageTitle')}
+              </h1>
+              {!isLoading ? (
+                <SoftBadge className="bg-background/80 text-sky-900 dark:text-sky-100">
+                  {t('families.familyCount', { count: families.length })}
+                </SoftBadge>
+              ) : null}
+            </div>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              {t('families.description')}
+            </p>
+          </div>
+          <Button asChild type="button" disabled={sections.length === 0}>
+            <Link to={ROUTES.familyNew}>
+              <Plus data-icon="inline-start" />
+              {t('nav.newFamily')}
+            </Link>
+          </Button>
+        </div>
+      </section>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {!isLoading && families.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border px-6 py-10 text-center">
-          <Users className="mx-auto mb-3 size-8 text-muted-foreground" />
+        <div className="rounded-2xl border border-dashed border-sky-500/30 bg-sky-500/3 px-6 py-12 text-center">
+          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
+            <Users className="size-6" />
+          </div>
           <p className="text-sm font-medium">{t('families.emptyTitle')}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('families.emptyHint')}
@@ -247,7 +331,7 @@ export function FamiliesPage() {
                 {t('families.filterSection')}
               </span>
               <select
-                className={`${selectClassName} w-auto min-w-40`}
+                className={`${selectClassName} w-auto min-w-40 bg-background`}
                 value={sectionFilter}
                 onChange={(event) => setSectionFilter(event.target.value)}
               >

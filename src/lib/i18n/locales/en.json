@@ -84,8 +84,7 @@
     "columns": "Columns",
     "toggleColumns": "Toggle columns",
     "exportExcel": "Export Excel",
-    "rowCount_one": "{{count}} row",
-    "rowCount_other": "{{count}} rows"
+    "rowCount": "{{count}} rows"
   },
   "demographics": {
     "roles": {
@@ -180,6 +179,8 @@
   "families": {
     "pageTitle": "Families",
     "description": "Register families in a section, then add people and set the head of household.",
+    "familyCount_one": "{{count}} family",
+    "familyCount_other": "{{count}} families",
     "needSetup": "Create a camp and section first, then add families.",
     "emptyTitle": "No families yet",
     "emptyHint": "Add a family to start registering people.",

@@ -84,8 +84,7 @@
     "columns": "الأعمدة",
     "toggleColumns": "إظهار/إخفاء الأعمدة",
     "exportExcel": "تصدير Excel",
-    "rowCount_one": "صف واحد",
-    "rowCount_other": "{{count}} صفوف"
+    "rowCount": "{{count}} صف"
   },
   "demographics": {
     "roles": {
@@ -180,6 +179,12 @@
   "families": {
     "pageTitle": "العائلات",
     "description": "سجّل العائلات في قاطع، ثم أضف الأشخاص وعيّن رب الأسرة.",
+    "familyCount_zero": "لا عائلات",
+    "familyCount_one": "عائلة واحدة",
+    "familyCount_two": "عائلتان",
+    "familyCount_few": "{{count}} عائلات",
+    "familyCount_many": "{{count}} عائلة",
+    "familyCount_other": "{{count}} عائلة",
     "needSetup": "أنشئ مخيمًا وقاطعًا أولًا، ثم أضف العائلات.",
     "emptyTitle": "لا توجد عائلات بعد",
     "emptyHint": "أضف عائلة لبدء تسجيل الأشخاص.",
