@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import {
+  useFieldArray,
+  useForm,
+  type Resolver,
+} from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
@@ -54,22 +58,36 @@ export function FamilyHouseholdForm({
   const { camps } = useCamps()
   const { sections } = useSections()
   const { people: allPeople } = usePeople()
-  const [campId, setCampId] = useState('')
+  const [campOverride, setCampOverride] = useState<string | null>(null)
   const allPeopleRef = useRef<Person[]>(allPeople)
-  allPeopleRef.current = allPeople
 
-  const householdSchema = useMemo(
-    () =>
-      createHouseholdFormSchema(() => {
-        const existingByNationalId = new Map<string, string>()
-        for (const person of allPeopleRef.current) {
-          const nationalId = person.nationalId?.trim()
-          if (nationalId) existingByNationalId.set(nationalId, person.id)
-        }
-        return existingByNationalId
-      }),
-    [],
-  )
+  useEffect(() => {
+    allPeopleRef.current = allPeople
+  }, [allPeople])
+
+  const campFromSection = initial?.sectionId
+    ? (sections.find((row) => row.id === initial.sectionId)?.campId ?? null)
+    : null
+  const campId = campOverride ?? campFromSection ?? camps[0]?.id ?? ''
+
+  const householdResolver = useMemo(() => {
+    const resolve: Resolver<HouseholdFormValues> = async (
+      values,
+      context,
+      options,
+    ) => {
+      const existingByNationalId = new Map<string, string>()
+      for (const person of allPeopleRef.current) {
+        const nationalId = person.nationalId?.trim()
+        if (nationalId) existingByNationalId.set(nationalId, person.id)
+      }
+      const resolveWithSchema = zodResolver(
+        createHouseholdFormSchema(existingByNationalId),
+      ) as Resolver<HouseholdFormValues>
+      return resolveWithSchema(values, context, options)
+    }
+    return resolve
+  }, [])
 
   const {
     register,
@@ -78,7 +96,7 @@ export function FamilyHouseholdForm({
     setValue,
     formState: { errors },
   } = useForm<HouseholdFormValues>({
-    resolver: zodResolver(householdSchema),
+    resolver: householdResolver,
     defaultValues: initial ?? createEmptyHousehold(),
   })
 
@@ -100,21 +118,6 @@ export function FamilyHouseholdForm({
     mode === 'create'
       ? t('household.saveBarCreateHint')
       : t('household.saveBarEditHint')
-
-  useEffect(() => {
-    if (!initial?.sectionId || sections.length === 0) {
-      if (!campId && camps[0]) setCampId(camps[0].id)
-      return
-    }
-    const section = sections.find((row) => row.id === initial.sectionId)
-    if (section) setCampId(section.campId)
-  }, [initial?.sectionId, sections, camps, campId])
-
-  useEffect(() => {
-    if (initial?.sectionId && sections.some((s) => s.id === initial.sectionId)) {
-      setValue('sectionId', initial.sectionId)
-    }
-  }, [initial?.sectionId, sections, setValue])
 
   async function handleSave(values: HouseholdFormValues) {
     const family = await saveHousehold(toHouseholdSaveInput(values, familyId))
@@ -164,9 +167,13 @@ export function FamilyHouseholdForm({
           </div>
         </div>
 
-        <section className="space-y-4 rounded-xl border border-border p-4">
-          <h2 className="text-sm font-medium">{t('household.placementTitle')}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section className="space-y-4 overflow-hidden rounded-xl border border-sky-500/25 bg-sky-500/[0.04] p-0 shadow-sm">
+          <div className="border-b border-sky-500/15 bg-sky-500/10 px-4 py-3">
+            <h2 className="text-sm font-semibold tracking-tight">
+              {t('household.placementTitle')}
+            </h2>
+          </div>
+          <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium">{t('families.fields.camp')}</span>
               <select
@@ -174,7 +181,7 @@ export function FamilyHouseholdForm({
                 value={campId}
                 disabled={campSelectDisabled || mode === 'edit'}
                 onChange={(event) => {
-                  setCampId(event.target.value)
+                  setCampOverride(event.target.value)
                   setValue('sectionId', '', { shouldValidate: true })
                 }}
               >
@@ -232,10 +239,11 @@ export function FamilyHouseholdForm({
           />
         ))}
 
-        <div>
+        <div className="rounded-xl border border-dashed border-emerald-500/30 bg-emerald-500/[0.04] p-3">
           <Button
             type="button"
             variant="outline"
+            className="border-emerald-500/30 bg-background/80 text-emerald-800 hover:bg-emerald-500/10 hover:text-emerald-900 dark:text-emerald-200 dark:hover:text-emerald-100"
             onClick={() =>
               append(createEmptyMember({ familyRole: 'CHILD' }))
             }
