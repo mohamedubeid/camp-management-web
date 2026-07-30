@@ -72,6 +72,16 @@ export function FamilyHouseholdForm({
 
   const sectionsForCamp = sections.filter((section) => section.campId === campId)
   const campSelectDisabled = camps.length <= 1
+  const submitDisabled = isSaving || sections.length === 0
+  const submitLabel = isSaving
+    ? t('common.saving')
+    : mode === 'create'
+      ? t('families.create')
+      : t('families.save')
+  const saveHint =
+    mode === 'create'
+      ? t('household.saveBarCreateHint')
+      : t('household.saveBarEditHint')
 
   useEffect(() => {
     if (!initial?.sectionId || sections.length === 0) {
@@ -96,125 +106,163 @@ export function FamilyHouseholdForm({
   return (
     <form
       onSubmit={handleSubmit((values) => void handleSave(values))}
-      className="mx-auto w-full max-w-3xl space-y-8 text-start"
+      className="mx-auto flex w-full max-w-6xl items-start justify-center gap-6 text-start"
     >
-      {sections.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('families.needSetup')}{' '}
-          <Link to={ROUTES.settingsTab('camps')} className="underline">
-            {t('common.goToSettings')}
-          </Link>
-        </p>
-      ) : null}
-
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-
-      <section className="space-y-4 rounded-xl border border-border p-4">
-        <h2 className="text-sm font-medium">{t('household.placementTitle')}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">{t('families.fields.camp')}</span>
-            <select
-              className={selectClassName}
-              value={campId}
-              disabled={campSelectDisabled || mode === 'edit'}
-              onChange={(event) => {
-                setCampId(event.target.value)
-                setValue('sectionId', '', { shouldValidate: true })
-              }}
-            >
-              <option value="">{t('families.selectCamp')}</option>
-              {camps.map((camp) => (
-                <option key={camp.id} value={camp.id}>
-                  {camp.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block space-y-1.5 text-sm">
-            <FieldLabel required>{t('families.fields.section')}</FieldLabel>
-            <select className={selectClassName} {...register('sectionId')}>
-              <option value="">{t('families.selectSection')}</option>
-              {sectionsForCamp.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.name}
-                  {section.code ? ` (${section.code})` : ''}
-                </option>
-              ))}
-            </select>
-            {errors.sectionId ? (
-              <p className="text-sm text-destructive">
-                {translateMessage(t, errors.sectionId.message)}
-              </p>
-            ) : null}
-          </label>
-        </div>
-      </section>
-
-      {fields.map((field, index) => (
-        <HouseholdMemberFields
-          key={field._fieldId}
-          control={control as never}
-          register={register as never}
-          setValue={setValue as never}
-          errors={errors as never}
-          namePrefix={`members.${index}`}
-          memberNumber={index + 1}
-          isHead={index === 0}
-          showFamilyContactFields={index === 0}
-          title={
-            index === 0
-              ? t('household.headPersonalTitle')
-              : t('household.memberTitle', { number: index + 1 })
-          }
-          onRemove={
-            index === 0
-              ? undefined
-              : () => {
-                  remove(index)
-                }
-          }
-        />
-      ))}
-
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            append(createEmptyMember({ familyRole: 'CHILD' }))
-          }
-        >
-          <Plus data-icon="inline-start" />
-          {t('household.addMember')}
-        </Button>
-      </div>
-
-      <section className="space-y-2 rounded-xl border border-border p-4">
-        <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('household.familyNotes')}</span>
-          <textarea
-            className={textareaClassName}
-            placeholder={t('household.placeholders.familyNotes')}
-            {...register('notes')}
-          />
-        </label>
-      </section>
-
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={isSaving || sections.length === 0}>
-          {isSaving
-            ? t('common.saving')
-            : mode === 'create'
-              ? t('families.create')
-              : t('families.save')}
-        </Button>
-        {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel}>
-            {t('common.cancel')}
-          </Button>
+      <div className="min-w-0 w-full max-w-3xl space-y-8">
+        {sections.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t('families.needSetup')}{' '}
+            <Link to={ROUTES.settingsTab('camps')} className="underline">
+              {t('common.goToSettings')}
+            </Link>
+          </p>
         ) : null}
+
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+        <div className="sticky top-0 z-20 -mx-1 border-b border-border/70 bg-background/90 px-1 py-3 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] backdrop-blur-md supports-backdrop-filter:bg-background/75 lg:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">{saveHint}</p>
+            <div className="flex flex-wrap gap-2">
+              {onCancel ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={onCancel}
+                >
+                  {t('common.cancel')}
+                </Button>
+              ) : null}
+              <Button
+                type="submit"
+                size="lg"
+                className="min-w-40 shadow-sm"
+                disabled={submitDisabled}
+              >
+                {submitLabel}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <section className="space-y-4 rounded-xl border border-border p-4">
+          <h2 className="text-sm font-medium">{t('household.placementTitle')}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-medium">{t('families.fields.camp')}</span>
+              <select
+                className={selectClassName}
+                value={campId}
+                disabled={campSelectDisabled || mode === 'edit'}
+                onChange={(event) => {
+                  setCampId(event.target.value)
+                  setValue('sectionId', '', { shouldValidate: true })
+                }}
+              >
+                <option value="">{t('families.selectCamp')}</option>
+                {camps.map((camp) => (
+                  <option key={camp.id} value={camp.id}>
+                    {camp.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <FieldLabel required>{t('families.fields.section')}</FieldLabel>
+              <select className={selectClassName} {...register('sectionId')}>
+                <option value="">{t('families.selectSection')}</option>
+                {sectionsForCamp.map((section) => (
+                  <option key={section.id} value={section.id}>
+                    {section.name}
+                    {section.code ? ` (${section.code})` : ''}
+                  </option>
+                ))}
+              </select>
+              {errors.sectionId ? (
+                <p className="text-sm text-destructive">
+                  {translateMessage(t, errors.sectionId.message)}
+                </p>
+              ) : null}
+            </label>
+          </div>
+        </section>
+
+        {fields.map((field, index) => (
+          <HouseholdMemberFields
+            key={field._fieldId}
+            control={control as never}
+            register={register as never}
+            setValue={setValue as never}
+            errors={errors as never}
+            namePrefix={`members.${index}`}
+            memberNumber={index + 1}
+            isHead={index === 0}
+            showFamilyContactFields={index === 0}
+            title={
+              index === 0
+                ? t('household.headPersonalTitle')
+                : t('household.memberTitle', { number: index + 1 })
+            }
+            onRemove={
+              index === 0
+                ? undefined
+                : () => {
+                    remove(index)
+                  }
+            }
+          />
+        ))}
+
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              append(createEmptyMember({ familyRole: 'CHILD' }))
+            }
+          >
+            <Plus data-icon="inline-start" />
+            {t('household.addMember')}
+          </Button>
+        </div>
+
+        <section className="space-y-2 rounded-xl border border-border p-4">
+          <label className="block space-y-1.5 text-sm">
+            <span className="font-medium">{t('household.familyNotes')}</span>
+            <textarea
+              className={textareaClassName}
+              placeholder={t('household.placeholders.familyNotes')}
+              {...register('notes')}
+            />
+          </label>
+        </section>
       </div>
+
+      <aside className="sticky top-4 hidden w-48 shrink-0 lg:block">
+        <div className="space-y-3 rounded-xl border border-border/70 bg-background/90 p-3 shadow-sm backdrop-blur-md supports-backdrop-filter:bg-background/75">
+          <p className="text-xs leading-snug text-muted-foreground">{saveHint}</p>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full shadow-sm"
+            disabled={submitDisabled}
+          >
+            {submitLabel}
+          </Button>
+          {onCancel ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={onCancel}
+            >
+              {t('common.cancel')}
+            </Button>
+          ) : null}
+        </div>
+      </aside>
     </form>
   )
 }

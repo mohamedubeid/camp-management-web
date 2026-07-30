@@ -137,6 +137,8 @@
     "ageFromBirthDate": "يُحسب من تاريخ الميلاد",
     "addMember": "إضافة فرد من الأسرة",
     "familyNotes": "ملاحظات العائلة",
+    "saveBarCreateHint": "جاهز لتسجيل هذه الأسرة؟",
+    "saveBarEditHint": "احفظ التعديلات على هذه الأسرة",
     "fields": {
       "headNationalId": "رقم هوية رب الأسرة"
     },

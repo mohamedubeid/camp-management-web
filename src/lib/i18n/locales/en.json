@@ -137,6 +137,8 @@
     "ageFromBirthDate": "Calculated from birth date",
     "addMember": "Add family member",
     "familyNotes": "Family notes",
+    "saveBarCreateHint": "Ready to register this household?",
+    "saveBarEditHint": "Save changes to this household",
     "fields": {
       "headNationalId": "Head national ID"
     },
