@@ -25,7 +25,13 @@
     "arabic": "Arabic",
     "english": "English",
     "confirmDeleteNamed": "Delete “{{name}}”?",
-    "goToSettings": "Go to Settings"
+    "goToSettings": "Go to Settings",
+    "toast": {
+      "created": "Added successfully",
+      "updated": "Updated successfully",
+      "deleted": "Deleted successfully",
+      "saved": "Saved successfully"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",

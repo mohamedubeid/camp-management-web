@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
@@ -145,6 +146,11 @@ export function PersonEditorSheet({
         )
       }
       onOpenChange(false)
+      toast.success(
+        mode === 'create'
+          ? t('common.toast.created')
+          : t('common.toast.updated'),
+      )
       onSaved?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : t('people.saveFailed'))

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -60,6 +61,7 @@ export function GovernorateCityManager({
             onClick={() => {
               void mutations.createGovernorate(govName.trim()).then(() => {
                 setGovName('')
+                toast.success(t('common.toast.created'))
               })
             }}
           >
@@ -93,6 +95,7 @@ export function GovernorateCityManager({
                           .then(() => {
                             setEditingGovId(null)
                             setEditingGovName('')
+                            toast.success(t('common.toast.updated'))
                           })
                       }}
                     >
@@ -142,7 +145,11 @@ export function GovernorateCityManager({
                           const ok = window.confirm(
                             t('common.confirmDeleteNamed', { name: row.name }),
                           )
-                          if (ok) void mutations.deleteGovernorate(row.id)
+                          if (ok) {
+                            void mutations.deleteGovernorate(row.id).then(() => {
+                              toast.success(t('common.toast.deleted'))
+                            })
+                          }
                         }}
                       >
                         {t('common.delete')}
@@ -200,7 +207,10 @@ export function GovernorateCityManager({
             onClick={() => {
               void mutations
                 .createCity(activeGovernorateId, cityName.trim())
-                .then(() => setCityName(''))
+                .then(() => {
+                  setCityName('')
+                  toast.success(t('common.toast.created'))
+                })
             }}
           >
             {t('settings.locations.addCity')}
@@ -245,6 +255,7 @@ export function GovernorateCityManager({
                           .then(() => {
                             setEditingCityId(null)
                             setEditingCityName('')
+                            toast.success(t('common.toast.updated'))
                           })
                       }}
                     >
@@ -286,7 +297,11 @@ export function GovernorateCityManager({
                           const ok = window.confirm(
                             t('common.confirmDeleteNamed', { name: row.name }),
                           )
-                          if (ok) void mutations.deleteCity(row.id)
+                          if (ok) {
+                            void mutations.deleteCity(row.id).then(() => {
+                              toast.success(t('common.toast.deleted'))
+                            })
+                          }
                         }}
                       >
                         {t('common.delete')}

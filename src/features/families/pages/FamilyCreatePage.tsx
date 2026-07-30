@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseholdForm'
@@ -43,6 +44,7 @@ export function FamilyCreatePage() {
           saveHousehold={saveHousehold}
           onCancel={() => navigate(ROUTES.families)}
           onSubmit={(family) => {
+            toast.success(t('common.toast.created'))
             navigate(ROUTES.familyDetail(family.id))
           }}
         />

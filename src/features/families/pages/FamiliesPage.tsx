@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Plus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { Button } from '@/components/ui/button'
@@ -56,7 +57,12 @@ export function FamiliesPage() {
   async function handleDelete(id: string) {
     const confirmed = window.confirm(t('families.confirmDelete'))
     if (!confirmed) return
-    await deleteFamily(id)
+    try {
+      await deleteFamily(id)
+      toast.success(t('common.toast.deleted'))
+    } catch {
+      // Error is already surfaced via the families hook.
+    }
   }
 
   const rows = useMemo((): FamilyRow[] => {

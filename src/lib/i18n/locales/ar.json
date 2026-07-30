@@ -25,7 +25,13 @@
     "arabic": "العربية",
     "english": "الإنجليزية",
     "confirmDeleteNamed": "حذف «{{name}}»؟",
-    "goToSettings": "الانتقال إلى الإعدادات"
+    "goToSettings": "الانتقال إلى الإعدادات",
+    "toast": {
+      "created": "تمت الإضافة بنجاح",
+      "updated": "تم التحديث بنجاح",
+      "deleted": "تم الحذف بنجاح",
+      "saved": "تم الحفظ بنجاح"
+    }
   },
   "nav": {
     "dashboard": "لوحة التحكم",

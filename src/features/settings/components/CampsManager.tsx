@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { selectClassName } from '@/components/forms/field-styles'
@@ -60,12 +61,14 @@ export function CampsManager() {
     const camp = await createCamp(toCampInput(values))
     setShowCampCreate(false)
     if (camp?.id) setSelectedCampId(camp.id)
+    toast.success(t('common.toast.created'))
   }
 
   async function handleUpdateCamp(values: CampFormValues) {
     if (!editingCamp) return
     await updateCamp(editingCamp.id, toCampInput(values))
     setEditingCamp(null)
+    toast.success(t('common.toast.updated'))
   }
 
   async function handleDeleteCamp(camp: Camp) {
@@ -76,6 +79,7 @@ export function CampsManager() {
     await deleteCamp(camp.id)
     if (selectedCampId === camp.id) setSelectedCampId('')
     if (editingCamp?.id === camp.id) setEditingCamp(null)
+    toast.success(t('common.toast.deleted'))
   }
 
   async function handleCreateSection(values: SectionFormValues) {
@@ -87,6 +91,7 @@ export function CampsManager() {
       notes: emptyToNull(values.notes),
     })
     setShowSectionCreate(false)
+    toast.success(t('common.toast.created'))
   }
 
   async function handleUpdateSection(values: SectionFormValues) {
@@ -97,6 +102,7 @@ export function CampsManager() {
       notes: emptyToNull(values.notes),
     })
     setEditingSection(null)
+    toast.success(t('common.toast.updated'))
   }
 
   async function handleDeleteSection(section: Section) {
@@ -105,6 +111,7 @@ export function CampsManager() {
     )
     if (!confirmed) return
     await deleteSection(section.id)
+    toast.success(t('common.toast.deleted'))
   }
 
   return (

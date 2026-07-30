@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { fieldClassName } from '@/components/forms/field-styles'
@@ -42,6 +43,7 @@ export function NamedLookupManager({
     if (!trimmed) return
     await onCreate(trimmed)
     setName('')
+    toast.success(t('common.toast.created'))
   }
 
   async function handleSaveEdit() {
@@ -51,6 +53,7 @@ export function NamedLookupManager({
     await onUpdate(editingId, trimmed)
     setEditingId(null)
     setEditingName('')
+    toast.success(t('common.toast.updated'))
   }
 
   return (
@@ -137,7 +140,11 @@ export function NamedLookupManager({
                         const ok = window.confirm(
                           t('common.confirmDeleteNamed', { name: item.name }),
                         )
-                        if (ok) void onDelete(item.id)
+                        if (ok) {
+                          void onDelete(item.id).then(() => {
+                            toast.success(t('common.toast.deleted'))
+                          })
+                        }
                       }}
                     >
                       {t('common.delete')}

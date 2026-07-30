@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseholdForm'
@@ -21,7 +22,6 @@ export function FamilyDetailPage() {
   const { people, isLoading: peopleLoading } = usePeople(familyId)
   const { saveHousehold, deleteFamily, isSaving, error } = useFamilies()
   const [initial, setInitial] = useState<HouseholdFormValues | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -74,8 +74,13 @@ export function FamilyDetailPage() {
   async function handleDeleteFamily() {
     const confirmed = window.confirm(t('families.confirmDeleteShort'))
     if (!confirmed || !familyId) return
-    await deleteFamily(familyId)
-    navigate(ROUTES.families)
+    try {
+      await deleteFamily(familyId)
+      toast.success(t('common.toast.deleted'))
+      navigate(ROUTES.families)
+    } catch {
+      // Error is already surfaced via the families hook.
+    }
   }
 
   return (
@@ -110,10 +115,6 @@ export function FamilyDetailPage() {
         </div>
       </div>
 
-      {message ? (
-        <p className="text-sm text-emerald-700 dark:text-emerald-400">{message}</p>
-      ) : null}
-
       <FamilyHouseholdForm
         key={`${family.id}-${family.updatedAt}-${people.map((p) => p.id).join(',')}`}
         mode="edit"
@@ -123,7 +124,7 @@ export function FamilyDetailPage() {
         error={error}
         saveHousehold={saveHousehold}
         onSubmit={() => {
-          setMessage(t('families.savedLocally'))
+          toast.success(t('common.toast.updated'))
         }}
       />
     </div>
