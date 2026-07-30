@@ -8,15 +8,12 @@ import { toast } from 'sonner'
 import { DataGrid } from '@/components/data-grid'
 import { Button } from '@/components/ui/button'
 import { selectClassName } from '@/components/forms/field-styles'
-import {
-  FAMILY_ROLE_OPTIONS,
-  personDisplayName,
-} from '@/constants/demographics'
+import { personDisplayName, GENDER_OPTIONS, MARITAL_STATUS_OPTIONS } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
 import { useFamilies } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
-import type { Family, Person, Section } from '@/types/entities'
+import type { Family, Gender, MaritalStatus, Person, Section } from '@/types/entities'
 
 type FamilyRow = {
   family: Family
@@ -24,18 +21,27 @@ type FamilyRow = {
   head: Person | null
   headName: string
   headNationalId: string
-  headRole: string
+  headGender: string
+  headMaritalStatus: string
+  memberCount: number
 }
 
-function roleLabel(
+function genderLabel(t: (key: string) => string, gender: Gender | undefined) {
+  if (!gender) return t('common.emDash')
+  const labelKey = GENDER_OPTIONS.find((option) => option.value === gender)
+    ?.labelKey
+  return labelKey ? t(labelKey) : gender
+}
+
+function maritalLabel(
   t: (key: string) => string,
-  role: Person['familyRole'] | undefined,
+  status: MaritalStatus | null | undefined,
 ) {
-  if (!role) return t('common.emDash')
-  const labelKey = FAMILY_ROLE_OPTIONS.find(
-    (option) => option.value === role,
+  if (!status) return t('common.emDash')
+  const labelKey = MARITAL_STATUS_OPTIONS.find(
+    (option) => option.value === status,
   )?.labelKey
-  return labelKey ? t(labelKey) : role
+  return labelKey ? t(labelKey) : status
 }
 
 export function FamiliesPage() {
@@ -53,6 +59,14 @@ export function FamiliesPage() {
     () => new Map(sections.map((section) => [section.id, section])),
     [sections],
   )
+
+  const memberCountByFamilyId = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const person of people) {
+      counts.set(person.familyId, (counts.get(person.familyId) ?? 0) + 1)
+    }
+    return counts
+  }, [people])
 
   async function handleDelete(id: string) {
     const confirmed = window.confirm(t('families.confirmDelete'))
@@ -81,19 +95,42 @@ export function FamiliesPage() {
           head,
           headName: head ? personDisplayName(head) : t('common.emDash'),
           headNationalId: head?.nationalId?.trim() || t('common.emDash'),
-          headRole: roleLabel(t, head?.familyRole),
+          headGender: genderLabel(t, head?.gender),
+          headMaritalStatus: maritalLabel(t, head?.maritalStatus),
+          memberCount: memberCountByFamilyId.get(family.id) ?? 0,
         }
       })
-  }, [families, personById, sectionById, sectionFilter, t])
+  }, [families, memberCountByFamilyId, personById, sectionById, sectionFilter, t])
 
   const columns = useMemo((): ColumnDef<FamilyRow, unknown>[] => {
     return [
       {
-        id: 'section',
-        header: t('families.columns.section'),
-        accessorFn: (row) => row.sectionName,
-        cell: ({ row }) => row.original.sectionName,
-        size: 140,
+        id: 'headName',
+        header: t('families.columns.headName'),
+        accessorFn: (row) => row.headName,
+        cell: ({ row }) => row.original.headName,
+        size: 180,
+      },
+      {
+        id: 'headNationalId',
+        header: t('families.columns.headNationalId'),
+        accessorFn: (row) => row.headNationalId,
+        cell: ({ row }) => row.original.headNationalId,
+        size: 150,
+      },
+      {
+        id: 'headGender',
+        header: t('families.columns.headGender'),
+        accessorFn: (row) => row.headGender,
+        cell: ({ row }) => row.original.headGender,
+        size: 100,
+      },
+      {
+        id: 'headMaritalStatus',
+        header: t('families.columns.headMaritalStatus'),
+        accessorFn: (row) => row.headMaritalStatus,
+        cell: ({ row }) => row.original.headMaritalStatus,
+        size: 130,
       },
       {
         id: 'phone',
@@ -111,32 +148,18 @@ export function FamiliesPage() {
         size: 130,
       },
       {
-        id: 'headName',
-        header: t('families.columns.headName'),
-        accessorFn: (row) => row.headName,
-        cell: ({ row }) => row.original.headName,
-        size: 180,
+        id: 'section',
+        header: t('families.columns.section'),
+        accessorFn: (row) => row.sectionName,
+        cell: ({ row }) => row.original.sectionName,
+        size: 140,
       },
       {
-        id: 'headNationalId',
-        header: t('families.columns.headNationalId'),
-        accessorFn: (row) => row.headNationalId,
-        cell: ({ row }) => row.original.headNationalId,
-        size: 150,
-      },
-      {
-        id: 'headRole',
-        header: t('families.columns.headRole'),
-        accessorFn: (row) => row.headRole,
-        cell: ({ row }) => row.original.headRole,
+        id: 'memberCount',
+        header: t('families.columns.memberCount'),
+        accessorFn: (row) => row.memberCount,
+        cell: ({ row }) => row.original.memberCount,
         size: 120,
-      },
-      {
-        id: 'notes',
-        header: t('families.columns.notes'),
-        accessorFn: (row) => row.family.notes ?? '',
-        cell: ({ row }) => row.original.family.notes?.trim() || t('common.emDash'),
-        size: 160,
       },
       {
         id: 'actions',
@@ -169,13 +192,14 @@ export function FamiliesPage() {
 
   function getRowSearchText(row: FamilyRow) {
     return [
-      row.sectionName,
-      row.family.phone,
-      row.family.alternatePhone,
-      row.family.notes,
       row.headName,
       row.headNationalId,
-      row.headRole,
+      row.headGender,
+      row.headMaritalStatus,
+      row.family.phone,
+      row.family.alternatePhone,
+      row.sectionName,
+      row.family.notes,
       row.head?.firstName,
       row.head?.fatherName,
       row.head?.lastName,

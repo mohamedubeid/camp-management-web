@@ -229,6 +229,9 @@
       "alternatePhone": "Alt. phone",
       "headName": "Head name",
       "headNationalId": "Head national ID",
+      "headGender": "Gender",
+      "headMaritalStatus": "Marital status",
+      "memberCount": "Family members",
       "headRole": "Head role",
       "notes": "Notes",
       "actions": "Actions"

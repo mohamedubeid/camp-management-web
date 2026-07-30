@@ -229,6 +229,9 @@
       "alternatePhone": "رقم الجوال البديل",
       "headName": "اسم رب الأسرة",
       "headNationalId": "رقم هوية رب الأسرة",
+      "headGender": "الجنس",
+      "headMaritalStatus": "الحالة الاجتماعية",
+      "memberCount": "عدد أفراد العائلة",
       "headRole": "دور رب الأسرة",
       "notes": "ملاحظات",
       "actions": "إجراءات"
