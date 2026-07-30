@@ -1,13 +1,16 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Plus, Users } from 'lucide-react'
+import { Filter, Plus, RotateCcw, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { Button } from '@/components/ui/button'
-import { selectClassName } from '@/components/forms/field-styles'
+import {
+  filterFieldClassName,
+  filterSelectClassName,
+} from '@/components/forms/field-styles'
 import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
@@ -29,7 +32,32 @@ type FamilyRow = {
   headGender: string
   headGenderValue: Gender | null
   headMaritalStatus: string
+  headMaritalStatusValue: MaritalStatus | null
   memberCount: number
+}
+
+type FamilyFilters = {
+  headName: string
+  headNationalId: string
+  gender: '' | Gender
+  maritalStatus: '' | MaritalStatus
+  phone: string
+  alternatePhone: string
+  sectionId: string
+  memberCountMin: string
+  memberCountMax: string
+}
+
+const EMPTY_FILTERS: FamilyFilters = {
+  headName: '',
+  headNationalId: '',
+  gender: '',
+  maritalStatus: '',
+  phone: '',
+  alternatePhone: '',
+  sectionId: '',
+  memberCountMin: '',
+  memberCountMax: '',
 }
 
 function genderLabel(t: (key: string) => string, gender: Gender | undefined) {
@@ -69,12 +97,34 @@ function SoftBadge({
   )
 }
 
+function FilterField({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <label className="block min-w-0 space-y-1.5">
+      <span className="text-xs font-medium text-sky-900/80 dark:text-sky-100/80">
+        {label}
+      </span>
+      {children}
+    </label>
+  )
+}
+
+function includesText(value: string | null | undefined, query: string) {
+  if (!query.trim()) return true
+  return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
+}
+
 export function FamiliesPage() {
   const { t } = useTranslation()
   const { sections } = useSections()
   const { people } = usePeople()
   const { families, isLoading, error, isSaving, deleteFamily } = useFamilies()
-  const [sectionFilter, setSectionFilter] = useState('')
+  const [filters, setFilters] = useState<FamilyFilters>(EMPTY_FILTERS)
 
   const personById = useMemo(
     () => new Map(people.map((person) => [person.id, person])),
@@ -93,6 +143,15 @@ export function FamiliesPage() {
     return counts
   }, [people])
 
+  const filtersActive = Object.values(filters).some((value) => value !== '')
+
+  function updateFilter<K extends keyof FamilyFilters>(
+    key: K,
+    value: FamilyFilters[K],
+  ) {
+    setFilters((current) => ({ ...current, [key]: value }))
+  }
+
   async function handleDelete(id: string) {
     const confirmed = window.confirm(t('families.confirmDelete'))
     if (!confirmed) return
@@ -105,10 +164,14 @@ export function FamiliesPage() {
   }
 
   const rows = useMemo((): FamilyRow[] => {
+    const minMembers = filters.memberCountMin.trim()
+      ? Number(filters.memberCountMin)
+      : null
+    const maxMembers = filters.memberCountMax.trim()
+      ? Number(filters.memberCountMax)
+      : null
+
     return families
-      .filter((family) =>
-        sectionFilter ? family.sectionId === sectionFilter : true,
-      )
       .map((family) => {
         const section: Section | undefined = sectionById.get(family.sectionId)
         const head = family.headPersonId
@@ -123,10 +186,40 @@ export function FamiliesPage() {
           headGender: genderLabel(t, head?.gender),
           headGenderValue: head?.gender ?? null,
           headMaritalStatus: maritalLabel(t, head?.maritalStatus),
+          headMaritalStatusValue: head?.maritalStatus ?? null,
           memberCount: memberCountByFamilyId.get(family.id) ?? 0,
         }
       })
-  }, [families, memberCountByFamilyId, personById, sectionById, sectionFilter, t])
+      .filter((row) => {
+        if (filters.sectionId && row.family.sectionId !== filters.sectionId) {
+          return false
+        }
+        if (filters.gender && row.headGenderValue !== filters.gender) {
+          return false
+        }
+        if (
+          filters.maritalStatus &&
+          row.headMaritalStatusValue !== filters.maritalStatus
+        ) {
+          return false
+        }
+        if (!includesText(row.headName, filters.headName)) return false
+        if (!includesText(row.headNationalId, filters.headNationalId)) {
+          return false
+        }
+        if (!includesText(row.family.phone, filters.phone)) return false
+        if (!includesText(row.family.alternatePhone, filters.alternatePhone)) {
+          return false
+        }
+        if (minMembers != null && !Number.isNaN(minMembers)) {
+          if (row.memberCount < minMembers) return false
+        }
+        if (maxMembers != null && !Number.isNaN(maxMembers)) {
+          if (row.memberCount > maxMembers) return false
+        }
+        return true
+      })
+  }, [families, filters, memberCountByFamilyId, personById, sectionById, t])
 
   const columns = useMemo((): ColumnDef<FamilyRow, unknown>[] => {
     return [
@@ -258,24 +351,6 @@ export function FamiliesPage() {
     ]
   }, [isSaving, t])
 
-  function getRowSearchText(row: FamilyRow) {
-    return [
-      row.headName,
-      row.headNationalId,
-      row.headGender,
-      row.headMaritalStatus,
-      row.family.phone,
-      row.family.alternatePhone,
-      row.sectionName,
-      row.family.notes,
-      row.head?.firstName,
-      row.head?.fatherName,
-      row.head?.lastName,
-    ]
-      .filter(Boolean)
-      .join(' ')
-  }
-
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
       <section className="overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-500/4 shadow-sm">
@@ -317,34 +392,177 @@ export function FamiliesPage() {
           </p>
         </div>
       ) : (
-        <DataGrid
-          data={rows}
-          columns={columns}
-          isLoading={isLoading}
-          emptyMessage={t('families.emptyFiltered')}
-          searchPlaceholder={t('families.searchPlaceholder')}
-          getRowSearchText={getRowSearchText}
-          exportFileName="families"
-          toolbarExtra={
-            <label className="flex items-center gap-2 text-sm">
-              <span className="whitespace-nowrap font-medium">
-                {t('families.filterSection')}
-              </span>
-              <select
-                className={`${selectClassName} w-auto min-w-40 bg-background`}
-                value={sectionFilter}
-                onChange={(event) => setSectionFilter(event.target.value)}
+        <>
+          <section className="overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-500/4 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sky-500/15 bg-sky-500/10 px-4 py-3">
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-800 dark:text-sky-200">
+                  <Filter className="size-4" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold tracking-tight">
+                    {t('families.filtersTitle')}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {t('families.filtersHint')}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!filtersActive}
+                className="border-sky-500/25 bg-background/80"
+                onClick={() => setFilters(EMPTY_FILTERS)}
               >
-                <option value="">{t('families.allSections')}</option>
-                {sections.map((section) => (
-                  <option key={section.id} value={section.id}>
-                    {section.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          }
-        />
+                <RotateCcw data-icon="inline-start" />
+                {t('families.clearFilters')}
+              </Button>
+            </div>
+
+            <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <FilterField label={t('families.columns.headName')}>
+                <input
+                  className={filterFieldClassName}
+                  value={filters.headName}
+                  placeholder={t('families.columns.headName')}
+                  onChange={(event) =>
+                    updateFilter('headName', event.target.value)
+                  }
+                />
+              </FilterField>
+
+              <FilterField label={t('families.columns.headNationalId')}>
+                <input
+                  className={filterFieldClassName}
+                  value={filters.headNationalId}
+                  inputMode="numeric"
+                  placeholder={t('families.columns.headNationalId')}
+                  onChange={(event) =>
+                    updateFilter('headNationalId', event.target.value)
+                  }
+                />
+              </FilterField>
+
+              <FilterField label={t('families.columns.headGender')}>
+                <select
+                  className={filterSelectClassName}
+                  value={filters.gender}
+                  onChange={(event) =>
+                    updateFilter(
+                      'gender',
+                      event.target.value as FamilyFilters['gender'],
+                    )
+                  }
+                >
+                  <option value="">{t('families.allGenders')}</option>
+                  {GENDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </FilterField>
+
+              <FilterField label={t('families.columns.headMaritalStatus')}>
+                <select
+                  className={filterSelectClassName}
+                  value={filters.maritalStatus}
+                  onChange={(event) =>
+                    updateFilter(
+                      'maritalStatus',
+                      event.target.value as FamilyFilters['maritalStatus'],
+                    )
+                  }
+                >
+                  <option value="">{t('families.allMaritalStatuses')}</option>
+                  {MARITAL_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </FilterField>
+
+              <FilterField label={t('families.columns.phone')}>
+                <input
+                  className={filterFieldClassName}
+                  value={filters.phone}
+                  inputMode="tel"
+                  placeholder={t('families.columns.phone')}
+                  onChange={(event) =>
+                    updateFilter('phone', event.target.value)
+                  }
+                />
+              </FilterField>
+
+              <FilterField label={t('families.columns.alternatePhone')}>
+                <input
+                  className={filterFieldClassName}
+                  value={filters.alternatePhone}
+                  inputMode="tel"
+                  placeholder={t('families.columns.alternatePhone')}
+                  onChange={(event) =>
+                    updateFilter('alternatePhone', event.target.value)
+                  }
+                />
+              </FilterField>
+
+              <FilterField label={t('families.columns.section')}>
+                <select
+                  className={filterSelectClassName}
+                  value={filters.sectionId}
+                  onChange={(event) =>
+                    updateFilter('sectionId', event.target.value)
+                  }
+                >
+                  <option value="">{t('families.allSections')}</option>
+                  {sections.map((section) => (
+                    <option key={section.id} value={section.id}>
+                      {section.name}
+                    </option>
+                  ))}
+                </select>
+              </FilterField>
+
+              <FilterField label={t('families.memberCountMin')}>
+                <input
+                  type="number"
+                  min={0}
+                  className={filterFieldClassName}
+                  value={filters.memberCountMin}
+                  placeholder="0"
+                  onChange={(event) =>
+                    updateFilter('memberCountMin', event.target.value)
+                  }
+                />
+              </FilterField>
+
+              <FilterField label={t('families.memberCountMax')}>
+                <input
+                  type="number"
+                  min={0}
+                  className={filterFieldClassName}
+                  value={filters.memberCountMax}
+                  placeholder="20"
+                  onChange={(event) =>
+                    updateFilter('memberCountMax', event.target.value)
+                  }
+                />
+              </FilterField>
+            </div>
+          </section>
+
+          <DataGrid
+            data={rows}
+            columns={columns}
+            isLoading={isLoading}
+            emptyMessage={t('families.emptyFiltered')}
+            enableSearch={false}
+            exportFileName="families"
+          />
+        </>
       )}
     </div>
   )

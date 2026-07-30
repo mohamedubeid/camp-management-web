@@ -40,7 +40,10 @@ export type DataGridColumnMeta = {
 
 declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData, TValue> extends DataGridColumnMeta {}
+  interface ColumnMeta<TData, TValue> {
+    excludeFromExport?: boolean
+    exportHeader?: string
+  }
 }
 
 interface DataGridProps<TData> {
@@ -49,8 +52,10 @@ interface DataGridProps<TData> {
   isLoading?: boolean
   emptyMessage?: string
   searchPlaceholder?: string
-  /** Text used by the global search box. */
-  getRowSearchText: (row: TData) => string
+  /** Enable the global search box. Default true. */
+  enableSearch?: boolean
+  /** Text used by the global search box. Required when enableSearch is true. */
+  getRowSearchText?: (row: TData) => string
   exportFileName: string
   /** Optional controls rendered in the toolbar (e.g. section filter). */
   toolbarExtra?: React.ReactNode
@@ -67,6 +72,7 @@ export function DataGrid<TData>({
   isLoading = false,
   emptyMessage,
   searchPlaceholder,
+  enableSearch = true,
   getRowSearchText,
   exportFileName,
   toolbarExtra,
@@ -80,6 +86,7 @@ export function DataGrid<TData>({
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
 
   const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
+    if (!getRowSearchText) return true
     const query = String(filterValue ?? '')
       .trim()
       .toLowerCase()
@@ -92,15 +99,15 @@ export function DataGrid<TData>({
     columns,
     state: {
       sorting,
-      globalFilter,
+      globalFilter: enableSearch ? globalFilter : '',
       columnFilters,
       columnVisibility,
     },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
+    onGlobalFilterChange: enableSearch ? setGlobalFilter : undefined,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    globalFilterFn,
+    globalFilterFn: enableSearch ? globalFilterFn : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -168,61 +175,79 @@ export function DataGrid<TData>({
     .getAllLeafColumns()
     .filter((column) => column.getCanHide())
 
-  return (
-    <div className={cn('space-y-3', className)}>
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/25 p-3">
-        <Input
-          className="max-w-xs bg-background"
-          placeholder={searchPlaceholder ?? t('dataGrid.search')}
-          value={globalFilter}
-          onChange={(event) => setGlobalFilter(event.target.value)}
-        />
-        {toolbarExtra}
-        <div className="ms-auto flex flex-wrap gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" size="sm">
-                <Columns3 data-icon="inline-start" />
-                {t('dataGrid.columns')}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuLabel>{t('dataGrid.toggleColumns')}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {hideableColumns.map((column) => (
-                <DropdownMenuCheckboxItem
-                  key={column.id}
-                  checked={column.getIsVisible()}
-                  onCheckedChange={(value) =>
-                    column.toggleVisibility(Boolean(value))
-                  }
-                  onSelect={(event) => event.preventDefault()}
-                >
-                  {typeof column.columnDef.header === 'string'
-                    ? column.columnDef.header
-                    : column.id}
-                </DropdownMenuCheckboxItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+  const showSearchToolbar = enableSearch || Boolean(toolbarExtra)
+
+  const tableActions = (
+    <div className="flex flex-wrap gap-2">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={rows.length === 0}
-            onClick={handleExport}
+            className="border-sky-500/25 bg-background"
           >
-            <Download data-icon="inline-start" />
-            {t('dataGrid.exportExcel')}
+            <Columns3 data-icon="inline-start" />
+            {t('dataGrid.columns')}
           </Button>
-        </div>
-      </div>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuLabel>{t('dataGrid.toggleColumns')}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {hideableColumns.map((column) => (
+            <DropdownMenuCheckboxItem
+              key={column.id}
+              checked={column.getIsVisible()}
+              onCheckedChange={(value) =>
+                column.toggleVisibility(Boolean(value))
+              }
+              onSelect={(event) => event.preventDefault()}
+            >
+              {typeof column.columnDef.header === 'string'
+                ? column.columnDef.header
+                : column.id}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="border-sky-500/25 bg-background"
+        disabled={rows.length === 0}
+        onClick={handleExport}
+      >
+        <Download data-icon="inline-start" />
+        {t('dataGrid.exportExcel')}
+      </Button>
+    </div>
+  )
 
-      <p className="text-xs text-muted-foreground">
-        {isLoading
-          ? t('common.loading')
-          : t('dataGrid.rowCount', { count: rows.length })}
-      </p>
+  return (
+    <div className={cn('space-y-3', className)}>
+      {showSearchToolbar ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/5 p-3">
+          {enableSearch ? (
+            <Input
+              className="min-w-[14rem] flex-1 basis-[16rem] border-sky-500/25 bg-background shadow-sm sm:max-w-md focus-visible:border-sky-500/45 focus-visible:ring-sky-500/20"
+              placeholder={searchPlaceholder ?? t('dataGrid.search')}
+              value={globalFilter}
+              onChange={(event) => setGlobalFilter(event.target.value)}
+            />
+          ) : null}
+          {toolbarExtra}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          {isLoading
+            ? t('common.loading')
+            : t('dataGrid.rowCount', { count: rows.length })}
+        </p>
+        {tableActions}
+      </div>
 
       <div
         ref={scrollRef}
