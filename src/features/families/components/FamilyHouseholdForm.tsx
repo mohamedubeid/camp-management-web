@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
@@ -11,19 +11,21 @@ import {
   selectClassName,
   textareaClassName,
 } from '@/components/forms/field-styles'
+import { FIELD_LIMITS } from '@/constants/field-limits'
 import { HouseholdMemberFields } from '@/features/people/components/HouseholdMemberFields'
 import { toHouseholdSaveInput } from '@/features/families/lib/household-mappers'
 import {
   createEmptyHousehold,
   createEmptyMember,
-  householdFormSchema,
+  createHouseholdFormSchema,
   type HouseholdFormValues,
 } from '@/features/families/schemas/household.schema'
 import { ROUTES } from '@/constants/routes'
 import { useCamps } from '@/hooks/useCamps'
+import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import { translateMessage } from '@/lib/i18n'
-import type { Family } from '@/types/entities'
+import type { Family, Person } from '@/types/entities'
 
 interface FamilyHouseholdFormProps {
   mode: 'create' | 'edit'
@@ -51,7 +53,23 @@ export function FamilyHouseholdForm({
   const { t } = useTranslation()
   const { camps } = useCamps()
   const { sections } = useSections()
+  const { people: allPeople } = usePeople()
   const [campId, setCampId] = useState('')
+  const allPeopleRef = useRef<Person[]>(allPeople)
+  allPeopleRef.current = allPeople
+
+  const householdSchema = useMemo(
+    () =>
+      createHouseholdFormSchema(() => {
+        const existingByNationalId = new Map<string, string>()
+        for (const person of allPeopleRef.current) {
+          const nationalId = person.nationalId?.trim()
+          if (nationalId) existingByNationalId.set(nationalId, person.id)
+        }
+        return existingByNationalId
+      }),
+    [],
+  )
 
   const {
     register,
@@ -60,7 +78,7 @@ export function FamilyHouseholdForm({
     setValue,
     formState: { errors },
   } = useForm<HouseholdFormValues>({
-    resolver: zodResolver(householdFormSchema),
+    resolver: zodResolver(householdSchema),
     defaultValues: initial ?? createEmptyHousehold(),
   })
 
@@ -230,11 +248,17 @@ export function FamilyHouseholdForm({
         <section className="space-y-2 rounded-xl border border-border p-4">
           <label className="block space-y-1.5 text-sm">
             <span className="font-medium">{t('household.familyNotes')}</span>
-            <textarea
-              className={textareaClassName}
-              placeholder={t('household.placeholders.familyNotes')}
-              {...register('notes')}
-            />
+          <textarea
+            className={textareaClassName}
+            maxLength={FIELD_LIMITS.notes}
+            placeholder={t('household.placeholders.familyNotes')}
+            {...register('notes')}
+          />
+          {errors.notes ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, errors.notes.message)}
+            </p>
+          ) : null}
           </label>
         </section>
       </div>

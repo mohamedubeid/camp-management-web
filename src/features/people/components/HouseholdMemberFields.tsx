@@ -21,6 +21,7 @@ import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
+import { FIELD_LIMITS } from '@/constants/field-limits'
 import {
   ageFromBirthDate,
   defaultGenderForRole,
@@ -72,11 +73,11 @@ export function HouseholdMemberFields({
   const p = (name: string) => fieldPath(namePrefix, name)
 
   const familyRole = useWatch({ control, name: p('familyRole') }) as FamilyRole
-  const gender = useWatch({ control, name: p('gender') }) as string
   const firstName = useWatch({ control, name: p('firstName') }) as string
   const fatherName = useWatch({ control, name: p('fatherName') }) as string
   const lastName = useWatch({ control, name: p('lastName') }) as string
   const birthDate = useWatch({ control, name: p('birthDate') }) as string
+  const student = useWatch({ control, name: p('student') }) as boolean
   const governorateId = useWatch({
     control,
     name: p('originalGovernorateId'),
@@ -111,7 +112,7 @@ export function HouseholdMemberFields({
   const { disabilityTypes } = useDisabilityTypes()
   const { specialConditions } = useSpecialConditions()
 
-  const isFemale = gender === 'FEMALE'
+  const isWife = familyRole === 'WIFE'
   const age = ageFromBirthDate(birthDate)
   const liveName = [firstName, fatherName, lastName]
     .map((part) => part?.trim())
@@ -136,15 +137,19 @@ export function HouseholdMemberFields({
       : errors
   ) as FieldErrors<MemberFormValues> | undefined
 
+  function clearPregnancyFields() {
+    setValue(p('isPregnant'), false)
+    setValue(p('isBreastfeeding'), false)
+    setValue(p('pregnancyMonth'), '')
+  }
+
   function applyRoleDefaults(role: FamilyRole) {
     setValue(p('gender'), defaultGenderForRole(role), { shouldValidate: true })
     setValue(p('maritalStatus'), defaultMaritalForRole(role), {
       shouldValidate: true,
     })
-    if (role === 'HUSBAND') {
-      setValue(p('isPregnant'), false)
-      setValue(p('isBreastfeeding'), false)
-      setValue(p('pregnancyMonth'), '')
+    if (role !== 'WIFE') {
+      clearPregnancyFields()
     }
   }
 
@@ -236,10 +241,8 @@ export function HouseholdMemberFields({
             className={selectClassName}
             {...register(p('gender'), {
               onChange: (event) => {
-                if (event.target.value !== 'FEMALE') {
-                  setValue(p('isPregnant'), false)
-                  setValue(p('isBreastfeeding'), false)
-                  setValue(p('pregnancyMonth'), '')
+                if (event.target.value !== 'FEMALE' || familyRole !== 'WIFE') {
+                  clearPregnancyFields()
                 }
               },
             })}
@@ -258,6 +261,7 @@ export function HouseholdMemberFields({
           <FieldLabel required>{t('people.fields.firstName')}</FieldLabel>
           <input
             className={fieldClassName}
+            maxLength={FIELD_LIMITS.name}
             placeholder={t('household.placeholders.firstName')}
             {...register(p('firstName'))}
           />
@@ -271,6 +275,7 @@ export function HouseholdMemberFields({
           <FieldLabel required>{t('people.fields.fatherName')}</FieldLabel>
           <input
             className={fieldClassName}
+            maxLength={FIELD_LIMITS.name}
             placeholder={t('household.placeholders.fatherName')}
             {...register(p('fatherName'))}
           />
@@ -284,14 +289,21 @@ export function HouseholdMemberFields({
           <FieldLabel>{t('people.fields.grandfatherName')}</FieldLabel>
           <input
             className={fieldClassName}
+            maxLength={FIELD_LIMITS.name}
             placeholder={t('household.placeholders.grandfatherName')}
             {...register(p('grandfatherName'))}
           />
+          {memberErrors?.grandfatherName ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.grandfatherName.message)}
+            </p>
+          ) : null}
         </label>
         <label className="block space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.lastName')}</FieldLabel>
           <input
             className={fieldClassName}
+            maxLength={FIELD_LIMITS.name}
             placeholder={t('household.placeholders.lastName')}
             {...register(p('lastName'))}
           />
@@ -312,6 +324,8 @@ export function HouseholdMemberFields({
           </FieldLabel>
           <input
             className={fieldClassName}
+            inputMode="numeric"
+            maxLength={FIELD_LIMITS.nationalId}
             placeholder={t('household.placeholders.nationalId')}
             {...register(p('nationalId'))}
           />
@@ -324,7 +338,6 @@ export function HouseholdMemberFields({
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.maritalStatus')}</span>
           <select className={selectClassName} {...register(p('maritalStatus'))}>
-            <option value="">{t('common.notSet')}</option>
             {maritalOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {t(option.labelKey)}
@@ -333,12 +346,25 @@ export function HouseholdMemberFields({
           </select>
         </label>
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.birthDate')}</span>
+          <FieldLabel required>{t('people.fields.birthDate')}</FieldLabel>
           <input
             type="date"
             className={fieldClassName}
+            max={(() => {
+              const d = new Date()
+              d.setDate(d.getDate() - 1)
+              const y = d.getFullYear()
+              const m = String(d.getMonth() + 1).padStart(2, '0')
+              const day = String(d.getDate()).padStart(2, '0')
+              return `${y}-${m}-${day}`
+            })()}
             {...register(p('birthDate'))}
           />
+          {memberErrors?.birthDate ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.birthDate.message)}
+            </p>
+          ) : null}
         </label>
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('household.age')}</span>
@@ -358,6 +384,8 @@ export function HouseholdMemberFields({
               <FieldLabel required>{t('families.fields.phone')}</FieldLabel>
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={FIELD_LIMITS.phone}
                 className={fieldClassName}
                 placeholder={t('household.placeholders.phone')}
                 {...register(p('phone'))}
@@ -374,10 +402,17 @@ export function HouseholdMemberFields({
               </span>
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={FIELD_LIMITS.phone}
                 className={fieldClassName}
                 placeholder={t('household.placeholders.alternatePhone')}
                 {...register(p('alternatePhone'))}
               />
+              {memberErrors?.alternatePhone ? (
+                <p className="text-sm text-destructive">
+                  {translateMessage(t, memberErrors.alternatePhone.message)}
+                </p>
+              ) : null}
             </label>
           </div>
 
@@ -427,9 +462,18 @@ export function HouseholdMemberFields({
             </span>
             <textarea
               className={textareaClassName}
+              maxLength={FIELD_LIMITS.notes}
               placeholder={t('household.placeholders.addressDetails')}
               {...register(p('originalAddressDetails'))}
             />
+            {memberErrors?.originalAddressDetails ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(
+                  t,
+                  memberErrors.originalAddressDetails.message,
+                )}
+              </p>
+            ) : null}
           </label>
         </>
       ) : null}
@@ -439,12 +483,35 @@ export function HouseholdMemberFields({
           <span className="font-medium">{t('people.fields.occupation')}</span>
           <input
             className={fieldClassName}
+            maxLength={FIELD_LIMITS.occupation}
             placeholder={t('household.placeholders.occupation')}
-            {...register(p('occupation'))}
+            disabled={student}
+            {...register(p('occupation'), {
+              onChange: (event) => {
+                if (String(event.target.value).trim()) {
+                  setValue(p('student'), false, { shouldValidate: true })
+                }
+              },
+            })}
           />
+          {memberErrors?.occupation ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.occupation.message)}
+            </p>
+          ) : null}
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm">
-          <input type="checkbox" className="size-4" {...register(p('student'))} />
+          <input
+            type="checkbox"
+            className="size-4"
+            {...register(p('student'), {
+              onChange: (event) => {
+                if (event.target.checked) {
+                  setValue(p('occupation'), '', { shouldValidate: true })
+                }
+              },
+            })}
+          />
           {t('people.fields.student')}
         </label>
       </div>
@@ -580,9 +647,24 @@ export function HouseholdMemberFields({
             />
             <input
               className={fieldClassName}
+              maxLength={FIELD_LIMITS.notes}
               placeholder={t('people.healthPanel.optionalNotes')}
               {...register(p('health.specialConditionNotes'))}
             />
+            {memberErrors?.health &&
+            'specialConditionNotes' in memberErrors.health &&
+            memberErrors.health.specialConditionNotes ? (
+              <p className="text-sm text-destructive">
+                {translateMessage(
+                  t,
+                  (
+                    memberErrors.health.specialConditionNotes as {
+                      message?: string
+                    }
+                  ).message,
+                )}
+              </p>
+            ) : null}
             {memberErrors?.health &&
             'specialConditionIds' in memberErrors.health &&
             memberErrors.health.specialConditionIds ? (
@@ -604,15 +686,21 @@ export function HouseholdMemberFields({
           <span className="font-medium">{t('people.fields.healthNotes')}</span>
           <textarea
             className={textareaClassName}
+            maxLength={FIELD_LIMITS.notes}
             placeholder={t('household.placeholders.healthNotes')}
             {...register(p('healthNotes'))}
           />
+          {memberErrors?.healthNotes ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.healthNotes.message)}
+            </p>
+          ) : null}
         </label>
       </div>
 
-      {(isFemale || !isHead) ? (
+      {(isWife || !isHead) ? (
         <div className="flex flex-wrap gap-4 text-sm">
-          {isFemale ? (
+          {isWife ? (
             <>
               <label className="flex items-center gap-2">
                 <input
@@ -645,13 +733,14 @@ export function HouseholdMemberFields({
         </div>
       ) : null}
 
-      {isPregnant && isFemale ? (
+      {isPregnant && isWife ? (
         <label className="block max-w-xs space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.pregnancyMonth')}</FieldLabel>
           <input
             type="number"
             min={1}
             max={9}
+            maxLength={FIELD_LIMITS.pregnancyMonth}
             className={fieldClassName}
             placeholder={t('household.placeholders.pregnancyMonth')}
             {...register(p('pregnancyMonth'))}
@@ -690,9 +779,15 @@ export function HouseholdMemberFields({
         <span className="font-medium">{t('people.fields.notes')}</span>
         <textarea
           className={textareaClassName}
+          maxLength={FIELD_LIMITS.notes}
           placeholder={t('household.placeholders.memberNotes')}
           {...register(p('notes'))}
         />
+        {memberErrors?.notes ? (
+          <p className="text-sm text-destructive">
+            {translateMessage(t, memberErrors.notes.message)}
+          </p>
+        ) : null}
       </label>
       </div>
     </section>

@@ -1,5 +1,10 @@
 import { z } from 'zod'
 
+import { FIELD_LIMITS } from '@/constants/field-limits'
+import {
+  isValidGazaMobile,
+  isValidPalestinianId,
+} from '@/lib/validation/gaza'
 import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
 const familyRoleSchema = z.enum(['HUSBAND', 'WIFE', 'CHILD', 'SINGLE_WOMAN'])
@@ -16,7 +21,7 @@ export const memberHealthSchema = z.object({
   specialConditionNotes: z
     .string()
     .trim()
-    .max(2000)
+    .max(FIELD_LIMITS.notes, 'validation.notesTooLong')
     .optional()
     .or(z.literal('')),
 })
@@ -26,28 +31,61 @@ export const memberFormSchema = z
     /** Existing person id when editing */
     id: z.string().optional().or(z.literal('')),
     familyRole: familyRoleSchema,
-    nationalId: z.string().trim().max(50).optional().or(z.literal('')),
-    firstName: z.string().trim().min(1, 'validation.firstNameRequired').max(100),
+    nationalId: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.nationalId, 'validation.nationalIdFormat')
+      .optional()
+      .or(z.literal('')),
+    firstName: z
+      .string()
+      .trim()
+      .min(1, 'validation.firstNameRequired')
+      .max(FIELD_LIMITS.name, 'validation.nameTooLong'),
     fatherName: z
       .string()
       .trim()
       .min(1, 'validation.fatherNameRequired')
-      .max(100),
-    grandfatherName: z.string().trim().max(100).optional().or(z.literal('')),
-    lastName: z.string().trim().min(1, 'validation.lastNameRequired').max(100),
+      .max(FIELD_LIMITS.name, 'validation.nameTooLong'),
+    grandfatherName: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.name, 'validation.nameTooLong')
+      .optional()
+      .or(z.literal('')),
+    lastName: z
+      .string()
+      .trim()
+      .min(1, 'validation.lastNameRequired')
+      .max(FIELD_LIMITS.name, 'validation.nameTooLong'),
     gender: genderSchema,
-    birthDate: z.string().optional().or(z.literal('')),
+    birthDate: z.string().trim().min(1, 'validation.birthDateRequired'),
     maritalStatus: maritalStatusSchema.optional().or(z.literal('')),
-    occupation: z.string().trim().max(150).optional().or(z.literal('')),
+    occupation: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.occupation, 'validation.occupationTooLong')
+      .optional()
+      .or(z.literal('')),
     /** Family-level contact fields — collected on head card */
-    phone: z.string().trim().max(50).optional().or(z.literal('')),
-    alternatePhone: z.string().trim().max(50).optional().or(z.literal('')),
+    phone: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.phone, 'validation.phoneFormat')
+      .optional()
+      .or(z.literal('')),
+    alternatePhone: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.phone, 'validation.phoneFormat')
+      .optional()
+      .or(z.literal('')),
     originalGovernorateId: z.string().optional().or(z.literal('')),
     originalCityId: z.string().optional().or(z.literal('')),
     originalAddressDetails: z
       .string()
       .trim()
-      .max(2000)
+      .max(FIELD_LIMITS.notes, 'validation.addressDetailsTooLong')
       .optional()
       .or(z.literal('')),
     student: z.boolean(),
@@ -56,28 +94,65 @@ export const memberFormSchema = z
     isBreastfeeding: z.boolean(),
     isDeceased: z.boolean(),
     dateOfDeath: z.string().optional().or(z.literal('')),
-    healthNotes: z.string().trim().max(2000).optional().or(z.literal('')),
-    notes: z.string().trim().max(2000).optional().or(z.literal('')),
+    healthNotes: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.notes, 'validation.notesTooLong')
+      .optional()
+      .or(z.literal('')),
+    notes: z
+      .string()
+      .trim()
+      .max(FIELD_LIMITS.notes, 'validation.notesTooLong')
+      .optional()
+      .or(z.literal('')),
     health: memberHealthSchema,
   })
   .superRefine((values, ctx) => {
-    if (values.isPregnant && values.gender !== 'FEMALE') {
+    const nationalId = values.nationalId?.trim() ?? ''
+    if (nationalId && !isValidPalestinianId(nationalId)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['nationalId'],
+        message: 'validation.nationalIdFormat',
+      })
+    }
+
+    const phone = values.phone?.trim() ?? ''
+    if (phone && !isValidGazaMobile(phone)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'validation.phoneFormat',
+      })
+    }
+
+    const alternatePhone = values.alternatePhone?.trim() ?? ''
+    if (alternatePhone && !isValidGazaMobile(alternatePhone)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['alternatePhone'],
+        message: 'validation.phoneFormat',
+      })
+    }
+
+    if (values.isPregnant && values.familyRole !== 'WIFE') {
       ctx.addIssue({
         code: 'custom',
         path: ['isPregnant'],
-        message: 'validation.pregnancyFemaleOnly',
+        message: 'validation.pregnancyWifeOnly',
       })
     }
 
-    if (values.isBreastfeeding && values.gender !== 'FEMALE') {
+    if (values.isBreastfeeding && values.familyRole !== 'WIFE') {
       ctx.addIssue({
         code: 'custom',
         path: ['isBreastfeeding'],
-        message: 'validation.breastfeedingFemaleOnly',
+        message: 'validation.breastfeedingWifeOnly',
       })
     }
 
-    if (values.isPregnant) {
+    if (values.isPregnant && values.familyRole === 'WIFE') {
       const month = Number(values.pregnancyMonth)
       if (
         !values.pregnancyMonth ||
@@ -90,6 +165,37 @@ export const memberFormSchema = z
           path: ['pregnancyMonth'],
           message: 'validation.pregnancyMonth',
         })
+      }
+    }
+
+    if (values.student && values.occupation?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['occupation'],
+        message: 'validation.studentOccupationConflict',
+      })
+    }
+
+    const birthDate = values.birthDate?.trim() ?? ''
+    if (birthDate) {
+      const born = new Date(birthDate)
+      if (Number.isNaN(born.getTime())) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['birthDate'],
+          message: 'validation.birthDateInvalid',
+        })
+      } else {
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        born.setHours(0, 0, 0, 0)
+        if (born >= today) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['birthDate'],
+            message: 'validation.birthDateMustBePast',
+          })
+        }
       }
     }
 
@@ -134,34 +240,103 @@ export const memberFormSchema = z
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>
 
-export const householdFormSchema = z
-  .object({
-    sectionId: z.string().min(1, 'validation.sectionRequired'),
-    notes: z.string().trim().max(2000).optional().or(z.literal('')),
-    members: z.array(memberFormSchema).min(1, 'validation.membersRequired'),
+const householdFormObjectSchema = z.object({
+  sectionId: z.string().min(1, 'validation.sectionRequired'),
+  notes: z
+    .string()
+    .trim()
+    .max(FIELD_LIMITS.notes, 'validation.notesTooLong')
+    .optional()
+    .or(z.literal('')),
+  members: z.array(memberFormSchema).min(1, 'validation.membersRequired'),
+})
+
+function refineHouseholdHead(
+  values: z.infer<typeof householdFormObjectSchema>,
+  ctx: z.RefinementCtx,
+) {
+  const head = values.members[0]
+  if (!head) return
+
+  const nationalId = head.nationalId?.trim() ?? ''
+  if (!nationalId) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['members', 0, 'nationalId'],
+      message: 'validation.headNationalIdRequired',
+    })
+  } else if (!isValidPalestinianId(nationalId)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['members', 0, 'nationalId'],
+      message: 'validation.nationalIdFormat',
+    })
+  }
+
+  const phone = head.phone?.trim() ?? ''
+  if (!phone) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['members', 0, 'phone'],
+      message: 'validation.phoneRequired',
+    })
+  } else if (!isValidGazaMobile(phone)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['members', 0, 'phone'],
+      message: 'validation.phoneFormat',
+    })
+  }
+}
+
+/** nationalId → personId for active people already stored */
+type ExistingNationalIds =
+  | Map<string, string>
+  | (() => Map<string, string>)
+
+export function createHouseholdFormSchema(
+  existingByNationalId: ExistingNationalIds = new Map(),
+) {
+  return householdFormObjectSchema.superRefine((values, ctx) => {
+    refineHouseholdHead(values, ctx)
+
+    const ownedIds =
+      typeof existingByNationalId === 'function'
+        ? existingByNationalId()
+        : existingByNationalId
+
+    const seenInForm = new Map<string, number>()
+    values.members.forEach((member, index) => {
+      const nationalId = member.nationalId?.trim() ?? ''
+      if (!nationalId) return
+
+      const earlierIndex = seenInForm.get(nationalId)
+      if (earlierIndex !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['members', index, 'nationalId'],
+          message: 'validation.nationalIdUnique',
+        })
+      } else {
+        seenInForm.set(nationalId, index)
+      }
+
+      const ownerId = ownedIds.get(nationalId)
+      const memberId = member.id?.trim() ?? ''
+      if (ownerId && ownerId !== memberId) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['members', index, 'nationalId'],
+          message: 'validation.nationalIdUnique',
+        })
+      }
+    })
   })
-  .superRefine((values, ctx) => {
-    const head = values.members[0]
-    if (!head) return
+}
 
-    if (!head.nationalId?.trim()) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['members', 0, 'nationalId'],
-        message: 'validation.headNationalIdRequired',
-      })
-    }
+export const householdFormSchema = createHouseholdFormSchema()
 
-    if (!head.phone?.trim()) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['members', 0, 'phone'],
-        message: 'validation.phoneRequired',
-      })
-    }
-  })
-
-export type HouseholdFormValues = z.infer<typeof householdFormSchema>
+export type HouseholdFormValues = z.infer<typeof householdFormObjectSchema>
 
 export function defaultGenderForRole(role: FamilyRole): Gender {
   if (role === 'HUSBAND') return 'MALE'

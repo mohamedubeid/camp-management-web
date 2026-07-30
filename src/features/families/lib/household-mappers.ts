@@ -1,8 +1,9 @@
-import type {
-  MemberFormValues,
-  HouseholdFormValues,
+import {
+  createEmptyMember,
+  defaultMaritalForRole,
+  type HouseholdFormValues,
+  type MemberFormValues,
 } from '@/features/families/schemas/household.schema'
-import { createEmptyMember } from '@/features/families/schemas/household.schema'
 import type { PersonInput } from '@/repositories/person.repository'
 import type {
   Family,
@@ -148,7 +149,7 @@ export function memberFormFromPerson(
     lastName: person.lastName,
     gender: person.gender,
     birthDate: person.birthDate ?? '',
-    maritalStatus: person.maritalStatus ?? '',
+    maritalStatus: person.maritalStatus ?? defaultMaritalForRole(person.familyRole),
     occupation: person.occupation ?? '',
     phone: familyContact?.phone ?? '',
     alternatePhone: familyContact?.alternatePhone ?? '',
