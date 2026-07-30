@@ -8,9 +8,9 @@ import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseh
 import { householdFormFromExisting } from '@/features/families/lib/household-mappers'
 import type { HouseholdFormValues } from '@/features/families/schemas/household.schema'
 import { ROUTES } from '@/constants/routes'
+import { personDisplayName } from '@/constants/demographics'
 import { useFamilies, useFamily } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
-import { useSections } from '@/hooks/useSections'
 import { personHealthService } from '@/services/person-health.service'
 
 export function FamilyDetailPage() {
@@ -19,7 +19,6 @@ export function FamilyDetailPage() {
   const { familyId } = useParams<{ familyId: string }>()
   const { family, isLoading, notFound } = useFamily(familyId)
   const { people, isLoading: peopleLoading } = usePeople(familyId)
-  const { sections } = useSections()
   const { saveHousehold, deleteFamily, isSaving, error } = useFamilies()
   const [initial, setInitial] = useState<HouseholdFormValues | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -69,7 +68,8 @@ export function FamilyDetailPage() {
     return <p className="text-sm text-muted-foreground">{t('families.loading')}</p>
   }
 
-  const section = sections.find((row) => row.id === family.sectionId)
+  const headPerson = people.find((person) => person.id === family.headPersonId)
+  const headName = headPerson ? personDisplayName(headPerson) : null
 
   async function handleDeleteFamily() {
     const confirmed = window.confirm(t('families.confirmDeleteShort'))
@@ -90,9 +90,9 @@ export function FamilyDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
-              {t('families.detailTitle', {
-                section: section?.name ?? t('common.section'),
-              })}
+              {headName
+                ? t('families.detailTitle', { name: headName })
+                : t('families.detailTitleNoHead')}
             </h1>
             <p className="text-sm text-muted-foreground">
               {t('household.editDescription')}

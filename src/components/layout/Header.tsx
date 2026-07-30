@@ -47,15 +47,31 @@ export function Header() {
           >
             <Menu />
           </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            disabled={sections.length === 0}
+            title={
+              sections.length === 0
+                ? t('nav.newFamilyDisabled')
+                : t('nav.newFamily')
+            }
+            onClick={() => navigate(ROUTES.familyNew)}
+          >
+            <Plus data-icon="inline-start" />
+            {t('nav.newFamily')}
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-2">
           <OfflineBadge />
           {pendingSyncCount > 0 ? (
             <span className="hidden text-xs text-muted-foreground sm:inline">
               {t('header.pending', { count: pendingSyncCount })}
             </span>
           ) : null}
-        </div>
 
-        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -81,21 +97,6 @@ export function Header() {
           <span className="hidden text-sm text-muted-foreground sm:inline">
             {session?.name ?? t('common.guest')}
           </span>
-
-          <Button
-            type="button"
-            size="sm"
-            disabled={sections.length === 0}
-            title={
-              sections.length === 0
-                ? t('nav.newFamilyDisabled')
-                : t('nav.newFamily')
-            }
-            onClick={() => navigate(ROUTES.familyNew)}
-          >
-            <Plus data-icon="inline-start" />
-            {t('nav.newFamily')}
-          </Button>
         </div>
       </div>
     </header>

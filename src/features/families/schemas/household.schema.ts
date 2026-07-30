@@ -134,11 +134,32 @@ export const memberFormSchema = z
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>
 
-export const householdFormSchema = z.object({
-  sectionId: z.string().min(1, 'validation.sectionRequired'),
-  notes: z.string().trim().max(2000).optional().or(z.literal('')),
-  members: z.array(memberFormSchema).min(1, 'validation.membersRequired'),
-})
+export const householdFormSchema = z
+  .object({
+    sectionId: z.string().min(1, 'validation.sectionRequired'),
+    notes: z.string().trim().max(2000).optional().or(z.literal('')),
+    members: z.array(memberFormSchema).min(1, 'validation.membersRequired'),
+  })
+  .superRefine((values, ctx) => {
+    const head = values.members[0]
+    if (!head) return
+
+    if (!head.nationalId?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['members', 0, 'nationalId'],
+        message: 'validation.headNationalIdRequired',
+      })
+    }
+
+    if (!head.phone?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['members', 0, 'phone'],
+        message: 'validation.phoneRequired',
+      })
+    }
+  })
 
 export type HouseholdFormValues = z.infer<typeof householdFormSchema>
 

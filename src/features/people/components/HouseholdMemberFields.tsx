@@ -250,12 +250,21 @@ export function HouseholdMemberFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">{t('people.fields.nationalId')}</span>
+          <FieldLabel required={isHead}>
+            {isHead
+              ? t('household.fields.headNationalId')
+              : t('people.fields.nationalId')}
+          </FieldLabel>
           <input
             className={fieldClassName}
             placeholder={t('household.placeholders.nationalId')}
             {...register(p('nationalId'))}
           />
+          {memberErrors?.nationalId ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.nationalId.message)}
+            </p>
+          ) : null}
         </label>
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.maritalStatus')}</span>
@@ -291,13 +300,18 @@ export function HouseholdMemberFields({
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium">{t('families.fields.phone')}</span>
+              <FieldLabel required>{t('families.fields.phone')}</FieldLabel>
               <input
                 type="tel"
                 className={fieldClassName}
                 placeholder={t('household.placeholders.phone')}
                 {...register(p('phone'))}
               />
+              {memberErrors?.phone ? (
+                <p className="text-sm text-destructive">
+                  {translateMessage(t, memberErrors.phone.message)}
+                </p>
+              ) : null}
             </label>
             <label className="block space-y-1.5 text-sm">
               <span className="font-medium">
