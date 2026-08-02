@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
+import { confirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import {
   filterFieldClassName,
@@ -138,7 +139,13 @@ export function ArchiveFamiliesPage() {
 
   const handleRestore = useCallback(
     async (id: string) => {
-      const confirmed = window.confirm(t('archive.confirmRestore'))
+      const confirmed = await confirm({
+        title: t('archive.confirmRestoreTitle'),
+        description: t('archive.confirmRestoreDescription'),
+        confirmLabel: t('archive.restore'),
+        variant: 'default',
+        icon: 'restore',
+      })
       if (!confirmed) return
       try {
         await restoreFamily(id)
@@ -152,7 +159,13 @@ export function ArchiveFamiliesPage() {
 
   const handleHardDelete = useCallback(
     async (id: string) => {
-      const confirmed = window.confirm(t('archive.confirmHardDelete'))
+      const confirmed = await confirm({
+        title: t('archive.confirmHardDeleteTitle'),
+        description: t('archive.confirmHardDeleteDescription'),
+        confirmLabel: t('archive.deletePermanently'),
+        variant: 'destructive',
+        icon: 'trash',
+      })
       if (!confirmed) return
       try {
         await hardDeleteFamily(id)

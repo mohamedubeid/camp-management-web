@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/confirm-dialog'
 import { fieldClassName } from '@/components/forms/field-styles'
 
 interface NamedItem {
@@ -54,6 +55,21 @@ export function NamedLookupManager({
     setEditingId(null)
     setEditingName('')
     toast.success(t('common.toast.updated'))
+  }
+
+  async function handleDelete(item: NamedItem) {
+    const ok = await confirm({
+      title: t('common.confirmDeleteNamedTitle'),
+      description: t('common.confirmDeleteNamedDescription', {
+        name: item.name,
+      }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+      icon: 'trash',
+    })
+    if (!ok) return
+    await onDelete(item.id)
+    toast.success(t('common.toast.deleted'))
   }
 
   return (
@@ -136,16 +152,7 @@ export function NamedLookupManager({
                       size="sm"
                       variant="destructive"
                       disabled={isSaving}
-                      onClick={() => {
-                        const ok = window.confirm(
-                          t('common.confirmDeleteNamed', { name: item.name }),
-                        )
-                        if (ok) {
-                          void onDelete(item.id).then(() => {
-                            toast.success(t('common.toast.deleted'))
-                          })
-                        }
-                      }}
+                      onClick={() => void handleDelete(item)}
                     >
                       {t('common.delete')}
                     </Button>

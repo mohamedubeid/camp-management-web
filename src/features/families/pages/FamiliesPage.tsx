@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
+import { confirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import {
   filterFieldClassName,
@@ -170,7 +171,13 @@ export function FamiliesPage() {
   }
 
   async function handleArchive(id: string) {
-    const confirmed = window.confirm(t('families.confirmArchive'))
+    const confirmed = await confirm({
+      title: t('families.confirmArchiveTitle'),
+      description: t('families.confirmArchiveDescription'),
+      confirmLabel: t('families.archive'),
+      variant: 'warning',
+      icon: 'archive',
+    })
     if (!confirmed) return
     try {
       await deleteFamily(id)

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/confirm-dialog'
 import { selectClassName } from '@/components/forms/field-styles'
 import { CampForm } from '@/features/camps/components/CampForm'
 import type { CampFormValues } from '@/features/camps/schemas/camp.schema'
@@ -72,9 +73,15 @@ export function CampsManager() {
   }
 
   async function handleDeleteCamp(camp: Camp) {
-    const confirmed = window.confirm(
-      t('settings.camps.confirmDelete', { name: camp.name }),
-    )
+    const confirmed = await confirm({
+      title: t('settings.camps.confirmDeleteTitle'),
+      description: t('settings.camps.confirmDeleteDescription', {
+        name: camp.name,
+      }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+      icon: 'trash',
+    })
     if (!confirmed) return
     await deleteCamp(camp.id)
     if (selectedCampId === camp.id) setSelectedCampId('')
@@ -106,9 +113,15 @@ export function CampsManager() {
   }
 
   async function handleDeleteSection(section: Section) {
-    const confirmed = window.confirm(
-      t('settings.sections.confirmDelete', { name: section.name }),
-    )
+    const confirmed = await confirm({
+      title: t('settings.sections.confirmDeleteTitle'),
+      description: t('settings.sections.confirmDeleteDescription', {
+        name: section.name,
+      }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+      icon: 'trash',
+    })
     if (!confirmed) return
     await deleteSection(section.id)
     toast.success(t('common.toast.deleted'))

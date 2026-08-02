@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/confirm-dialog'
 import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseholdForm'
 import { householdFormFromExisting } from '@/features/families/lib/household-mappers'
 import type { HouseholdFormValues } from '@/features/families/schemas/household.schema'
@@ -72,7 +73,13 @@ export function FamilyDetailPage() {
   const headName = headPerson ? personDisplayName(headPerson) : null
 
   async function handleArchiveFamily() {
-    const confirmed = window.confirm(t('families.confirmArchiveShort'))
+    const confirmed = await confirm({
+      title: t('families.confirmArchiveTitle'),
+      description: t('families.confirmArchiveDescription'),
+      confirmLabel: t('families.archive'),
+      variant: 'warning',
+      icon: 'archive',
+    })
     if (!confirmed || !familyId) return
     try {
       await deleteFamily(familyId)

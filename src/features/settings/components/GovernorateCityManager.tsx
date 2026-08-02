@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/confirm-dialog'
 import {
   fieldClassName,
   selectClassName,
@@ -35,6 +36,32 @@ export function GovernorateCityManager({
 
   const activeGovernorateId =
     selectedGovernorateId || governorates[0]?.id || ''
+
+  async function handleDeleteGovernorate(id: string, name: string) {
+    const ok = await confirm({
+      title: t('common.confirmDeleteNamedTitle'),
+      description: t('common.confirmDeleteNamedDescription', { name }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+      icon: 'trash',
+    })
+    if (!ok) return
+    await mutations.deleteGovernorate(id)
+    toast.success(t('common.toast.deleted'))
+  }
+
+  async function handleDeleteCity(id: string, name: string) {
+    const ok = await confirm({
+      title: t('common.confirmDeleteNamedTitle'),
+      description: t('common.confirmDeleteNamedDescription', { name }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+      icon: 'trash',
+    })
+    if (!ok) return
+    await mutations.deleteCity(id)
+    toast.success(t('common.toast.deleted'))
+  }
 
   return (
     <div className="space-y-6 text-start">
@@ -141,16 +168,9 @@ export function GovernorateCityManager({
                         size="sm"
                         variant="destructive"
                         disabled={mutations.isSaving}
-                        onClick={() => {
-                          const ok = window.confirm(
-                            t('common.confirmDeleteNamed', { name: row.name }),
-                          )
-                          if (ok) {
-                            void mutations.deleteGovernorate(row.id).then(() => {
-                              toast.success(t('common.toast.deleted'))
-                            })
-                          }
-                        }}
+                        onClick={() =>
+                          void handleDeleteGovernorate(row.id, row.name)
+                        }
                       >
                         {t('common.delete')}
                       </Button>
@@ -293,16 +313,7 @@ export function GovernorateCityManager({
                         size="sm"
                         variant="destructive"
                         disabled={mutations.isSaving}
-                        onClick={() => {
-                          const ok = window.confirm(
-                            t('common.confirmDeleteNamed', { name: row.name }),
-                          )
-                          if (ok) {
-                            void mutations.deleteCity(row.id).then(() => {
-                              toast.success(t('common.toast.deleted'))
-                            })
-                          }
-                        }}
+                        onClick={() => void handleDeleteCity(row.id, row.name)}
                       >
                         {t('common.delete')}
                       </Button>
