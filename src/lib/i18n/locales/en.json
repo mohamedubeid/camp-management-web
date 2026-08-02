@@ -277,6 +277,8 @@
       "headGender": "Gender",
       "headMaritalStatus": "Marital status",
       "memberCount": "Family members",
+      "maleCount": "Males",
+      "femaleCount": "Females",
       "headRole": "Head role",
       "notes": "Notes",
       "actions": "Actions"

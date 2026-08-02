@@ -36,6 +36,8 @@ type FamilyRow = {
   headMaritalStatus: string
   headMaritalStatusValue: MaritalStatus | null
   memberCount: number
+  maleCount: number
+  femaleCount: number
 }
 
 type FamilyFilters = {
@@ -134,12 +136,23 @@ export function FamiliesPage() {
     [sections],
   )
 
-  const memberCountByFamilyId = useMemo(() => {
-    const counts = new Map<string, number>()
+  const memberStatsByFamilyId = useMemo(() => {
+    const stats = new Map<
+      string,
+      { total: number; male: number; female: number }
+    >()
     for (const person of people) {
-      counts.set(person.familyId, (counts.get(person.familyId) ?? 0) + 1)
+      const current = stats.get(person.familyId) ?? {
+        total: 0,
+        male: 0,
+        female: 0,
+      }
+      current.total += 1
+      if (person.gender === 'MALE') current.male += 1
+      if (person.gender === 'FEMALE') current.female += 1
+      stats.set(person.familyId, current)
     }
-    return counts
+    return stats
   }, [people])
 
   const filtersActive = Object.values(filters).some((value) => value !== '')
@@ -204,7 +217,9 @@ export function FamiliesPage() {
           headGenderValue: head?.gender ?? null,
           headMaritalStatus: maritalLabel(t, head?.maritalStatus),
           headMaritalStatusValue: head?.maritalStatus ?? null,
-          memberCount: memberCountByFamilyId.get(family.id) ?? 0,
+          memberCount: memberStatsByFamilyId.get(family.id)?.total ?? 0,
+          maleCount: memberStatsByFamilyId.get(family.id)?.male ?? 0,
+          femaleCount: memberStatsByFamilyId.get(family.id)?.female ?? 0,
         }
       })
       .filter((row) => {
@@ -230,7 +245,7 @@ export function FamiliesPage() {
         }
         return true
       })
-  }, [families, filters, memberCountByFamilyId, personById, sectionById, t])
+  }, [families, filters, memberStatsByFamilyId, personById, sectionById, t])
 
   const columns = useMemo((): ColumnDef<FamilyRow, unknown>[] => {
     return [
@@ -332,6 +347,28 @@ export function FamiliesPage() {
           </SoftBadge>
         ),
         size: 120,
+      },
+      {
+        id: 'maleCount',
+        header: t('families.columns.maleCount'),
+        accessorFn: (row) => row.maleCount,
+        cell: ({ row }) => (
+          <SoftBadge className="bg-sky-500/15 text-sky-800 dark:text-sky-200">
+            {row.original.maleCount}
+          </SoftBadge>
+        ),
+        size: 90,
+      },
+      {
+        id: 'femaleCount',
+        header: t('families.columns.femaleCount'),
+        accessorFn: (row) => row.femaleCount,
+        cell: ({ row }) => (
+          <SoftBadge className="bg-rose-500/15 text-rose-800 dark:text-rose-200">
+            {row.original.femaleCount}
+          </SoftBadge>
+        ),
+        size: 90,
       },
       {
         id: 'actions',

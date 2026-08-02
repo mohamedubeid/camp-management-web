@@ -285,6 +285,8 @@
       "headGender": "الجنس",
       "headMaritalStatus": "الحالة الاجتماعية",
       "memberCount": "عدد أفراد العائلة",
+      "maleCount": "الذكور",
+      "femaleCount": "الإناث",
       "headRole": "دور رب الأسرة",
       "notes": "ملاحظات",
       "actions": "إجراءات"
