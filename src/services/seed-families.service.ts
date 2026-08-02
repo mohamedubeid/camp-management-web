@@ -239,7 +239,7 @@ export async function seedDemoFamilies(
           gender: 'FEMALE',
           maritalStatus: 'MARRIED',
           ageYears: 24 + (i % 30),
-          withNationalId: i % 2 === 0,
+          withNationalId: true,
           lastName,
           fatherName: pick(FATHER_NAMES, i + 1),
         }),

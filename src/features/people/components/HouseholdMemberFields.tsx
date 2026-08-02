@@ -317,7 +317,7 @@ export function HouseholdMemberFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5 text-sm">
-          <FieldLabel required={isHead}>
+          <FieldLabel required={isHead || familyRole === 'WIFE'}>
             {isHead
               ? t('household.fields.headNationalId')
               : t('people.fields.nationalId')}

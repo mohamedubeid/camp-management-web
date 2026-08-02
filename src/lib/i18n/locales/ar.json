@@ -249,6 +249,7 @@
     "sectionNameRequired": "اسم القاطع مطلوب",
     "membersRequired": "يلزم عضو واحد على الأقل في الأسرة",
     "headNationalIdRequired": "رقم هوية رب الأسرة مطلوب",
+    "wifeNationalIdRequired": "رقم هوية الزوجة مطلوب",
     "nationalIdFormat": "رقم الهوية يجب أن يكون 9 أرقام بالضبط (مثال: 402123456)",
     "phoneRequired": "رقم الجوال مطلوب",
     "phoneFormat": "أدخل رقم جوال محلي: 059 أو 056 متبوعًا بـ 7 أرقام (مثال: 0591234567)",

@@ -110,7 +110,13 @@ export const memberFormSchema = z
   })
   .superRefine((values, ctx) => {
     const nationalId = values.nationalId?.trim() ?? ''
-    if (nationalId && !isValidPalestinianId(nationalId)) {
+    if (values.familyRole === 'WIFE' && !nationalId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['nationalId'],
+        message: 'validation.wifeNationalIdRequired',
+      })
+    } else if (nationalId && !isValidPalestinianId(nationalId)) {
       ctx.addIssue({
         code: 'custom',
         path: ['nationalId'],

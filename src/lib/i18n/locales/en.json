@@ -241,6 +241,7 @@
     "sectionNameRequired": "Section name is required",
     "membersRequired": "At least one household member is required",
     "headNationalIdRequired": "Head of household national ID is required",
+    "wifeNationalIdRequired": "Wife national ID is required",
     "nationalIdFormat": "National ID must be exactly 9 digits (e.g. 402123456)",
     "phoneRequired": "Phone number is required",
     "phoneFormat": "Enter a local mobile number: 059 or 056 followed by 7 digits (e.g. 0591234567)",
