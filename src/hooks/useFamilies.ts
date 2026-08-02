@@ -58,7 +58,37 @@ export function useFamilies(sectionId?: string) {
       await familyService.softDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to delete family'
+        err instanceof Error ? err.message : 'Unable to archive family'
+      setError(message)
+      throw err
+    } finally {
+      setIsSaving(false)
+    }
+  }, [])
+
+  const restoreFamily = useCallback(async (id: string) => {
+    setIsSaving(true)
+    setError(null)
+    try {
+      return await familyService.restore(id)
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to restore family'
+      setError(message)
+      throw err
+    } finally {
+      setIsSaving(false)
+    }
+  }, [])
+
+  const hardDeleteFamily = useCallback(async (id: string) => {
+    setIsSaving(true)
+    setError(null)
+    try {
+      await familyService.hardDelete(id)
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to permanently delete family'
       setError(message)
       throw err
     } finally {
@@ -107,8 +137,58 @@ export function useFamilies(sectionId?: string) {
     createFamily,
     updateFamily,
     deleteFamily,
+    restoreFamily,
+    hardDeleteFamily,
     setHeadPerson,
     saveHousehold,
+  }
+}
+
+export function useArchivedFamilies() {
+  const familiesQuery = useLiveQuery(() => familyService.listArchived(), [])
+  const families = familiesQuery ?? []
+  const [error, setError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const restoreFamily = useCallback(async (id: string) => {
+    setIsSaving(true)
+    setError(null)
+    try {
+      return await familyService.restore(id)
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to restore family'
+      setError(message)
+      throw err
+    } finally {
+      setIsSaving(false)
+    }
+  }, [])
+
+  const hardDeleteFamily = useCallback(async (id: string) => {
+    setIsSaving(true)
+    setError(null)
+    try {
+      await familyService.hardDelete(id)
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to permanently delete family'
+      setError(message)
+      throw err
+    } finally {
+      setIsSaving(false)
+    }
+  }, [])
+
+  return {
+    families,
+    isLoading: familiesQuery === undefined,
+    error,
+    isSaving,
+    restoreFamily,
+    hardDeleteFamily,
   }
 }
 

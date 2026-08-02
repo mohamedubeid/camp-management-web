@@ -71,12 +71,12 @@ export function FamilyDetailPage() {
   const headPerson = people.find((person) => person.id === family.headPersonId)
   const headName = headPerson ? personDisplayName(headPerson) : null
 
-  async function handleDeleteFamily() {
-    const confirmed = window.confirm(t('families.confirmDeleteShort'))
+  async function handleArchiveFamily() {
+    const confirmed = window.confirm(t('families.confirmArchiveShort'))
     if (!confirmed || !familyId) return
     try {
       await deleteFamily(familyId)
-      toast.success(t('families.toastDeleted'))
+      toast.success(t('families.toastArchived'))
       navigate(ROUTES.families)
     } catch {
       // Error is already surfaced via the families hook.
@@ -105,12 +105,12 @@ export function FamilyDetailPage() {
           </div>
           <Button
             type="button"
-            variant="destructive"
+            variant="outline"
             size="sm"
             disabled={isSaving}
-            onClick={() => void handleDeleteFamily()}
+            onClick={() => void handleArchiveFamily()}
           >
-            {t('families.deleteFamily')}
+            {t('families.archiveFamily')}
           </Button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  Archive,
   ClipboardList,
   LayoutDashboard,
   LogOut,
@@ -23,6 +24,7 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { to: ROUTES.dashboard, labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: ROUTES.families, labelKey: 'nav.families', icon: Users },
+  { to: ROUTES.archive, labelKey: 'nav.archive', icon: Archive },
   { to: ROUTES.people, labelKey: 'nav.people', icon: UserRound },
   { to: ROUTES.reports, labelKey: 'nav.reports', icon: ClipboardList },
 ] as const

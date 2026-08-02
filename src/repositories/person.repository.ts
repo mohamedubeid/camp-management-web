@@ -105,4 +105,23 @@ export const personRepository = {
       })
     })
   },
+
+  async listByFamilyIncludingDeleted(familyId: string): Promise<Person[]> {
+    return db.people.where('familyId').equals(familyId).toArray()
+  },
+
+  async hardDelete(id: string): Promise<void> {
+    const existing = await db.people.get(id)
+    if (!existing) return
+
+    await db.transaction('rw', db.people, db.sync_queue, async () => {
+      await db.people.delete(id)
+      await enqueueSyncOp({
+        entityType: 'people',
+        entityId: id,
+        operation: 'delete',
+        payload: { id },
+      })
+    })
+  },
 }

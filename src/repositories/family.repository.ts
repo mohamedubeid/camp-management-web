@@ -93,4 +93,55 @@ export const familyRepository = {
       })
     })
   },
+
+  async listArchived(): Promise<Family[]> {
+    return db.families
+      .filter((family) => family.deletedAt !== null)
+      .toArray()
+  },
+
+  async restore(id: string): Promise<Family> {
+    const existing = await db.families.get(id)
+    if (!existing) {
+      throw new Error('Family not found')
+    }
+    if (!existing.deletedAt) {
+      return existing
+    }
+
+    const restored: Family = {
+      ...existing,
+      ...touchSyncMeta(existing),
+      deletedAt: null,
+      createdAt: existing.createdAt,
+      id: existing.id,
+    }
+
+    await db.transaction('rw', db.families, db.sync_queue, async () => {
+      await db.families.put(restored)
+      await enqueueSyncOp({
+        entityType: 'families',
+        entityId: restored.id,
+        operation: 'update',
+        payload: restored,
+      })
+    })
+
+    return restored
+  },
+
+  async hardDelete(id: string): Promise<void> {
+    const existing = await db.families.get(id)
+    if (!existing) return
+
+    await db.transaction('rw', db.families, db.sync_queue, async () => {
+      await db.families.delete(id)
+      await enqueueSyncOp({
+        entityType: 'families',
+        entityId: id,
+        operation: 'delete',
+        payload: { id },
+      })
+    })
+  },
 }

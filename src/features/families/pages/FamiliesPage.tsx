@@ -45,8 +45,6 @@ type FamilyFilters = {
   phone: string
   alternatePhone: string
   sectionId: string
-  memberCountMin: string
-  memberCountMax: string
 }
 
 const EMPTY_FILTERS: FamilyFilters = {
@@ -57,8 +55,6 @@ const EMPTY_FILTERS: FamilyFilters = {
   phone: '',
   alternatePhone: '',
   sectionId: '',
-  memberCountMin: '',
-  memberCountMax: '',
 }
 
 function genderLabel(t: (key: string) => string, gender: Gender | undefined) {
@@ -173,25 +169,18 @@ export function FamiliesPage() {
     }
   }
 
-  async function handleDelete(id: string) {
-    const confirmed = window.confirm(t('families.confirmDelete'))
+  async function handleArchive(id: string) {
+    const confirmed = window.confirm(t('families.confirmArchive'))
     if (!confirmed) return
     try {
       await deleteFamily(id)
-      toast.success(t('families.toastDeleted'))
+      toast.success(t('families.toastArchived'))
     } catch {
       // Error is already surfaced via the families hook.
     }
   }
 
   const rows = useMemo((): FamilyRow[] => {
-    const minMembers = filters.memberCountMin.trim()
-      ? Number(filters.memberCountMin)
-      : null
-    const maxMembers = filters.memberCountMax.trim()
-      ? Number(filters.memberCountMax)
-      : null
-
     return families
       .map((family) => {
         const section: Section | undefined = sectionById.get(family.sectionId)
@@ -231,12 +220,6 @@ export function FamiliesPage() {
         if (!includesText(row.family.phone, filters.phone)) return false
         if (!includesText(row.family.alternatePhone, filters.alternatePhone)) {
           return false
-        }
-        if (minMembers != null && !Number.isNaN(minMembers)) {
-          if (row.memberCount < minMembers) return false
-        }
-        if (maxMembers != null && !Number.isNaN(maxMembers)) {
-          if (row.memberCount > maxMembers) return false
         }
         return true
       })
@@ -358,12 +341,12 @@ export function FamiliesPage() {
             </Button>
             <Button
               type="button"
-              variant="destructive"
+              variant="outline"
               size="sm"
               disabled={isSaving}
-              onClick={() => void handleDelete(row.original.family.id)}
+              onClick={() => void handleArchive(row.original.family.id)}
             >
-              {t('common.delete')}
+              {t('families.archive')}
             </Button>
           </div>
         ),
@@ -575,32 +558,6 @@ export function FamiliesPage() {
                     </option>
                   ))}
                 </select>
-              </FilterField>
-
-              <FilterField label={t('families.memberCountMin')}>
-                <input
-                  type="number"
-                  min={0}
-                  className={filterFieldClassName}
-                  value={filters.memberCountMin}
-                  placeholder="0"
-                  onChange={(event) =>
-                    updateFilter('memberCountMin', event.target.value)
-                  }
-                />
-              </FilterField>
-
-              <FilterField label={t('families.memberCountMax')}>
-                <input
-                  type="number"
-                  min={0}
-                  className={filterFieldClassName}
-                  value={filters.memberCountMax}
-                  placeholder="20"
-                  onChange={(event) =>
-                    updateFilter('memberCountMax', event.target.value)
-                  }
-                />
               </FilterField>
             </div>
           </section>

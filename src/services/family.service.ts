@@ -16,6 +16,21 @@ export const familyService = {
   update: (id: string, patch: Partial<FamilyInput>) =>
     familyRepository.update(id, patch),
   softDelete: (id: string) => familyRepository.softDelete(id),
+  listArchived: () => familyRepository.listArchived(),
+  restore: (id: string) => familyRepository.restore(id),
+
+  async hardDelete(id: string): Promise<void> {
+    const people = await personRepository.listByFamilyIncludingDeleted(id)
+    for (const person of people) {
+      await personHealthService.replaceLinks(person.id, {
+        diseaseIds: [],
+        disabilityIds: [],
+        specialConditions: [],
+      })
+      await personRepository.hardDelete(person.id)
+    }
+    await familyRepository.hardDelete(id)
+  },
 
   async setHeadPerson(
     familyId: string,

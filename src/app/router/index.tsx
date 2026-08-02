@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { ROUTES } from '@/constants/routes'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+import { ArchiveFamiliesPage } from '@/features/families/pages/ArchiveFamiliesPage'
 import { FamiliesPage } from '@/features/families/pages/FamiliesPage'
 import { FamilyCreatePage } from '@/features/families/pages/FamilyCreatePage'
 import { FamilyDetailPage } from '@/features/families/pages/FamilyDetailPage'
@@ -66,6 +67,10 @@ export const router = createBrowserRouter([
                 element: <FamilyDetailPage />,
               },
             ],
+          },
+          {
+            path: ROUTES.archive,
+            element: <ArchiveFamiliesPage />,
           },
           {
             path: ROUTES.people,

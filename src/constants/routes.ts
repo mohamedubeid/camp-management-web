@@ -7,6 +7,7 @@ export const ROUTES = {
   families: '/families',
   familyNew: '/families/new',
   familyDetail: (familyId: string) => `/families/${familyId}`,
+  archive: '/archive',
   people: '/people',
   sections: '/sections',
   settings: '/settings',
