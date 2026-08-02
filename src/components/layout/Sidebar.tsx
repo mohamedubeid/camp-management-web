@@ -24,9 +24,9 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { to: ROUTES.dashboard, labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: ROUTES.families, labelKey: 'nav.families', icon: Users },
-  { to: ROUTES.archive, labelKey: 'nav.archive', icon: Archive },
   { to: ROUTES.people, labelKey: 'nav.people', icon: UserRound },
   { to: ROUTES.reports, labelKey: 'nav.reports', icon: ClipboardList },
+  { to: ROUTES.archive, labelKey: 'nav.archive', icon: Archive },
 ] as const
 
 function navItemClassName(isActive: boolean) {
