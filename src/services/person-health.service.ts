@@ -12,6 +12,9 @@ export type HealthLinksReplaceInput = {
 }
 
 export const personHealthService = {
+  listAllDiseases: () => personHealthRepository.listAllDiseases(),
+  listAllDisabilities: () => personHealthRepository.listAllDisabilities(),
+
   listDiseases: (personId: string) =>
     personHealthRepository.listDiseases(personId),
   addDisease: (personId: string, diseaseId: string) =>

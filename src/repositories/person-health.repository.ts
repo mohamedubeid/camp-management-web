@@ -11,6 +11,14 @@ function junctionId(parts: string[]): string {
 }
 
 export const personHealthRepository = {
+  async listAllDiseases(): Promise<PersonDisease[]> {
+    return db.person_diseases.toArray()
+  },
+
+  async listAllDisabilities(): Promise<PersonDisability[]> {
+    return db.person_disabilities.toArray()
+  },
+
   async listDiseases(personId: string): Promise<PersonDisease[]> {
     return db.person_diseases.where('personId').equals(personId).toArray()
   },
