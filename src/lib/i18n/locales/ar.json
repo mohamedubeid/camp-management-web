@@ -84,7 +84,11 @@
     "columns": "الأعمدة",
     "toggleColumns": "إظهار/إخفاء الأعمدة",
     "exportExcel": "تصدير Excel",
-    "rowCount": "{{count}} صف"
+    "rowCount": "{{count}} صف",
+    "rowsPerPage": "عدد الصفوف",
+    "pageOf": "صفحة {{page}} من {{pages}}",
+    "previous": "السابق",
+    "next": "التالي"
   },
   "demographics": {
     "roles": {
@@ -193,6 +197,9 @@
     "filtersTitle": "عوامل التصفية",
     "filtersHint": "ضيّق القائمة حسب أي عمود.",
     "clearFilters": "مسح التصفية",
+    "seedDemo": "إضافة عائلات تجريبية",
+    "seedDemoSuccess": "تمت إضافة {{families}} عائلة ({{people}} فردًا).",
+    "seedDemoFailed": "تعذر إضافة العائلات التجريبية",
     "allGenders": "كل الأجناس",
     "allMaritalStatuses": "كل الحالات الاجتماعية",
     "memberCountMin": "الحد الأدنى للأفراد",

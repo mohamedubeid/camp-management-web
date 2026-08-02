@@ -84,7 +84,11 @@
     "columns": "Columns",
     "toggleColumns": "Toggle columns",
     "exportExcel": "Export Excel",
-    "rowCount": "{{count}} rows"
+    "rowCount": "{{count}} rows",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "previous": "Previous",
+    "next": "Next"
   },
   "demographics": {
     "roles": {
@@ -189,6 +193,9 @@
     "filtersTitle": "Filters",
     "filtersHint": "Narrow the list by any column.",
     "clearFilters": "Clear filters",
+    "seedDemo": "Seed demo families",
+    "seedDemoSuccess": "Added {{families}} families ({{people}} people).",
+    "seedDemoFailed": "Unable to seed demo families",
     "allGenders": "All genders",
     "allMaritalStatuses": "All marital statuses",
     "memberCountMin": "Min members",

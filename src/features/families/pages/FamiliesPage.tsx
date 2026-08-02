@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Filter, Plus, RotateCcw, Users } from 'lucide-react'
+import { Database, Filter, Plus, RotateCcw, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -20,6 +20,7 @@ import { ROUTES } from '@/constants/routes'
 import { useFamilies } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import { seedDemoFamilies } from '@/services/seed-families.service'
 import { cn } from '@/lib/utils'
 import type { Family, Gender, MaritalStatus, Person, Section } from '@/types/entities'
 
@@ -125,6 +126,7 @@ export function FamiliesPage() {
   const { people } = usePeople()
   const { families, isLoading, error, isSaving, deleteFamily } = useFamilies()
   const [filters, setFilters] = useState<FamilyFilters>(EMPTY_FILTERS)
+  const [isSeeding, setIsSeeding] = useState(false)
 
   const personById = useMemo(
     () => new Map(people.map((person) => [person.id, person])),
@@ -150,6 +152,25 @@ export function FamiliesPage() {
     value: FamilyFilters[K],
   ) {
     setFilters((current) => ({ ...current, [key]: value }))
+  }
+
+  async function handleSeedDemo() {
+    setIsSeeding(true)
+    try {
+      const result = await seedDemoFamilies(60)
+      toast.success(
+        t('families.seedDemoSuccess', {
+          families: result.familiesAdded,
+          people: result.peopleAdded,
+        }),
+      )
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t('families.seedDemoFailed'),
+      )
+    } finally {
+      setIsSeeding(false)
+    }
   }
 
   async function handleDelete(id: string) {
@@ -370,12 +391,23 @@ export function FamiliesPage() {
               {t('families.description')}
             </p>
           </div>
-          <Button asChild type="button" disabled={sections.length === 0}>
-            <Link to={ROUTES.familyNew}>
-              <Plus data-icon="inline-start" />
-              {t('nav.newFamily')}
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSeeding || isSaving}
+              onClick={() => void handleSeedDemo()}
+            >
+              <Database data-icon="inline-start" />
+              {isSeeding ? t('common.saving') : t('families.seedDemo')}
+            </Button>
+            <Button asChild type="button" disabled={sections.length === 0}>
+              <Link to={ROUTES.familyNew}>
+                <Plus data-icon="inline-start" />
+                {t('nav.newFamily')}
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
@@ -390,6 +422,25 @@ export function FamiliesPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {t('families.emptyHint')}
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSeeding}
+              onClick={() => void handleSeedDemo()}
+            >
+              <Database data-icon="inline-start" />
+              {isSeeding ? t('common.saving') : t('families.seedDemo')}
+            </Button>
+            {sections.length > 0 ? (
+              <Button asChild type="button">
+                <Link to={ROUTES.familyNew}>
+                  <Plus data-icon="inline-start" />
+                  {t('nav.newFamily')}
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : (
         <>

@@ -12,3 +12,5 @@ export {
   seedLocalLookups,
 } from './lookup.service'
 export { personHealthService } from './person-health.service'
+export { seedDemoFamilies } from './seed-families.service'
+export type { SeedFamiliesResult } from './seed-families.service'

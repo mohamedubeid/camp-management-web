@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
@@ -12,8 +13,15 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Columns3,
+  Download,
+} from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { filterSelectClassName } from '@/components/forms/field-styles'
 import {
   exportRowsToXlsx,
   type ExportColumn,
@@ -60,11 +69,11 @@ interface DataGridProps<TData> {
   /** Optional controls rendered in the toolbar (e.g. section filter). */
   toolbarExtra?: React.ReactNode
   className?: string
-  /** Viewport height for virtualized rows. */
-  height?: number
+  /** Default page size. */
+  pageSize?: number
 }
 
-const ROW_HEIGHT = 48
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 
 export function DataGrid<TData>({
   data,
@@ -77,13 +86,17 @@ export function DataGrid<TData>({
   exportFileName,
   toolbarExtra,
   className,
-  height = 480,
+  pageSize: initialPageSize = 10,
 }: DataGridProps<TData>) {
   const { t } = useTranslation()
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: initialPageSize,
+  })
 
   const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
     if (!getRowSearchText) return true
@@ -102,35 +115,25 @@ export function DataGrid<TData>({
       globalFilter: enableSearch ? globalFilter : '',
       columnFilters,
       columnVisibility,
+      pagination,
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: enableSearch ? setGlobalFilter : undefined,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     globalFilterFn: enableSearch ? globalFilterFn : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
   })
 
   const { rows } = table.getRowModel()
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const filteredCount = table.getFilteredRowModel().rows.length
   const colCount = table.getVisibleLeafColumns().length || 1
-
-  const virtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
-    overscan: 12,
-  })
-
-  const virtualRows = virtualizer.getVirtualItems()
-  const paddingTop = virtualRows.length > 0 ? virtualRows[0]?.start ?? 0 : 0
-  const paddingBottom =
-    virtualRows.length > 0
-      ? virtualizer.getTotalSize() -
-        (virtualRows[virtualRows.length - 1]?.end ?? 0)
-      : 0
+  const pageCount = table.getPageCount()
+  const pageIndex = table.getState().pagination.pageIndex
 
   function handleExport() {
     const exportable = table
@@ -149,7 +152,7 @@ export function DataGrid<TData>({
           : column.id),
     }))
 
-    const sheetRows = rows.map((row) => {
+    const sheetRows = table.getFilteredRowModel().rows.map((row) => {
       const out: Record<string, string | number | boolean | null | undefined> =
         {}
       for (const column of exportable) {
@@ -215,7 +218,7 @@ export function DataGrid<TData>({
         variant="outline"
         size="sm"
         className="border-sky-500/25 bg-background"
-        disabled={rows.length === 0}
+        disabled={filteredCount === 0}
         onClick={handleExport}
       >
         <Download data-icon="inline-start" />
@@ -230,7 +233,7 @@ export function DataGrid<TData>({
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/5 p-3">
           {enableSearch ? (
             <Input
-              className="min-w-[14rem] flex-1 basis-[16rem] border-sky-500/25 bg-background shadow-sm sm:max-w-md focus-visible:border-sky-500/45 focus-visible:ring-sky-500/20"
+              className="min-w-56 flex-1 basis-64 border-sky-500/25 bg-background shadow-sm sm:max-w-md focus-visible:border-sky-500/45 focus-visible:ring-sky-500/20"
               placeholder={searchPlaceholder ?? t('dataGrid.search')}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
@@ -244,16 +247,12 @@ export function DataGrid<TData>({
         <p className="text-xs text-muted-foreground">
           {isLoading
             ? t('common.loading')
-            : t('dataGrid.rowCount', { count: rows.length })}
+            : t('dataGrid.rowCount', { count: filteredCount })}
         </p>
         {tableActions}
       </div>
 
-      <div
-        ref={scrollRef}
-        className="overflow-auto rounded-xl border border-sky-500/20 bg-background shadow-sm"
-        style={{ height }}
-      >
+      <div className="overflow-auto rounded-xl border border-sky-500/20 bg-background shadow-sm">
         <table className="w-full caption-bottom text-sm">
           <thead className="sticky top-0 z-10 bg-sky-500/10 shadow-[0_1px_0_0_color-mix(in_oklab,var(--color-sky-500)_25%,transparent)] backdrop-blur-sm">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -311,54 +310,87 @@ export function DataGrid<TData>({
                 </td>
               </tr>
             ) : (
-              <>
-                {paddingTop > 0 ? (
-                  <tr aria-hidden>
+              rows.map((row, index) => (
+                <tr
+                  key={row.id}
+                  className={cn(
+                    'border-b border-border/60 transition-colors hover:bg-sky-500/8',
+                    index % 2 === 1 && 'bg-muted/30',
+                  )}
+                >
+                  {row.getVisibleCells().map((cell) => (
                     <td
-                      colSpan={colCount}
-                      style={{ height: paddingTop, padding: 0, border: 0 }}
-                    />
-                  </tr>
-                ) : null}
-                {virtualRows.map((virtualRow) => {
-                  const row = rows[virtualRow.index]
-                  const zebra = virtualRow.index % 2 === 1
-                  return (
-                    <tr
-                      key={row.id}
-                      className={cn(
-                        'border-b border-border/60 transition-colors hover:bg-sky-500/8',
-                        zebra && 'bg-muted/30',
-                      )}
-                      style={{ height: ROW_HEIGHT }}
+                      key={cell.id}
+                      className="max-w-64 truncate px-3 py-2.5 align-middle whitespace-nowrap"
+                      style={{ width: cell.column.getSize() }}
                     >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className="max-w-[16rem] truncate px-3 py-2 align-middle whitespace-nowrap"
-                          style={{ width: cell.column.getSize() }}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )
-                })}
-                {paddingBottom > 0 ? (
-                  <tr aria-hidden>
-                    <td
-                      colSpan={colCount}
-                      style={{ height: paddingBottom, padding: 0, border: 0 }}
-                    />
-                  </tr>
-                ) : null}
-              </>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/15 bg-sky-500/5 px-3 py-2">
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('dataGrid.rowsPerPage')}</span>
+          <select
+            className={`${filterSelectClassName} h-8 w-auto min-w-16`}
+            value={table.getState().pagination.pageSize}
+            onChange={(event) => {
+              table.setPageSize(Number(event.target.value))
+            }}
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {t('dataGrid.pageOf', {
+              page: pageCount === 0 ? 0 : pageIndex + 1,
+              pages: pageCount,
+            })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-500/25 bg-background"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            <ChevronLeft
+              data-icon="inline-start"
+              className="rtl:rotate-180"
+            />
+            {t('dataGrid.previous')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-500/25 bg-background"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            {t('dataGrid.next')}
+            <ChevronRight
+              data-icon="inline-end"
+              className="rtl:rotate-180"
+            />
+          </Button>
+        </div>
       </div>
     </div>
   )
