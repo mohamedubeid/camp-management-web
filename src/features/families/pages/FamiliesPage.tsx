@@ -348,7 +348,7 @@ export function FamiliesPage() {
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               size="sm"
               disabled={isSaving}
               onClick={() => void handleArchive(row.original.family.id)}

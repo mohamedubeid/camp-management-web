@@ -112,7 +112,7 @@ export function FamilyDetailPage() {
           </div>
           <Button
             type="button"
-            variant="outline"
+            variant="destructive"
             size="sm"
             disabled={isSaving}
             onClick={() => void handleArchiveFamily()}

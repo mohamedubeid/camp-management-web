@@ -19,7 +19,7 @@ export function Toaster({ ...props }: ToasterProps) {
       theme="light"
       className="toaster group"
       dir={isRtl(locale) ? 'rtl' : 'ltr'}
-      position="top-center"
+      position="top-left"
       richColors
       closeButton
       icons={{
