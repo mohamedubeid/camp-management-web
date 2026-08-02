@@ -29,6 +29,13 @@ export interface Camp extends SyncMeta {
   id: string
   name: string
   description?: string | null
+  /** Shelter / center manager */
+  managerName?: string | null
+  phone?: string | null
+  alternatePhone?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  addressDetails?: string | null
   isActive: boolean
 }
 

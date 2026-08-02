@@ -7,26 +7,17 @@ import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/confirm-dialog'
 import { selectClassName } from '@/components/forms/field-styles'
 import { CampForm } from '@/features/camps/components/CampForm'
-import type { CampFormValues } from '@/features/camps/schemas/camp.schema'
+import {
+  campFormValuesToInput,
+  emptyToNull,
+  type CampFormValues,
+} from '@/features/camps/schemas/camp.schema'
 import { SectionForm } from '@/features/sections/components/SectionForm'
 import type { SectionFormValues } from '@/features/sections/schemas/section.schema'
 import { useCamps } from '@/hooks/useCamps'
 import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/utils'
 import type { Camp, Section } from '@/types/entities'
-
-function toCampInput(values: CampFormValues) {
-  return {
-    name: values.name,
-    description: values.description?.trim() ? values.description.trim() : null,
-    isActive: values.isActive,
-  }
-}
-
-function emptyToNull(value?: string) {
-  const trimmed = value?.trim()
-  return trimmed ? trimmed : null
-}
 
 export function CampsManager() {
   const { t } = useTranslation()
@@ -59,7 +50,7 @@ export function CampsManager() {
   const [editingSection, setEditingSection] = useState<Section | null>(null)
 
   async function handleCreateCamp(values: CampFormValues) {
-    const camp = await createCamp(toCampInput(values))
+    const camp = await createCamp(campFormValuesToInput(values))
     setShowCampCreate(false)
     if (camp?.id) setSelectedCampId(camp.id)
     toast.success(t('common.toast.created'))
@@ -67,7 +58,7 @@ export function CampsManager() {
 
   async function handleUpdateCamp(values: CampFormValues) {
     if (!editingCamp) return
-    await updateCamp(editingCamp.id, toCampInput(values))
+    await updateCamp(editingCamp.id, campFormValuesToInput(values))
     setEditingCamp(null)
     toast.success(t('common.toast.updated'))
   }

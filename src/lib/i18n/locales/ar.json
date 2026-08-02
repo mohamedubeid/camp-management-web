@@ -243,6 +243,9 @@
     "pregnancyMonth": "أدخل شهر الحمل بين 1 و 9",
     "dateOfDeathRequired": "تاريخ الوفاة مطلوب عند تحديد متوفى",
     "campNameRequired": "اسم المخيم مطلوب",
+    "latitudeInvalid": "أدخل خط عرض صالحًا بين -90 و 90",
+    "longitudeInvalid": "أدخل خط طول صالحًا بين -180 و 180",
+    "coordinatesPairRequired": "أدخل خط العرض وخط الطول معًا، أو اتركهما فارغين",
     "sectionNameRequired": "اسم القاطع مطلوب",
     "membersRequired": "يلزم عضو واحد على الأقل في الأسرة",
     "headNationalIdRequired": "رقم هوية رب الأسرة مطلوب",
@@ -493,9 +496,17 @@
       "confirmDelete": "حذف المخيم «{{name}}» حذفًا ناعمًا؟ تبقى القواطع في قاعدة البيانات لكن المخيم سيُخفى.",
       "confirmDeleteTitle": "حذف المخيم؟",
       "confirmDeleteDescription": "سيُخفى «{{name}}». تبقى القواطع في قاعدة البيانات.",
+      "shelterSection": "بيانات مركز الإيواء",
+      "gpsHint": "أدخل إحداثيات GPS كخط عرض وخط طول (يلزم إدخالهما معًا).",
       "fields": {
         "name": "الاسم",
         "description": "الوصف",
+        "managerName": "مدير مركز الإيواء",
+        "phone": "رقم التواصل",
+        "alternatePhone": "رقم التواصل البديل",
+        "addressDetails": "عنوان مركز الإيواء بالتفصيل",
+        "latitude": "خط العرض (GPS)",
+        "longitude": "خط الطول (GPS)",
         "active": "مخيم نشط"
       }
     },

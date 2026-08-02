@@ -310,35 +310,37 @@ export const FAMILY_COLUMN_CATALOG: FamilyColumnDefinition[] = [
   {
     key: 'shelter_manager',
     labelKey: 'reports.columns.shelterManager',
-    category: 'other',
-    resolve: () => '',
+    category: 'location',
+    resolve: (ctx) => ctx.camp?.managerName?.trim() || '',
   },
   {
     key: 'center_phone',
     labelKey: 'reports.columns.centerPhone',
-    category: 'other',
-    resolve: () => '',
+    category: 'location',
+    resolve: (ctx) => ctx.camp?.phone?.trim() || '',
   },
   {
     key: 'center_alternate_phone',
     labelKey: 'reports.columns.centerAlternatePhone',
-    category: 'other',
-    resolve: () => '',
+    category: 'location',
+    resolve: (ctx) => ctx.camp?.alternatePhone?.trim() || '',
   },
   {
     key: 'shelter_address',
     labelKey: 'reports.columns.shelterAddress',
-    category: 'other',
-    resolve: (ctx) =>
-      ctx.camp?.description?.trim() ||
-      ctx.section?.notes?.trim() ||
-      '',
+    category: 'location',
+    resolve: (ctx) => ctx.camp?.addressDetails?.trim() || '',
   },
   {
     key: 'gps',
     labelKey: 'reports.columns.gps',
-    category: 'other',
-    resolve: () => '',
+    category: 'location',
+    resolve: (ctx) => {
+      const lat = ctx.camp?.latitude
+      const lng = ctx.camp?.longitude
+      if (lat == null || lng == null) return ''
+      return `${lat}, ${lng}`
+    },
   },
   {
     key: 'family_notes',

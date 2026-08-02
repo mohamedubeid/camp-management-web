@@ -235,6 +235,9 @@
     "pregnancyMonth": "Enter pregnancy month between 1 and 9",
     "dateOfDeathRequired": "Date of death is required when marked deceased",
     "campNameRequired": "Camp name is required",
+    "latitudeInvalid": "Enter a valid latitude between -90 and 90",
+    "longitudeInvalid": "Enter a valid longitude between -180 and 180",
+    "coordinatesPairRequired": "Enter both latitude and longitude, or leave both empty",
     "sectionNameRequired": "Section name is required",
     "membersRequired": "At least one household member is required",
     "headNationalIdRequired": "Head of household national ID is required",
@@ -481,9 +484,17 @@
       "confirmDelete": "Soft-delete camp “{{name}}”? Sections stay in the database but the camp will be hidden.",
       "confirmDeleteTitle": "Delete camp?",
       "confirmDeleteDescription": "“{{name}}” will be hidden. Sections stay in the database.",
+      "shelterSection": "Shelter center details",
+      "gpsHint": "Enter GPS as latitude and longitude (both required together).",
       "fields": {
         "name": "Name",
         "description": "Description",
+        "managerName": "Shelter manager",
+        "phone": "Contact phone",
+        "alternatePhone": "Alternate contact phone",
+        "addressDetails": "Shelter address details",
+        "latitude": "Latitude (GPS)",
+        "longitude": "Longitude (GPS)",
         "active": "Active camp"
       }
     },
