@@ -3,7 +3,6 @@ import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '@/app/router/ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ROUTES } from '@/constants/routes'
-import { AidDistributionCreatePage } from '@/features/aid/pages/AidDistributionCreatePage'
 import { AidDistributionDetailPage } from '@/features/aid/pages/AidDistributionDetailPage'
 import { AidDistributionsPage } from '@/features/aid/pages/AidDistributionsPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
@@ -92,7 +91,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: 'new',
-                element: <AidDistributionCreatePage />,
+                element: <Navigate to={ROUTES.aid} replace />,
               },
               {
                 path: ':distributionId',

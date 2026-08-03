@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { PackageOpen, Plus, Trash2 } from 'lucide-react'
@@ -9,6 +9,7 @@ import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
+import { AidDistributionCreateSheet } from '@/features/aid/components/AidDistributionCreateSheet'
 import {
   AID_DISTRIBUTION_STATUSES,
   AID_DISTRIBUTION_TYPES,
@@ -31,6 +32,7 @@ function statusBadgeClass(status: string) {
 export function AidDistributionsPage() {
   const { t } = useTranslation()
   const { summaries, isLoading, softDelete } = useAidDistributions()
+  const [createOpen, setCreateOpen] = useState(false)
 
   async function handleDelete(row: AidDistributionSummary) {
     const ok = await confirm({
@@ -151,11 +153,9 @@ export function AidDistributionsPage() {
             {t('aid.description')}
           </p>
         </div>
-        <Button asChild>
-          <Link to={ROUTES.aidNew}>
-            <Plus className="size-4" />
-            {t('aid.new')}
-          </Link>
+        <Button type="button" onClick={() => setCreateOpen(true)}>
+          <Plus className="size-4" />
+          {t('aid.new')}
         </Button>
       </div>
 
@@ -170,11 +170,9 @@ export function AidDistributionsPage() {
               {t('aid.emptyHint')}
             </p>
           </div>
-          <Button asChild>
-            <Link to={ROUTES.aidNew}>
-              <Plus className="size-4" />
-              {t('aid.new')}
-            </Link>
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" />
+            {t('aid.new')}
           </Button>
         </div>
       ) : (
@@ -206,6 +204,11 @@ export function AidDistributionsPage() {
           }
         />
       )}
+
+      <AidDistributionCreateSheet
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+      />
     </div>
   )
 }
