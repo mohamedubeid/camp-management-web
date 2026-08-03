@@ -3,9 +3,17 @@ import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/confirm-dialog'
 import { selectClassName } from '@/components/forms/field-styles'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { CampForm } from '@/features/camps/components/CampForm'
 import {
   campFormValuesToInput,
@@ -21,6 +29,8 @@ import type { Camp, Section } from '@/types/entities'
 
 export function CampsManager() {
   const { t } = useTranslation()
+  const locale = useUiStore((state) => state.locale)
+  const sheetSide = locale === 'ar' ? 'left' : 'right'
   const {
     camps,
     isLoading: campsLoading,
@@ -44,14 +54,22 @@ export function CampsManager() {
     deleteSection,
   } = useSections(activeCampId || undefined)
 
-  const [showCampCreate, setShowCampCreate] = useState(false)
+  const [campSheetMode, setCampSheetMode] = useState<'create' | 'edit' | null>(
+    null,
+  )
   const [editingCamp, setEditingCamp] = useState<Camp | null>(null)
-  const [showSectionCreate, setShowSectionCreate] = useState(false)
+  const [sectionSheetMode, setSectionSheetMode] = useState<
+    'create' | 'edit' | null
+  >(null)
   const [editingSection, setEditingSection] = useState<Section | null>(null)
+
+  const campSheetOpen = campSheetMode != null
+  const sectionSheetOpen = sectionSheetMode != null
 
   async function handleCreateCamp(values: CampFormValues) {
     const camp = await createCamp(campFormValuesToInput(values))
-    setShowCampCreate(false)
+    setCampSheetMode(null)
+    setEditingCamp(null)
     if (camp?.id) setSelectedCampId(camp.id)
     toast.success(t('common.toast.created'))
   }
@@ -59,6 +77,7 @@ export function CampsManager() {
   async function handleUpdateCamp(values: CampFormValues) {
     if (!editingCamp) return
     await updateCamp(editingCamp.id, campFormValuesToInput(values))
+    setCampSheetMode(null)
     setEditingCamp(null)
     toast.success(t('common.toast.updated'))
   }
@@ -76,7 +95,10 @@ export function CampsManager() {
     if (!confirmed) return
     await deleteCamp(camp.id)
     if (selectedCampId === camp.id) setSelectedCampId('')
-    if (editingCamp?.id === camp.id) setEditingCamp(null)
+    if (editingCamp?.id === camp.id) {
+      setEditingCamp(null)
+      setCampSheetMode(null)
+    }
     toast.success(t('common.toast.deleted'))
   }
 
@@ -88,7 +110,8 @@ export function CampsManager() {
       code: emptyToNull(values.code),
       notes: emptyToNull(values.notes),
     })
-    setShowSectionCreate(false)
+    setSectionSheetMode(null)
+    setEditingSection(null)
     toast.success(t('common.toast.created'))
   }
 
@@ -99,6 +122,7 @@ export function CampsManager() {
       code: emptyToNull(values.code),
       notes: emptyToNull(values.notes),
     })
+    setSectionSheetMode(null)
     setEditingSection(null)
     toast.success(t('common.toast.updated'))
   }
@@ -115,6 +139,10 @@ export function CampsManager() {
     })
     if (!confirmed) return
     await deleteSection(section.id)
+    if (editingSection?.id === section.id) {
+      setEditingSection(null)
+      setSectionSheetMode(null)
+    }
     toast.success(t('common.toast.deleted'))
   }
 
@@ -128,53 +156,21 @@ export function CampsManager() {
               {t('settings.camps.hint')}
             </p>
           </div>
-          {!showCampCreate && !editingCamp ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setEditingCamp(null)
-                setShowCampCreate(true)
-              }}
-            >
-              <Plus data-icon="inline-start" />
-              {t('settings.camps.new')}
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setEditingCamp(null)
+              setCampSheetMode('create')
+            }}
+          >
+            <Plus data-icon="inline-start" />
+            {t('settings.camps.new')}
+          </Button>
         </div>
 
         {campError ? (
           <p className="text-sm text-destructive">{campError}</p>
-        ) : null}
-
-        {showCampCreate ? (
-          <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">
-              {t('settings.camps.new')}
-            </h3>
-            <CampForm
-              submitLabel={t('settings.camps.create')}
-              isSaving={isCampSaving}
-              onSubmit={handleCreateCamp}
-              onCancel={() => setShowCampCreate(false)}
-            />
-          </div>
-        ) : null}
-
-        {editingCamp ? (
-          <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">
-              {t('settings.camps.editNamed', { name: editingCamp.name })}
-            </h3>
-            <CampForm
-              key={editingCamp.id + editingCamp.updatedAt}
-              initial={editingCamp}
-              submitLabel={t('settings.camps.save')}
-              isSaving={isCampSaving}
-              onSubmit={handleUpdateCamp}
-              onCancel={() => setEditingCamp(null)}
-            />
-          </div>
         ) : null}
 
         {campsLoading ? (
@@ -198,7 +194,7 @@ export function CampsManager() {
                   )}
                   onClick={() => {
                     setSelectedCampId(camp.id)
-                    setShowSectionCreate(false)
+                    setSectionSheetMode(null)
                     setEditingSection(null)
                   }}
                 >
@@ -222,9 +218,9 @@ export function CampsManager() {
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      setShowCampCreate(false)
                       setEditingCamp(camp)
                       setSelectedCampId(camp.id)
+                      setCampSheetMode('edit')
                     }}
                   >
                     {t('common.edit')}
@@ -255,20 +251,18 @@ export function CampsManager() {
               {t('settings.sections.hint')}
             </p>
           </div>
-          {!showSectionCreate && !editingSection ? (
-            <Button
-              type="button"
-              size="sm"
-              disabled={!activeCampId}
-              onClick={() => {
-                setEditingSection(null)
-                setShowSectionCreate(true)
-              }}
-            >
-              <Plus data-icon="inline-start" />
-              {t('settings.sections.new')}
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            disabled={!activeCampId}
+            onClick={() => {
+              setEditingSection(null)
+              setSectionSheetMode('create')
+            }}
+          >
+            <Plus data-icon="inline-start" />
+            {t('settings.sections.new')}
+          </Button>
         </div>
 
         <label className="block max-w-sm space-y-1.5 text-sm">
@@ -278,7 +272,7 @@ export function CampsManager() {
             value={activeCampId}
             onChange={(event) => {
               setSelectedCampId(event.target.value)
-              setShowSectionCreate(false)
+              setSectionSheetMode(null)
               setEditingSection(null)
             }}
           >
@@ -293,38 +287,6 @@ export function CampsManager() {
 
         {sectionError ? (
           <p className="text-sm text-destructive">{sectionError}</p>
-        ) : null}
-
-        {showSectionCreate ? (
-          <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">
-              {t('settings.sections.new')}
-            </h3>
-            <SectionForm
-              submitLabel={t('settings.sections.create')}
-              isSaving={isSectionSaving}
-              onSubmit={handleCreateSection}
-              onCancel={() => setShowSectionCreate(false)}
-            />
-          </div>
-        ) : null}
-
-        {editingSection ? (
-          <div className="rounded-lg border border-border p-3">
-            <h3 className="mb-3 text-sm font-medium">
-              {t('settings.sections.editNamed', {
-                name: editingSection.name,
-              })}
-            </h3>
-            <SectionForm
-              key={editingSection.id}
-              initial={editingSection}
-              submitLabel={t('settings.sections.save')}
-              isSaving={isSectionSaving}
-              onSubmit={handleUpdateSection}
-              onCancel={() => setEditingSection(null)}
-            />
-          </div>
         ) : null}
 
         {sectionsLoading ? (
@@ -363,8 +325,8 @@ export function CampsManager() {
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      setShowSectionCreate(false)
                       setEditingSection(section)
+                      setSectionSheetMode('edit')
                     }}
                   >
                     {t('common.edit')}
@@ -384,6 +346,114 @@ export function CampsManager() {
           </ul>
         )}
       </section>
+
+      <Sheet
+        open={campSheetOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCampSheetMode(null)
+            setEditingCamp(null)
+          }
+        }}
+      >
+        <SheetContent
+          side={sheetSide}
+          className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-lg"
+        >
+          <SheetHeader className="border-b border-border px-4 py-3 text-start">
+            <SheetTitle>
+              {campSheetMode === 'edit' && editingCamp
+                ? t('settings.camps.editNamed', { name: editingCamp.name })
+                : t('settings.camps.new')}
+            </SheetTitle>
+            <SheetDescription>
+              {campSheetMode === 'edit'
+                ? t('settings.camps.editDescription')
+                : t('settings.camps.createDescription')}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="p-4">
+            {campSheetMode === 'edit' && editingCamp ? (
+              <CampForm
+                key={editingCamp.id + editingCamp.updatedAt}
+                initial={editingCamp}
+                submitLabel={t('settings.camps.save')}
+                isSaving={isCampSaving}
+                onSubmit={handleUpdateCamp}
+                onCancel={() => {
+                  setCampSheetMode(null)
+                  setEditingCamp(null)
+                }}
+              />
+            ) : campSheetMode === 'create' ? (
+              <CampForm
+                submitLabel={t('settings.camps.create')}
+                isSaving={isCampSaving}
+                onSubmit={handleCreateCamp}
+                onCancel={() => {
+                  setCampSheetMode(null)
+                  setEditingCamp(null)
+                }}
+              />
+            ) : null}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet
+        open={sectionSheetOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSectionSheetMode(null)
+            setEditingSection(null)
+          }
+        }}
+      >
+        <SheetContent
+          side={sheetSide}
+          className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-md"
+        >
+          <SheetHeader className="border-b border-border px-4 py-3 text-start">
+            <SheetTitle>
+              {sectionSheetMode === 'edit' && editingSection
+                ? t('settings.sections.editNamed', {
+                    name: editingSection.name,
+                  })
+                : t('settings.sections.new')}
+            </SheetTitle>
+            <SheetDescription>
+              {sectionSheetMode === 'edit'
+                ? t('settings.sections.editDescription')
+                : t('settings.sections.createDescription')}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="p-4">
+            {sectionSheetMode === 'edit' && editingSection ? (
+              <SectionForm
+                key={editingSection.id}
+                initial={editingSection}
+                submitLabel={t('settings.sections.save')}
+                isSaving={isSectionSaving}
+                onSubmit={handleUpdateSection}
+                onCancel={() => {
+                  setSectionSheetMode(null)
+                  setEditingSection(null)
+                }}
+              />
+            ) : sectionSheetMode === 'create' ? (
+              <SectionForm
+                submitLabel={t('settings.sections.create')}
+                isSaving={isSectionSaving}
+                onSubmit={handleCreateSection}
+                onCancel={() => {
+                  setSectionSheetMode(null)
+                  setEditingSection(null)
+                }}
+              />
+            ) : null}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }
