@@ -3,6 +3,9 @@ import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute } from '@/app/router/ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ROUTES } from '@/constants/routes'
+import { AidDistributionCreatePage } from '@/features/aid/pages/AidDistributionCreatePage'
+import { AidDistributionDetailPage } from '@/features/aid/pages/AidDistributionDetailPage'
+import { AidDistributionsPage } from '@/features/aid/pages/AidDistributionsPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { ArchiveFamiliesPage } from '@/features/families/pages/ArchiveFamiliesPage'
@@ -79,6 +82,23 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.reports,
             element: <ReportsPage />,
+          },
+          {
+            path: 'aid',
+            children: [
+              {
+                index: true,
+                element: <AidDistributionsPage />,
+              },
+              {
+                path: 'new',
+                element: <AidDistributionCreatePage />,
+              },
+              {
+                path: ':distributionId',
+                element: <AidDistributionDetailPage />,
+              },
+            ],
           },
           {
             path: 'settings',

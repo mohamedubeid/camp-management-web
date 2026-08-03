@@ -1,0 +1,601 @@
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { type ColumnDef } from '@tanstack/react-table'
+import {
+  Download,
+  Pencil,
+  Printer,
+  Trash2,
+  UserPlus,
+} from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+
+import { DataGrid } from '@/components/data-grid'
+import { confirm } from '@/components/confirm-dialog'
+import { Button } from '@/components/ui/button'
+import {
+  fieldClassName,
+  filterSelectClassName,
+} from '@/components/forms/field-styles'
+import { personDisplayName } from '@/constants/demographics'
+import { ROUTES } from '@/constants/routes'
+import { AddFamiliesSheet } from '@/features/aid/components/AddFamiliesSheet'
+import {
+  AID_DISTRIBUTION_STATUSES,
+  AID_DISTRIBUTION_TYPES,
+  AID_ENTRY_STATUSES,
+} from '@/features/aid/constants'
+import { useAuthStore } from '@/app/store/auth-store'
+import { useAidDistribution } from '@/hooks/useAidDistributions'
+import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
+import { exportRowsToXlsx } from '@/lib/export/xlsx'
+import type {
+  AidDistributionStatus,
+  AidDistributionType,
+  AidDistributionFamily,
+  AidEntryStatus,
+} from '@/types/entities'
+
+type EntryRow = {
+  entry: AidDistributionFamily
+  headName: string
+  phone: string
+  sectionName: string
+  familySize: number
+}
+
+export function AidDistributionDetailPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { distributionId } = useParams<{ distributionId: string }>()
+  const session = useAuthStore((state) => state.session)
+  const { contexts } = useFamilyReportContexts()
+  const {
+    distribution,
+    entries,
+    isLoading,
+    update,
+    softDelete,
+    addFamilies,
+    removeEntry,
+    setEntryStatus,
+    updateEntryNotes,
+    isSaving,
+  } = useAidDistribution(distributionId)
+
+  const [editingHeader, setEditingHeader] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [name, setName] = useState('')
+  const [type, setType] = useState<AidDistributionType>('FOOD')
+  const [status, setStatus] = useState<AidDistributionStatus>('OPEN')
+  const [distributionDate, setDistributionDate] = useState('')
+  const [notes, setNotes] = useState('')
+
+  const contextByFamilyId = useMemo(() => {
+    const map = new Map(contexts.map((ctx) => [ctx.family.id, ctx]))
+    return map
+  }, [contexts])
+
+  const rows = useMemo<EntryRow[]>(() => {
+    return entries.map((entry) => {
+      const ctx = contextByFamilyId.get(entry.familyId)
+      return {
+        entry,
+        headName: ctx?.head ? personDisplayName(ctx.head) : t('common.emDash'),
+        phone: ctx?.family.phone ?? t('common.emDash'),
+        sectionName: ctx?.section?.name ?? t('common.emDash'),
+        familySize: ctx?.familySize ?? 0,
+      }
+    })
+  }, [contextByFamilyId, entries, t])
+
+  const existingFamilyIds = useMemo(
+    () => new Set(entries.map((entry) => entry.familyId)),
+    [entries],
+  )
+
+  function startEdit() {
+    if (!distribution) return
+    setName(distribution.name)
+    setType(distribution.type)
+    setStatus(distribution.status)
+    setDistributionDate(distribution.distributionDate?.slice(0, 10) ?? '')
+    setNotes(distribution.notes ?? '')
+    setEditingHeader(true)
+  }
+
+  async function saveHeader() {
+    const trimmed = name.trim()
+    if (!trimmed) {
+      toast.error(t('aid.nameRequired'))
+      return
+    }
+    try {
+      await update({
+        name: trimmed,
+        type,
+        status,
+        distributionDate: distributionDate || null,
+        notes: notes.trim() || null,
+      })
+      toast.success(t('common.toast.updated'))
+      setEditingHeader(false)
+    } catch {
+      toast.error(t('aid.saveFailed'))
+    }
+  }
+
+  async function handleDistributionStatusChange(
+    next: AidDistributionStatus,
+  ) {
+    if (!distribution || distribution.status === next) return
+    try {
+      await update({ status: next })
+      toast.success(t('common.toast.updated'))
+    } catch {
+      toast.error(t('aid.saveFailed'))
+    }
+  }
+
+  async function handleDelete() {
+    if (!distribution) return
+    const ok = await confirm({
+      title: t('aid.confirmDeleteTitle'),
+      description: t('aid.confirmDeleteDescription', {
+        name: distribution.name,
+      }),
+      confirmLabel: t('common.delete'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+    try {
+      await softDelete()
+      toast.success(t('common.toast.deleted'))
+      navigate(ROUTES.aid)
+    } catch {
+      toast.error(t('aid.deleteFailed'))
+    }
+  }
+
+  async function handleStatusChange(entryId: string, next: AidEntryStatus) {
+    try {
+      await setEntryStatus(entryId, next, session?.name ?? session?.email ?? null)
+    } catch {
+      toast.error(t('aid.saveFailed'))
+    }
+  }
+
+  function handleExport() {
+    if (!distribution) return
+    exportRowsToXlsx(
+      rows.map((row, index) => ({
+        no: index + 1,
+        headName: row.headName,
+        phone: row.phone,
+        section: row.sectionName,
+        familySize: row.familySize,
+        status: t(
+          AID_ENTRY_STATUSES.find((item) => item.value === row.entry.status)
+            ?.labelKey ?? row.entry.status,
+        ),
+        receivedAt: row.entry.receivedAt?.slice(0, 16).replace('T', ' ') ?? '',
+        receivedBy: row.entry.receivedBy ?? '',
+        notes: row.entry.notes ?? '',
+      })),
+      [
+        { key: 'no', header: t('aid.columns.no') },
+        { key: 'headName', header: t('aid.columns.headName') },
+        { key: 'phone', header: t('aid.columns.phone') },
+        { key: 'section', header: t('aid.columns.section') },
+        { key: 'familySize', header: t('aid.columns.familySize') },
+        { key: 'status', header: t('aid.columns.entryStatus') },
+        { key: 'receivedAt', header: t('aid.columns.receivedAt') },
+        { key: 'receivedBy', header: t('aid.columns.receivedBy') },
+        { key: 'notes', header: t('common.notes') },
+      ],
+      `${distribution.name.replace(/\s+/g, '-')}-aid`,
+    )
+    toast.success(t('aid.toastExported'))
+  }
+
+  function handlePrint() {
+    window.print()
+  }
+
+  const columns = useMemo<ColumnDef<EntryRow>[]>(
+    () => [
+      {
+        id: 'no',
+        header: t('aid.columns.no'),
+        cell: ({ row }) => row.index + 1,
+      },
+      {
+        id: 'headName',
+        header: t('aid.columns.headName'),
+        accessorFn: (row) => row.headName,
+      },
+      {
+        id: 'phone',
+        header: t('aid.columns.phone'),
+        accessorFn: (row) => row.phone,
+      },
+      {
+        id: 'section',
+        header: t('aid.columns.section'),
+        accessorFn: (row) => row.sectionName,
+      },
+      {
+        id: 'familySize',
+        header: t('aid.columns.familySize'),
+        accessorFn: (row) => row.familySize,
+      },
+      {
+        id: 'status',
+        header: t('aid.columns.entryStatus'),
+        cell: ({ row }) => (
+          <select
+            className={filterSelectClassName}
+            value={row.original.entry.status}
+            onChange={(event) =>
+              void handleStatusChange(
+                row.original.entry.id,
+                event.target.value as AidEntryStatus,
+              )
+            }
+          >
+            {AID_ENTRY_STATUSES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
+        ),
+      },
+      {
+        id: 'receivedAt',
+        header: t('aid.columns.receivedAt'),
+        cell: ({ row }) =>
+          row.original.entry.receivedAt
+            ?.slice(0, 16)
+            .replace('T', ' ') || t('common.emDash'),
+      },
+      {
+        id: 'notes',
+        header: t('common.notes'),
+        cell: ({ row }) => (
+          <input
+            className={fieldClassName}
+            defaultValue={row.original.entry.notes ?? ''}
+            onBlur={(event) => {
+              const value = event.target.value.trim() || null
+              if (value === (row.original.entry.notes ?? null)) return
+              void updateEntryNotes(row.original.entry.id, value).catch(() =>
+                toast.error(t('aid.saveFailed')),
+              )
+            }}
+          />
+        ),
+      },
+      {
+        id: 'actions',
+        header: t('common.actions'),
+        cell: ({ row }) => (
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() =>
+              void removeEntry(row.original.entry.id).then(() =>
+                toast.success(t('aid.toastEntryRemoved')),
+              )
+            }
+            aria-label={t('common.remove')}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        ),
+      },
+    ],
+    [removeEntry, t, updateEntryNotes],
+  )
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+  }
+
+  if (!distribution) {
+    return (
+      <div className="space-y-3">
+        <p>{t('aid.notFound')}</p>
+        <Button asChild variant="outline">
+          <Link to={ROUTES.aid}>{t('aid.back')}</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  const typeLabel = t(
+    AID_DISTRIBUTION_TYPES.find((item) => item.value === distribution.type)
+      ?.labelKey ?? distribution.type,
+  )
+  const statusLabel = t(
+    AID_DISTRIBUTION_STATUSES.find(
+      (item) => item.value === distribution.status,
+    )?.labelKey ?? distribution.status,
+  )
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
+        <div>
+          <Button asChild variant="ghost" size="sm" className="mb-2 -ms-2">
+            <Link to={ROUTES.aid}>{t('aid.back')}</Link>
+          </Button>
+          <h1 className="text-xl font-semibold tracking-tight">
+            {distribution.name}
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>{typeLabel}</span>
+            <span aria-hidden>·</span>
+            <label className="inline-flex items-center gap-2">
+              <span className="text-xs font-medium text-foreground/70">
+                {t('aid.fields.status')}
+              </span>
+              <select
+                className={filterSelectClassName}
+                value={distribution.status}
+                disabled={isSaving}
+                onChange={(event) =>
+                  void handleDistributionStatusChange(
+                    event.target.value as AidDistributionStatus,
+                  )
+                }
+                aria-label={t('aid.fields.status')}
+              >
+                {AID_DISTRIBUTION_STATUSES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {distribution.distributionDate ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>{distribution.distributionDate.slice(0, 10)}</span>
+              </>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={startEdit}>
+            <Pencil className="size-4" />
+            {t('common.edit')}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setAddOpen(true)}>
+            <UserPlus className="size-4" />
+            {t('aid.addFamilies')}
+          </Button>
+          <Button type="button" variant="outline" onClick={handleExport}>
+            <Download className="size-4" />
+            {t('aid.exportExcel')}
+          </Button>
+          <Button type="button" variant="outline" onClick={handlePrint}>
+            <Printer className="size-4" />
+            {t('aid.print')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => void handleDelete()}
+          >
+            <Trash2 className="size-4" />
+            {t('common.delete')}
+          </Button>
+        </div>
+      </div>
+
+      {editingHeader ? (
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4 print:hidden">
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">{t('aid.fields.name')}</span>
+            <input
+              className={fieldClassName}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium">{t('aid.fields.type')}</span>
+              <select
+                className={filterSelectClassName}
+                value={type}
+                onChange={(event) =>
+                  setType(event.target.value as AidDistributionType)
+                }
+              >
+                {AID_DISTRIBUTION_TYPES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium">
+                {t('aid.fields.status')}
+              </span>
+              <select
+                className={filterSelectClassName}
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as AidDistributionStatus)
+                }
+              >
+                {AID_DISTRIBUTION_STATUSES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium">{t('aid.fields.date')}</span>
+              <input
+                type="date"
+                className={fieldClassName}
+                value={distributionDate}
+                onChange={(event) => setDistributionDate(event.target.value)}
+              />
+            </label>
+          </div>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">{t('common.notes')}</span>
+            <textarea
+              className={fieldClassName}
+              rows={2}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setEditingHeader(false)}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={isSaving}
+              onClick={() => void saveHeader()}
+            >
+              {isSaving ? t('common.saving') : t('common.save')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="hidden print:block print:space-y-4">
+        <h1 className="text-2xl font-bold">{distribution.name}</h1>
+        <p>
+          {typeLabel} · {statusLabel}
+          {distribution.distributionDate
+            ? ` · ${distribution.distributionDate.slice(0, 10)}`
+            : ''}
+        </p>
+        {distribution.notes ? <p>{distribution.notes}</p> : null}
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className="border border-black p-1">{t('aid.columns.no')}</th>
+              <th className="border border-black p-1">
+                {t('aid.columns.headName')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.phone')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.section')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.familySize')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.entryStatus')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.receivedAt')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.signature')}
+              </th>
+              <th className="border border-black p-1">{t('common.notes')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={row.entry.id}>
+                <td className="border border-black p-1">{index + 1}</td>
+                <td className="border border-black p-1">{row.headName}</td>
+                <td className="border border-black p-1">{row.phone}</td>
+                <td className="border border-black p-1">{row.sectionName}</td>
+                <td className="border border-black p-1">{row.familySize}</td>
+                <td className="border border-black p-1">
+                  {t(
+                    AID_ENTRY_STATUSES.find(
+                      (item) => item.value === row.entry.status,
+                    )?.labelKey ?? row.entry.status,
+                  )}
+                </td>
+                <td className="border border-black p-1">
+                  {row.entry.receivedAt?.slice(0, 10) ?? ''}
+                </td>
+                <td className="border border-black p-1">&nbsp;</td>
+                <td className="border border-black p-1">
+                  {row.entry.notes ?? ''}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="print:hidden">
+        {rows.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border py-12 text-center">
+            <p className="font-medium">{t('aid.emptyEntriesTitle')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t('aid.emptyEntriesHint')}
+            </p>
+            <Button
+              type="button"
+              className="mt-4"
+              onClick={() => setAddOpen(true)}
+            >
+              <UserPlus className="size-4" />
+              {t('aid.addFamilies')}
+            </Button>
+          </div>
+        ) : (
+          <DataGrid
+            columns={columns}
+            data={rows}
+            emptyMessage={t('aid.emptyEntriesFiltered')}
+            searchPlaceholder={t('aid.searchEntriesPlaceholder')}
+            exportFileName={distribution.name.replace(/\s+/g, '-') || 'aid'}
+            getRowSearchText={(row) =>
+              [
+                row.headName,
+                row.phone,
+                row.sectionName,
+                String(row.familySize),
+                row.entry.status,
+                row.entry.notes,
+                row.entry.receivedBy,
+                t(
+                  AID_ENTRY_STATUSES.find(
+                    (item) => item.value === row.entry.status,
+                  )?.labelKey ?? row.entry.status,
+                ),
+              ]
+                .filter(Boolean)
+                .join(' ')
+            }
+          />
+        )}
+      </div>
+
+      <AddFamiliesSheet
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        existingFamilyIds={existingFamilyIds}
+        onAdd={addFamilies}
+      />
+    </div>
+  )
+}

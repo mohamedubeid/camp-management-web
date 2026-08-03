@@ -131,3 +131,30 @@ export interface PersonSpecialCondition {
   specialConditionId: string
   notes?: string | null
 }
+
+export type AidDistributionType = 'FOOD' | 'NON_FOOD' | 'CASH' | 'OTHER'
+export type AidDistributionStatus = 'DRAFT' | 'OPEN' | 'COMPLETED'
+export type AidEntryStatus =
+  | 'PENDING'
+  | 'RECEIVED'
+  | 'NOT_RECEIVED'
+  | 'CANCELLED'
+
+export interface AidDistribution extends SyncMeta {
+  id: string
+  name: string
+  type: AidDistributionType
+  status: AidDistributionStatus
+  distributionDate?: string | null
+  notes?: string | null
+}
+
+export interface AidDistributionFamily extends SyncMeta {
+  id: string
+  distributionId: string
+  familyId: string
+  status: AidEntryStatus
+  receivedAt?: string | null
+  receivedBy?: string | null
+  notes?: string | null
+}

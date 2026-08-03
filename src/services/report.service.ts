@@ -96,6 +96,21 @@ export const reportService = {
         (person) => person.isPregnant || person.isBreastfeeding,
       )
 
+      const ageBands = computeAgeBands(living)
+      const maleCount = living.filter((person) => person.gender === 'MALE').length
+      const femaleCount = living.filter(
+        (person) => person.gender === 'FEMALE',
+      ).length
+      const childrenCount =
+        ageBands['0_2'].male +
+        ageBands['0_2'].female +
+        ageBands['3_5'].male +
+        ageBands['3_5'].female +
+        ageBands['6_18'].male +
+        ageBands['6_18'].female
+      const elderlyCount =
+        ageBands['60_plus'].male + ageBands['60_plus'].female
+
       return {
         family,
         members: living,
@@ -107,7 +122,12 @@ export const reportService = {
         governorate,
         cityName: city?.name ?? '',
         familySize: living.length,
-        ageBands: computeAgeBands(living),
+        maleCount,
+        femaleCount,
+        childrenCount,
+        elderlyCount,
+        hasElderly: elderlyCount > 0,
+        ageBands,
         hasDisability,
         hasChronicDisease,
         hasPregnantOrBreastfeeding,

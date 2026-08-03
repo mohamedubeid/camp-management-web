@@ -42,6 +42,11 @@
     "archive": "الأرشيف",
     "people": "الأشخاص",
     "reports": "التقارير",
+    "aidDistribution": "إدارة توزيع المساعدات",
+    "aidDistributions": "كشوفات المساعدات",
+    "aidTemplates": "قوالب الكشوفات",
+    "aidReports": "تقارير المساعدات",
+    "comingSoon": "قريبًا",
     "settings": "الإعدادات",
     "newFamily": "عائلة جديدة",
     "newFamilyDisabled": "أنشئ مخيمًا وقاطعًا من الإعدادات أولًا"
@@ -126,7 +131,11 @@
       "any": "الكل",
       "searchPlaceholder": "بحث…",
       "minFamilySize": "أقل عدد أفراد",
-      "maxFamilySize": "أكبر عدد أفراد"
+      "maxFamilySize": "أكبر عدد أفراد",
+      "minChildren": "أقل عدد أطفال",
+      "minMales": "أقل عدد ذكور",
+      "minFemales": "أقل عدد إناث",
+      "hasElderly": "وجود كبار سن"
     },
     "columns": {
       "rowNo": "الرقم",
@@ -165,6 +174,85 @@
       "gps": "إحداثيات GPS",
       "familyNotes": "ملاحظات العائلة"
     }
+  },
+  "aid": {
+    "pageTitle": "كشوفات المساعدات",
+    "description": "أنشئ كشوف توزيع المساعدات، أضف العائلات بالفلاتر، وتتبع من استلم ومن لم يستلم.",
+    "new": "كشف جديد",
+    "newTitle": "كشف مساعدات جديد",
+    "newDescription": "أدخل بيانات الكشف ثم أضف العائلات المستفيدة.",
+    "create": "إنشاء الكشف",
+    "back": "العودة إلى الكشوفات",
+    "open": "فتح",
+    "emptyTitle": "لا توجد كشوفات بعد",
+    "emptyHint": "أنشئ كشفًا جديدًا عند وصول مساعدات للمخيم.",
+    "emptyFiltered": "لا توجد كشوفات تطابق البحث.",
+    "emptyEntriesTitle": "لا عائلات في هذا الكشف",
+    "emptyEntriesHint": "استخدم الفلاتر لإضافة العائلات المستفيدة.",
+    "emptyEntriesFiltered": "لا توجد عائلات تطابق البحث.",
+    "searchPlaceholder": "بحث في الكشوفات…",
+    "searchEntriesPlaceholder": "بحث في العائلات…",
+    "notFound": "الكشف غير موجود.",
+    "nameRequired": "اسم الكشف مطلوب",
+    "saveFailed": "تعذّر حفظ الكشف",
+    "deleteFailed": "تعذّر حذف الكشف",
+    "addFamiliesFailed": "تعذّر إضافة العائلات",
+    "confirmDeleteTitle": "حذف الكشف؟",
+    "confirmDeleteDescription": "سيتم حذف «{{name}}» وجميع العائلات المرتبطة به.",
+    "fields": {
+      "name": "اسم الكشف",
+      "type": "نوع المساعدة",
+      "status": "الحالة",
+      "date": "تاريخ التوزيع"
+    },
+    "types": {
+      "FOOD": "غذائية",
+      "NON_FOOD": "غير غذائية",
+      "CASH": "نقدية",
+      "OTHER": "أخرى"
+    },
+    "statuses": {
+      "DRAFT": "مسودة",
+      "OPEN": "مفتوح",
+      "COMPLETED": "مكتمل"
+    },
+    "entryStatuses": {
+      "PENDING": "قيد الانتظار",
+      "RECEIVED": "استلم",
+      "NOT_RECEIVED": "لم يستلم",
+      "CANCELLED": "ملغى"
+    },
+    "columns": {
+      "name": "اسم الكشف",
+      "type": "النوع",
+      "families": "العائلات",
+      "received": "استلموا",
+      "status": "الحالة",
+      "date": "التاريخ",
+      "no": "م",
+      "headName": "رب الأسرة",
+      "phone": "الجوال",
+      "section": "القاطع",
+      "familySize": "عدد الأفراد",
+      "entryStatus": "حالة الاستلام",
+      "receivedAt": "تاريخ الاستلام",
+      "receivedBy": "سجّل بواسطة",
+      "signature": "التوقيع"
+    },
+    "addFamilies": "إضافة عائلات",
+    "addFamiliesTitle": "إضافة عائلات للكشف",
+    "addFamiliesHint": "صفِّ العائلات ثم ابحث وحدّد من تريد إضافتهم.",
+    "searchFamilies": "بحث",
+    "foundFamilies": "{{count}} عائلة مطابقة",
+    "selectAll": "تحديد الكل",
+    "noMatchingFamilies": "لا توجد عائلات مطابقة أو أنها مضافة مسبقًا.",
+    "addSelected": "إضافة المحددين ({{count}})",
+    "familySizeShort": "{{count}} أفراد",
+    "exportExcel": "تصدير Excel",
+    "print": "طباعة",
+    "toastFamiliesAdded": "تمت إضافة {{count}} عائلة",
+    "toastEntryRemoved": "تمت إزالة العائلة من الكشف",
+    "toastExported": "تم تنزيل ملف Excel"
   },
   "archive": {
     "pageTitle": "الأرشيف",

@@ -42,6 +42,11 @@
     "archive": "Archive",
     "people": "People",
     "reports": "Reports",
+    "aidDistribution": "Aid Distribution",
+    "aidDistributions": "Distribution lists",
+    "aidTemplates": "List templates",
+    "aidReports": "Aid reports",
+    "comingSoon": "Coming soon",
     "settings": "Settings",
     "newFamily": "New family",
     "newFamilyDisabled": "Create a camp and section in Settings first"
@@ -122,7 +127,11 @@
       "any": "Any",
       "searchPlaceholder": "Search…",
       "minFamilySize": "Min family size",
-      "maxFamilySize": "Max family size"
+      "maxFamilySize": "Max family size",
+      "minChildren": "Min children",
+      "minMales": "Min males",
+      "minFemales": "Min females",
+      "hasElderly": "Has elderly"
     },
     "columns": {
       "rowNo": "No.",
@@ -161,6 +170,85 @@
       "gps": "GPS",
       "familyNotes": "Family notes"
     }
+  },
+  "aid": {
+    "pageTitle": "Aid distributions",
+    "description": "Create aid distribution lists, add families with filters, and track who received aid.",
+    "new": "New distribution",
+    "newTitle": "New aid distribution",
+    "newDescription": "Enter distribution details, then add beneficiary families.",
+    "create": "Create distribution",
+    "back": "Back to distributions",
+    "open": "Open",
+    "emptyTitle": "No distributions yet",
+    "emptyHint": "Create a distribution when aid arrives at the camp.",
+    "emptyFiltered": "No distributions match your search.",
+    "emptyEntriesTitle": "No families on this list",
+    "emptyEntriesHint": "Use filters to add beneficiary families.",
+    "emptyEntriesFiltered": "No families match your search.",
+    "searchPlaceholder": "Search distributions…",
+    "searchEntriesPlaceholder": "Search families…",
+    "notFound": "Distribution not found.",
+    "nameRequired": "Distribution name is required",
+    "saveFailed": "Could not save distribution",
+    "deleteFailed": "Could not delete distribution",
+    "addFamiliesFailed": "Could not add families",
+    "confirmDeleteTitle": "Delete distribution?",
+    "confirmDeleteDescription": "“{{name}}” and all linked families will be removed.",
+    "fields": {
+      "name": "Distribution name",
+      "type": "Aid type",
+      "status": "Status",
+      "date": "Distribution date"
+    },
+    "types": {
+      "FOOD": "Food",
+      "NON_FOOD": "Non-food",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "OPEN": "Open",
+      "COMPLETED": "Completed"
+    },
+    "entryStatuses": {
+      "PENDING": "Pending",
+      "RECEIVED": "Received",
+      "NOT_RECEIVED": "Not received",
+      "CANCELLED": "Cancelled"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "families": "Families",
+      "received": "Received",
+      "status": "Status",
+      "date": "Date",
+      "no": "No.",
+      "headName": "Head of household",
+      "phone": "Phone",
+      "section": "Section",
+      "familySize": "Family size",
+      "entryStatus": "Receipt status",
+      "receivedAt": "Received at",
+      "receivedBy": "Recorded by",
+      "signature": "Signature"
+    },
+    "addFamilies": "Add families",
+    "addFamiliesTitle": "Add families to distribution",
+    "addFamiliesHint": "Filter families, search, then select who to add.",
+    "searchFamilies": "Search",
+    "foundFamilies": "{{count}} matching families",
+    "selectAll": "Select all",
+    "noMatchingFamilies": "No matching families, or they are already on this list.",
+    "addSelected": "Add selected ({{count}})",
+    "familySizeShort": "{{count}} members",
+    "exportExcel": "Export Excel",
+    "print": "Print",
+    "toastFamiliesAdded": "Added {{count}} families",
+    "toastEntryRemoved": "Family removed from distribution",
+    "toastExported": "Excel file downloaded"
   },
   "archive": {
     "pageTitle": "Archive",

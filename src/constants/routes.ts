@@ -13,13 +13,17 @@ export const ROUTES = {
   settings: '/settings',
   settingsTab: (tab: string) => `/settings/${tab}`,
   reports: '/reports',
+  aid: '/aid',
+  aidNew: '/aid/new',
+  aidDetail: (distributionId: string) => `/aid/${distributionId}`,
 } as const
 
 export type AppRoute =
   | (typeof ROUTES)[Exclude<
       keyof typeof ROUTES,
-      'campDetail' | 'familyDetail' | 'settingsTab'
+      'campDetail' | 'familyDetail' | 'settingsTab' | 'aidDetail'
     >]
   | ReturnType<typeof ROUTES.campDetail>
   | ReturnType<typeof ROUTES.familyDetail>
   | ReturnType<typeof ROUTES.settingsTab>
+  | ReturnType<typeof ROUTES.aidDetail>

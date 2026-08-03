@@ -3,97 +3,15 @@ import {
   type FamilyReportContext,
   type TranslateFn,
 } from '@/features/reports/lib/family-column-catalog'
+import { matchesFamilyFilters } from '@/features/family-query/match-engine'
 import type {
   ReportDefinition,
-  ReportFilter,
   ReportHeader,
   ReportResult,
   ReportCellValue,
 } from '@/features/reports/types/report-definition'
 
-function includesText(value: string | null | undefined, query: string) {
-  if (!query.trim()) return true
-  return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
-}
-
-export function matchesFamilyFilters(
-  ctx: FamilyReportContext,
-  filters: ReportFilter[],
-): boolean {
-  for (const filter of filters) {
-    switch (filter.field) {
-      case 'campId':
-        if (filter.value && ctx.camp?.id !== filter.value) return false
-        break
-      case 'sectionId':
-        if (filter.value && ctx.family.sectionId !== filter.value) return false
-        break
-      case 'governorateId':
-        if (
-          filter.value &&
-          ctx.family.originalGovernorateId !== filter.value
-        ) {
-          return false
-        }
-        break
-      case 'gender':
-        if (filter.value && ctx.head?.gender !== filter.value) return false
-        break
-      case 'maritalStatus':
-        if (filter.value && ctx.head?.maritalStatus !== filter.value) {
-          return false
-        }
-        break
-      case 'hasDisability':
-        if (filter.value != null && ctx.hasDisability !== filter.value) {
-          return false
-        }
-        break
-      case 'hasChronicDisease':
-        if (filter.value != null && ctx.hasChronicDisease !== filter.value) {
-          return false
-        }
-        break
-      case 'hasPregnantOrBreastfeeding':
-        if (
-          filter.value != null &&
-          ctx.hasPregnantOrBreastfeeding !== filter.value
-        ) {
-          return false
-        }
-        break
-      case 'isWomanHeaded':
-        if (filter.value != null && ctx.isWomanHeaded !== filter.value) {
-          return false
-        }
-        break
-      case 'minFamilySize':
-        if (filter.value != null && ctx.familySize < filter.value) return false
-        break
-      case 'maxFamilySize':
-        if (filter.value != null && ctx.familySize > filter.value) return false
-        break
-      case 'headName': {
-        const name = ctx.head
-          ? [
-              ctx.head.firstName,
-              ctx.head.fatherName,
-              ctx.head.grandfatherName,
-              ctx.head.lastName,
-            ]
-              .filter(Boolean)
-              .join(' ')
-          : ''
-        if (!includesText(name, filter.value)) return false
-        break
-      }
-      case 'headNationalId':
-        if (!includesText(ctx.head?.nationalId, filter.value)) return false
-        break
-    }
-  }
-  return true
-}
+export { matchesFamilyFilters } from '@/features/family-query/match-engine'
 
 function compareCellValues(
   a: ReportCellValue,

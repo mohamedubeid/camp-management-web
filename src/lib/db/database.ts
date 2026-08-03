@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 
 import type {
+  AidDistribution,
+  AidDistributionFamily,
   Camp,
   City,
   DisabilityType,
@@ -31,6 +33,8 @@ export class CampManagementDB extends Dexie {
   person_diseases!: Table<PersonDisease, [string, string]>
   person_disabilities!: Table<PersonDisability, [string, string]>
   person_special_conditions!: Table<PersonSpecialCondition, [string, string]>
+  aid_distributions!: EntityTable<AidDistribution, 'id'>
+  aid_distribution_families!: EntityTable<AidDistributionFamily, 'id'>
   sync_queue!: EntityTable<SyncQueueItem, 'id'>
 
   constructor() {
@@ -55,6 +59,32 @@ export class CampManagementDB extends Dexie {
         '[personId+disabilityTypeId], personId, disabilityTypeId',
       person_special_conditions:
         '[personId+specialConditionId], personId, specialConditionId',
+      sync_queue: 'id, entityType, entityId, status, createdAt',
+    })
+
+    // v2 — aid distribution module
+    this.version(2).stores({
+      users: 'id, email, syncStatus, updatedAt, deletedAt',
+      camps: 'id, name, isActive, syncStatus, updatedAt, deletedAt',
+      sections: 'id, campId, name, code, syncStatus, updatedAt, deletedAt',
+      governorates: 'id, name, syncStatus, updatedAt, deletedAt',
+      cities: 'id, governorateId, name, syncStatus, updatedAt, deletedAt',
+      families:
+        'id, sectionId, headPersonId, phone, originalGovernorateId, originalCityId, syncStatus, updatedAt, deletedAt',
+      people:
+        'id, familyId, familyRole, nationalId, firstName, lastName, gender, isDeceased, syncStatus, updatedAt, deletedAt',
+      diseases: 'id, name, syncStatus, updatedAt, deletedAt',
+      disability_types: 'id, name, syncStatus, updatedAt, deletedAt',
+      special_conditions: 'id, name, syncStatus, updatedAt, deletedAt',
+      person_diseases: '[personId+diseaseId], personId, diseaseId',
+      person_disabilities:
+        '[personId+disabilityTypeId], personId, disabilityTypeId',
+      person_special_conditions:
+        '[personId+specialConditionId], personId, specialConditionId',
+      aid_distributions:
+        'id, name, type, status, distributionDate, syncStatus, updatedAt, deletedAt',
+      aid_distribution_families:
+        'id, distributionId, familyId, [distributionId+familyId], status, syncStatus, updatedAt, deletedAt',
       sync_queue: 'id, entityType, entityId, status, createdAt',
     })
   }

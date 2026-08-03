@@ -33,7 +33,7 @@ import {
 } from '@/features/reports/types/report-definition'
 import { useCamps } from '@/hooks/useCamps'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
-import { useGovernorates } from '@/hooks/useLookups'
+import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
 import { exportGroupedRowsToXlsx } from '@/lib/export/xlsx'
 
@@ -51,6 +51,7 @@ export function ReportsPage() {
   const { camps } = useCamps()
   const { sections } = useSections()
   const { governorates } = useGovernorates()
+  const { cities } = useCities()
 
   const [presetsVersion, setPresetsVersion] = useState(0)
   const presets = useMemo(() => {
@@ -275,6 +276,7 @@ export function ReportsPage() {
         camps={camps}
         sections={sections}
         governorates={governorates}
+        cities={cities}
       />
 
       <section className="space-y-3">

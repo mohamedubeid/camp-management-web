@@ -32,6 +32,12 @@ export type FamilyReportContext = {
   governorate: Governorate | null
   cityName: string
   familySize: number
+  maleCount: number
+  femaleCount: number
+  /** Living members in age bands 0–18 */
+  childrenCount: number
+  elderlyCount: number
+  hasElderly: boolean
   ageBands: Record<AgeBandKey, AgeBandCounts>
   hasDisability: boolean
   hasChronicDisease: boolean

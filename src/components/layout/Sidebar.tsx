@@ -5,6 +5,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  PackageOpen,
   Settings,
   Users,
   UserRound,
@@ -26,6 +27,11 @@ const navItems = [
   { to: ROUTES.families, labelKey: 'nav.families', icon: Users },
   { to: ROUTES.people, labelKey: 'nav.people', icon: UserRound },
   { to: ROUTES.reports, labelKey: 'nav.reports', icon: ClipboardList },
+  {
+    to: ROUTES.aid,
+    labelKey: 'nav.aidDistributions',
+    icon: PackageOpen,
+  },
   { to: ROUTES.archive, labelKey: 'nav.archive', icon: Archive },
 ] as const
 
