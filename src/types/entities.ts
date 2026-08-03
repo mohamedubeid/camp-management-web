@@ -15,7 +15,12 @@ export type EntityInput<T extends SyncMeta & { id: string }> = Omit<
 
 export type FamilyRole = 'HUSBAND' | 'WIFE' | 'CHILD' | 'SINGLE_WOMAN'
 export type Gender = 'MALE' | 'FEMALE'
-export type MaritalStatus = 'SINGLE' | 'MARRIED' | 'WIDOWED' | 'DIVORCED'
+export type MaritalStatus =
+  | 'SINGLE'
+  | 'MARRIED'
+  | 'WIDOWED'
+  | 'DIVORCED'
+  | 'POLYGAMOUS'
 
 /** Password stays on the server — never persisted in IndexedDB. */
 export interface User extends SyncMeta {

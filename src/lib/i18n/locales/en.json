@@ -212,7 +212,8 @@
       "single": "Single",
       "married": "Married",
       "widowed": "Widowed",
-      "divorced": "Divorced"
+      "divorced": "Divorced",
+      "polygamous": "Polygamous"
     }
   },
   "validation": {

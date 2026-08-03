@@ -9,7 +9,13 @@ import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
 const familyRoleSchema = z.enum(['HUSBAND', 'WIFE', 'CHILD', 'SINGLE_WOMAN'])
 const genderSchema = z.enum(['MALE', 'FEMALE'])
-const maritalStatusSchema = z.enum(['SINGLE', 'MARRIED', 'WIDOWED', 'DIVORCED'])
+const maritalStatusSchema = z.enum([
+  'SINGLE',
+  'MARRIED',
+  'WIDOWED',
+  'DIVORCED',
+  'POLYGAMOUS',
+])
 
 export const memberHealthSchema = z.object({
   hasDiseases: z.boolean(),

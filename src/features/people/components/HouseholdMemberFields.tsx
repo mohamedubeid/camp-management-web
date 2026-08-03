@@ -120,6 +120,9 @@ export function HouseholdMemberFields({
     .join(' ')
   const stripeTone = memberNumber % 2 === 0 ? 'even' : 'odd'
   const maritalOptions = MARITAL_STATUS_OPTIONS.filter((option) => {
+    if (option.value === 'POLYGAMOUS') {
+      return familyRole === 'HUSBAND'
+    }
     if (familyRole === 'HUSBAND' || familyRole === 'WIFE') {
       return option.value !== 'SINGLE'
     }

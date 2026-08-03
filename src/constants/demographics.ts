@@ -23,6 +23,7 @@ export const MARITAL_STATUS_OPTIONS: {
   { value: 'MARRIED', labelKey: 'demographics.marital.married' },
   { value: 'WIDOWED', labelKey: 'demographics.marital.widowed' },
   { value: 'DIVORCED', labelKey: 'demographics.marital.divorced' },
+  { value: 'POLYGAMOUS', labelKey: 'demographics.marital.polygamous' },
 ]
 
 export function personDisplayName(person: {

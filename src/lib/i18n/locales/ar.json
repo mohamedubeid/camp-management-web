@@ -220,7 +220,8 @@
       "single": "أعزب",
       "married": "متزوج",
       "widowed": "أرمل",
-      "divorced": "مطلق"
+      "divorced": "مطلق",
+      "polygamous": "متعدد"
     }
   },
   "validation": {
