@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
 import {
   fieldClassName,
@@ -37,6 +38,7 @@ export function AidDistributionCreateSheet({
 }: AidDistributionCreateSheetProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const locale = useUiStore((state) => state.locale)
   const { create, isSaving } = useAidDistributions()
 
   const [name, setName] = useState('')
@@ -80,7 +82,7 @@ export function AidDistributionCreateSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
+        side={locale === 'ar' ? 'left' : 'right'}
         className="flex w-full flex-col gap-0 p-0 sm:max-w-md"
       >
         <SheetHeader className="border-b border-border px-4 py-3 text-start">
