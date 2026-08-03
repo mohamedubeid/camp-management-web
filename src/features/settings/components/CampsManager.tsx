@@ -103,13 +103,13 @@ export function CampsManager() {
   }
 
   async function handleCreateSection(values: SectionFormValues) {
-    if (!activeCampId) return
     await createSection({
-      campId: activeCampId,
+      campId: values.campId,
       name: values.name,
       code: emptyToNull(values.code),
       notes: emptyToNull(values.notes),
     })
+    setSelectedCampId(values.campId)
     setSectionSheetMode(null)
     setEditingSection(null)
     toast.success(t('common.toast.created'))
@@ -254,7 +254,7 @@ export function CampsManager() {
           <Button
             type="button"
             size="sm"
-            disabled={!activeCampId}
+            disabled={camps.length === 0}
             onClick={() => {
               setEditingSection(null)
               setSectionSheetMode('create')
@@ -310,14 +310,11 @@ export function CampsManager() {
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{section.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {section.code
-                      ? t('settings.sections.code', { code: section.code })
-                      : t('settings.sections.noCode')}
-                    {section.notes?.trim()
-                      ? ` · ${section.notes.trim()}`
-                      : ''}
-                  </p>
+                  {section.notes?.trim() ? (
+                    <p className="text-sm text-muted-foreground">
+                      {section.notes.trim()}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex gap-2">
                   <Button
@@ -432,6 +429,8 @@ export function CampsManager() {
               <SectionForm
                 key={editingSection.id}
                 initial={editingSection}
+                camps={camps}
+                allowCampChange={false}
                 submitLabel={t('settings.sections.save')}
                 isSaving={isSectionSaving}
                 onSubmit={handleUpdateSection}
@@ -442,6 +441,10 @@ export function CampsManager() {
               />
             ) : sectionSheetMode === 'create' ? (
               <SectionForm
+                key={`create-${activeCampId}`}
+                camps={camps}
+                defaultCampId={activeCampId}
+                allowCampChange
                 submitLabel={t('settings.sections.create')}
                 isSaving={isSectionSaving}
                 onSubmit={handleCreateSection}

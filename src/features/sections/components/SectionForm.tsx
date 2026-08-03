@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import {
   fieldClassName,
+  selectClassName,
   textareaClassName,
 } from '@/components/forms/field-styles'
 import {
@@ -12,10 +13,14 @@ import {
   type SectionFormValues,
 } from '@/features/sections/schemas/section.schema'
 import { translateMessage } from '@/lib/i18n'
-import type { Section } from '@/types/entities'
+import type { Camp, Section } from '@/types/entities'
 
 interface SectionFormProps {
   initial?: Section | null
+  camps: Camp[]
+  defaultCampId?: string
+  /** When true, camp can be changed (create). When false, camp is locked (edit). */
+  allowCampChange?: boolean
   submitLabel?: string
   onSubmit: (values: SectionFormValues) => Promise<void>
   onCancel?: () => void
@@ -24,6 +29,9 @@ interface SectionFormProps {
 
 export function SectionForm({
   initial,
+  camps,
+  defaultCampId = '',
+  allowCampChange = true,
   submitLabel,
   onSubmit,
   onCancel,
@@ -37,6 +45,7 @@ export function SectionForm({
   } = useForm<SectionFormValues>({
     resolver: zodResolver(sectionFormSchema),
     defaultValues: {
+      campId: initial?.campId ?? defaultCampId,
       name: initial?.name ?? '',
       code: initial?.code ?? '',
       notes: initial?.notes ?? '',
@@ -50,6 +59,27 @@ export function SectionForm({
       })}
       className="space-y-4 text-start"
     >
+      <label className="block space-y-1.5 text-sm">
+        <span className="font-medium">{t('common.camp')} *</span>
+        <select
+          className={selectClassName}
+          disabled={!allowCampChange || isSaving}
+          {...register('campId')}
+        >
+          <option value="">{t('families.selectCamp')}</option>
+          {camps.map((camp) => (
+            <option key={camp.id} value={camp.id}>
+              {camp.name}
+            </option>
+          ))}
+        </select>
+        {errors.campId ? (
+          <p className="text-sm text-destructive">
+            {translateMessage(t, errors.campId.message)}
+          </p>
+        ) : null}
+      </label>
+
       <label className="block space-y-1.5 text-sm">
         <span className="font-medium">
           {t('settings.sections.fields.name')}

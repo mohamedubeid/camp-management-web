@@ -336,6 +336,7 @@
     "longitudeInvalid": "أدخل خط طول صالحًا بين -180 و 180",
     "coordinatesPairRequired": "أدخل خط العرض وخط الطول معًا، أو اتركهما فارغين",
     "sectionNameRequired": "اسم القاطع مطلوب",
+    "campRequired": "المخيم مطلوب",
     "membersRequired": "يلزم عضو واحد على الأقل في الأسرة",
     "headNationalIdRequired": "رقم هوية رب الأسرة مطلوب",
     "wifeNationalIdRequired": "رقم هوية الزوجة مطلوب",

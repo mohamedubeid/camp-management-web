@@ -328,6 +328,7 @@
     "longitudeInvalid": "Enter a valid longitude between -180 and 180",
     "coordinatesPairRequired": "Enter both latitude and longitude, or leave both empty",
     "sectionNameRequired": "Section name is required",
+    "campRequired": "Camp is required",
     "membersRequired": "At least one household member is required",
     "headNationalIdRequired": "Head of household national ID is required",
     "wifeNationalIdRequired": "Wife national ID is required",
