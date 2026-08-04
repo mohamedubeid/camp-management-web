@@ -15,7 +15,12 @@ export function TableActions({
   className?: string
 }) {
   return (
-    <div className={cn('inline-flex max-w-full flex-wrap items-center gap-1.5', className)}>
+    <div
+      className={cn(
+        'inline-flex flex-nowrap items-center gap-1.5 whitespace-nowrap',
+        className,
+      )}
+    >
       {children}
     </div>
   )

@@ -481,18 +481,29 @@ export function DataGrid<TData>({
                     index % 2 === 1 && 'bg-muted/25',
                   )}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="max-w-64 truncate px-3 py-2.5 align-middle whitespace-nowrap text-foreground"
-                      style={{ width: cell.column.getSize() }}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const isActions = isActionsColumn(
+                      cell.column.id,
+                      cell.column.columnDef.meta,
+                    )
+                    return (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          'px-3 py-2.5 align-middle text-foreground',
+                          isActions
+                            ? 'whitespace-nowrap'
+                            : 'max-w-64 truncate whitespace-nowrap',
+                        )}
+                        style={{ width: cell.column.getSize() }}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </td>
+                    )
+                  })}
                 </tr>
               ))
             )}

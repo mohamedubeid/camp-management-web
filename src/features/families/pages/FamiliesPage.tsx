@@ -332,7 +332,7 @@ export function FamiliesPage() {
         cell: ({ row }) => (
           <CountBadge>{row.original.memberCount}</CountBadge>
         ),
-        size: 120,
+        size: 88,
       },
       {
         id: 'maleCount',
@@ -341,7 +341,7 @@ export function FamiliesPage() {
         cell: ({ row }) => (
           <CountBadge tone="male">{row.original.maleCount}</CountBadge>
         ),
-        size: 90,
+        size: 80,
       },
       {
         id: 'femaleCount',
@@ -350,7 +350,7 @@ export function FamiliesPage() {
         cell: ({ row }) => (
           <CountBadge tone="female">{row.original.femaleCount}</CountBadge>
         ),
-        size: 90,
+        size: 80,
       },
       {
         id: 'actions',
@@ -377,7 +377,7 @@ export function FamiliesPage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 180,
+        size: 220,
       },
     ]
   }, [isSaving, t])
