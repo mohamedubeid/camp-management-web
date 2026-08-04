@@ -40,7 +40,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache the app shell only. Business data stays in IndexedDB (Dexie).
-        globPatterns: ['**/*.{js,css,html,ico,svg,woff2,png,webp}'],
+        globPatterns: ['**/*.{js,css,html,ico,svg,woff2,png,webp,xlsx}'],
         navigateFallback: '/index.html',
         runtimeCaching: [
           {

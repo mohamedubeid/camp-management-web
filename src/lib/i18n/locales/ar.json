@@ -123,6 +123,7 @@
     "toastSaved": "تم حفظ قالب التقرير",
     "toastDeleted": "تم حذف قالب التقرير",
     "toastExported": "تم تنزيل ملف Excel",
+    "toastExportFailed": "تعذر تصدير ملف Excel",
     "presets": {
       "blda": "كشف ترشيحات BLDA",
       "custom": "تقرير عائلات مخصص"

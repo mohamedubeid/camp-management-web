@@ -27,6 +27,7 @@ import { useCamps } from '@/hooks/useCamps'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
+import { exportBldaFromTemplate } from '@/lib/export/blda-template'
 import { exportGroupedRowsToXlsx } from '@/lib/export/xlsx'
 
 const CUSTOM_REPORT_ID = 'session:custom'
@@ -130,18 +131,30 @@ export function ReportsPage() {
     setDefinition(cloneDefinition(preset))
   }
 
-  function handleExport() {
+  async function handleExport() {
     if (definition.columns.length === 0) {
       toast.error(t('reports.noColumnsSelected'))
       return
     }
-    exportGroupedRowsToXlsx(
-      result.rows,
-      result.headers,
-      safeFileName(definition.title),
-      t('reports.sheetName'),
-    )
-    toast.success(t('reports.toastExported'))
+
+    const fileName = safeFileName(definition.title)
+
+    try {
+      if (mode === 'builtin' && definition.id === BLDA_PRESET_ID) {
+        await exportBldaFromTemplate(result.rows, fileName)
+      } else {
+        exportGroupedRowsToXlsx(
+          result.rows,
+          result.headers,
+          fileName,
+          t('reports.sheetName'),
+        )
+      }
+      toast.success(t('reports.toastExported'))
+    } catch (error) {
+      console.error(error)
+      toast.error(t('reports.toastExportFailed'))
+    }
   }
 
   return (

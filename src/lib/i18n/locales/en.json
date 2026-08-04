@@ -119,6 +119,7 @@
     "toastSaved": "Report preset saved",
     "toastDeleted": "Report preset deleted",
     "toastExported": "Excel file downloaded",
+    "toastExportFailed": "Could not export the Excel file",
     "presets": {
       "blda": "BLDA nomination list",
       "custom": "Custom family report"
