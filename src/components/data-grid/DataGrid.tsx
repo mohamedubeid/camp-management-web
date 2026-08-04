@@ -10,6 +10,7 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type FilterFn,
+  type Row,
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
@@ -48,6 +49,10 @@ export type DataGridColumnMeta = {
   excludeFromExport?: boolean
   /** Header label in Excel. Defaults to column header string. */
   exportHeader?: string
+  /** Prefer this column as the mobile card title. */
+  isPrimary?: boolean
+  /** Hide this column from mobile card detail rows (still in table). */
+  hideOnCard?: boolean
 }
 
 declare module '@tanstack/react-table' {
@@ -55,6 +60,8 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     excludeFromExport?: boolean
     exportHeader?: string
+    isPrimary?: boolean
+    hideOnCard?: boolean
   }
 }
 
@@ -74,9 +81,136 @@ interface DataGridProps<TData> {
   className?: string
   /** Default page size. */
   pageSize?: number
+  /**
+   * On viewports below `md`, render rows as stacked cards instead of a table.
+   * Default true for CRUD grids.
+   */
+  mobileCards?: boolean
 }
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
+
+function isActionsColumn(columnId: string, meta?: DataGridColumnMeta) {
+  return columnId === 'actions' || meta?.excludeFromExport === true
+}
+
+function DataGridMobileCards<TData>({
+  rows,
+  emptyMessage,
+  isLoading,
+}: {
+  rows: Row<TData>[]
+  emptyMessage?: string
+  isLoading: boolean
+}) {
+  const { t } = useTranslation()
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3 md:hidden">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="space-y-3 rounded-xl border border-border bg-card p-4"
+          >
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (rows.length === 0) {
+    return (
+      <div className="md:hidden">
+        <EmptyState
+          icon={Inbox}
+          title={emptyMessage ?? t('dataGrid.empty')}
+          className="py-10"
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3 md:hidden">
+      {rows.map((row) => {
+        const cells = row.getVisibleCells()
+        const actionCells = cells.filter((cell) =>
+          isActionsColumn(cell.column.id, cell.column.columnDef.meta),
+        )
+        const contentCells = cells.filter(
+          (cell) =>
+            !isActionsColumn(cell.column.id, cell.column.columnDef.meta) &&
+            !cell.column.columnDef.meta?.hideOnCard,
+        )
+        const primaryCell =
+          contentCells.find((cell) => cell.column.columnDef.meta?.isPrimary) ??
+          contentCells[0]
+        const detailCells = contentCells.filter(
+          (cell) => cell.id !== primaryCell?.id,
+        )
+
+        return (
+          <article
+            key={row.id}
+            className="rounded-xl border border-border bg-card p-3.5 shadow-xs sm:p-4"
+          >
+            {primaryCell ? (
+              <div className="mb-3 text-base font-semibold leading-snug text-foreground">
+                {flexRender(
+                  primaryCell.column.columnDef.cell,
+                  primaryCell.getContext(),
+                )}
+              </div>
+            ) : null}
+
+            {detailCells.length > 0 ? (
+              <dl className="space-y-2.5 border-t border-border/70 pt-3">
+                {detailCells.map((cell) => {
+                  const header = cell.column.columnDef.header
+                  const label =
+                    typeof header === 'string' ? header : cell.column.id
+                  return (
+                    <div
+                      key={cell.id}
+                      className="grid grid-cols-[minmax(0,38%)_minmax(0,62%)] items-start gap-2 text-sm"
+                    >
+                      <dt className="text-xs font-medium text-muted-foreground">
+                        {label}
+                      </dt>
+                      <dd className="min-w-0 text-start break-words text-foreground [&_*]:whitespace-normal">
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            ) : null}
+
+            {actionCells.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-border/70 pt-3">
+                {actionCells.map((cell) => (
+                  <div key={cell.id} className="min-w-0 grow sm:grow-0">
+                    {flexRender(
+                      cell.column.columnDef.cell,
+                      cell.getContext(),
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </article>
+        )
+      })}
+    </div>
+  )
+}
 
 export function DataGrid<TData>({
   data,
@@ -90,6 +224,7 @@ export function DataGrid<TData>({
   toolbarExtra,
   className,
   pageSize: initialPageSize = 10,
+  mobileCards = true,
 }: DataGridProps<TData>) {
   const { t } = useTranslation()
   const [sorting, setSorting] = useState<SortingState>([])
@@ -187,7 +322,7 @@ export function DataGrid<TData>({
     <div className="flex flex-wrap gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="sm">
+          <Button type="button" variant="outline" size="sm" className="hidden md:inline-flex">
             <Columns3 data-icon="inline-start" />
             {t('dataGrid.columns')}
           </Button>
@@ -219,7 +354,10 @@ export function DataGrid<TData>({
         onClick={handleExport}
       >
         <Download data-icon="inline-start" />
-        {t('dataGrid.exportExcel')}
+        <span className="hidden xs:inline sm:inline">
+          {t('dataGrid.exportExcel')}
+        </span>
+        <span className="sm:hidden">{t('dataGrid.exportExcel')}</span>
       </Button>
     </div>
   )
@@ -227,20 +365,24 @@ export function DataGrid<TData>({
   return (
     <div className={cn('space-y-3', className)}>
       {showSearchToolbar ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/40 p-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3 sm:flex-row sm:flex-wrap sm:items-center">
           {enableSearch ? (
             <Input
-              className="min-w-56 flex-1 basis-64 bg-background sm:max-w-md"
+              className="w-full min-w-0 flex-1 bg-background sm:min-w-56 sm:max-w-md"
               placeholder={searchPlaceholder ?? t('dataGrid.search')}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
             />
           ) : null}
-          {toolbarExtra}
+          {toolbarExtra ? (
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+              {toolbarExtra}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
           {isLoading
             ? t('common.loading')
@@ -249,8 +391,21 @@ export function DataGrid<TData>({
         {tableActions}
       </div>
 
-      <div className="overflow-auto rounded-xl border border-border bg-card shadow-xs">
-        <table className="w-full caption-bottom text-sm">
+      {mobileCards ? (
+        <DataGridMobileCards
+          rows={rows}
+          emptyMessage={emptyMessage}
+          isLoading={isLoading}
+        />
+      ) : null}
+
+      <div
+        className={cn(
+          'overflow-x-auto rounded-xl border border-border bg-card shadow-xs',
+          mobileCards && 'hidden md:block',
+        )}
+      >
+        <table className="w-full min-w-[40rem] caption-bottom text-sm">
           <thead className="sticky top-0 z-10 border-b border-border bg-muted/80 backdrop-blur-sm">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -296,7 +451,10 @@ export function DataGrid<TData>({
           <tbody>
             {isLoading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
-                <tr key={`skeleton-${rowIndex}`} className="border-b border-border/60">
+                <tr
+                  key={`skeleton-${rowIndex}`}
+                  className="border-b border-border/60"
+                >
                   {Array.from({ length: colCount }).map((_, cellIndex) => (
                     <td key={cellIndex} className="px-3 py-3">
                       <Skeleton className="h-4 w-full max-w-40" />
@@ -342,7 +500,7 @@ export function DataGrid<TData>({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-3 py-2">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           <span>{t('dataGrid.rowsPerPage')}</span>
           <select
@@ -360,39 +518,41 @@ export function DataGrid<TData>({
           </select>
         </label>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
           <p className="text-xs text-muted-foreground">
             {t('dataGrid.pageOf', {
               page: pageCount === 0 ? 0 : pageIndex + 1,
               pages: pageCount,
             })}
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-          >
-            <ChevronLeft
-              data-icon="inline-start"
-              className="rtl:rotate-180"
-            />
-            {t('dataGrid.previous')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-          >
-            {t('dataGrid.next')}
-            <ChevronRight
-              data-icon="inline-end"
-              className="rtl:rotate-180"
-            />
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!table.getCanPreviousPage()}
+              onClick={() => table.previousPage()}
+            >
+              <ChevronLeft
+                data-icon="inline-start"
+                className="rtl:rotate-180"
+              />
+              <span className="hidden sm:inline">{t('dataGrid.previous')}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!table.getCanNextPage()}
+              onClick={() => table.nextPage()}
+            >
+              <span className="hidden sm:inline">{t('dataGrid.next')}</span>
+              <ChevronRight
+                data-icon="inline-end"
+                className="rtl:rotate-180"
+              />
+            </Button>
+          </div>
         </div>
       </div>
     </div>

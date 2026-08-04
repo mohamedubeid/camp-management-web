@@ -64,6 +64,7 @@ export function AidDistributionsPage() {
         id: 'name',
         header: t('aid.columns.name'),
         accessorFn: (row) => row.name,
+        meta: { isPrimary: true },
         cell: ({ row }) => (
           <Link
             to={ROUTES.aidDetail(row.original.id)}

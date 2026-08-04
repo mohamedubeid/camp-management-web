@@ -15,9 +15,15 @@ function readStoredLocale(): Locale {
 }
 
 interface UiState {
+  /** Desktop/tablet: expanded vs icon-only sidebar. */
   sidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
   toggleSidebar: () => void
+  /** Mobile: off-canvas navigation drawer. */
+  mobileNavOpen: boolean
+  setMobileNavOpen: (open: boolean) => void
+  toggleMobileNav: () => void
+  closeMobileNav: () => void
   locale: Locale
   setLocale: (locale: Locale) => void
   hydrateLocale: () => void
@@ -27,6 +33,11 @@ export const useUiStore = create<UiState>((set) => ({
   sidebarOpen: true,
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  mobileNavOpen: false,
+  setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+  toggleMobileNav: () =>
+    set((state) => ({ mobileNavOpen: !state.mobileNavOpen })),
+  closeMobileNav: () => set({ mobileNavOpen: false }),
   locale: defaultLocale,
   setLocale: (locale) => {
     localStorage.setItem(STORAGE_KEYS.locale, locale)

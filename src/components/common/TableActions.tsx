@@ -53,7 +53,11 @@ export function TableActionButton({
     <Button
       variant={variant}
       size={size}
-      className={cn('h-7 gap-1.5 px-2 text-xs font-medium', toneClass[tone], className)}
+      className={cn(
+        'h-7 gap-1.5 px-2.5 text-xs font-medium sm:px-2',
+        toneClass[tone],
+        className,
+      )}
       {...props}
     />
   )

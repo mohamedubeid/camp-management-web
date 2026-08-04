@@ -47,7 +47,7 @@ export function ReportPreviewTable({
   }
 
   return (
-    <div className="overflow-auto rounded-lg border border-border">
+    <div className="-mx-1 overflow-x-auto rounded-lg border border-border sm:mx-0">
       <table className="min-w-full border-collapse text-start text-sm">
         <thead className="bg-muted/50">
           {hasGroups ? (

@@ -87,6 +87,7 @@ export function PeoplePage() {
         id: 'name',
         header: t('people.columns.name'),
         accessorFn: (row) => row.name,
+        meta: { isPrimary: true },
         cell: ({ row }) => (
           <span className="font-medium text-foreground">{row.original.name}</span>
         ),

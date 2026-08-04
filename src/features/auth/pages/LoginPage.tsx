@@ -47,11 +47,11 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
+    <div className="flex min-h-svh items-center justify-center bg-muted/40 px-3 py-6 sm:px-4">
       <Card className="w-full max-w-sm shadow-sm">
-        <CardHeader className="border-0 pb-0">
-          <BrandLogo size="lg" className="mb-3" />
-          <CardTitle className="text-xl">{t('auth.title')}</CardTitle>
+        <CardHeader className="border-0 px-4 pb-0 sm:px-5">
+          <BrandLogo size="lg" className="mb-3 size-14 sm:size-16" />
+          <CardTitle className="text-lg sm:text-xl">{t('auth.title')}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {needsReauth ? t('auth.reauthHint') : t('auth.firstLoginHint')}
           </p>

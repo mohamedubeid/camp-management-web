@@ -142,14 +142,15 @@ export function FamilyHouseholdForm({
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
         <div className="sticky top-0 z-20 -mx-1 border-b border-border/70 bg-background/90 px-1 py-3 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] backdrop-blur-md supports-backdrop-filter:bg-background/75 lg:hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">{saveHint}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
               {onCancel ? (
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
+                  className="w-full sm:w-auto"
                   onClick={onCancel}
                 >
                   {t('common.cancel')}
@@ -158,7 +159,7 @@ export function FamilyHouseholdForm({
               <Button
                 type="submit"
                 size="lg"
-                className="min-w-40 shadow-sm"
+                className="w-full min-w-0 shadow-sm sm:min-w-40 sm:w-auto"
                 disabled={submitDisabled}
               >
                 {submitLabel}

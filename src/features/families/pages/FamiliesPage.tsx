@@ -251,6 +251,7 @@ export function FamiliesPage() {
         id: 'headName',
         header: t('families.columns.headName'),
         accessorFn: (row) => row.headName,
+        meta: { isPrimary: true },
         cell: ({ row }) => (
           <span className="font-medium text-foreground">
             {row.original.headName}
