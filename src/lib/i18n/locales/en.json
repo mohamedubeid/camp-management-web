@@ -513,6 +513,15 @@
     "emptyHintNeedSetup": " Set up a camp and section in Settings first.",
     "emptyFiltered": "No people match your search.",
     "searchPlaceholder": "Search…",
+    "filtersTitle": "Filters",
+    "clearFilters": "Clear filters",
+    "filters": {
+      "minAge": "Min age",
+      "maxAge": "Max age",
+      "specificDisease": "Specific disease",
+      "specificDisability": "Specific disability",
+      "specificCondition": "Specific special condition"
+    },
     "exportTitle": "Export people",
     "exportDescription": "Choose columns and drag to set their order, then download Excel.",
     "exportConfirm": "Export ({{count}})",

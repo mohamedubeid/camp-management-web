@@ -33,6 +33,13 @@ import { PersonEditorSheet } from '@/features/people/components/PersonEditorShee
 import { PersonDetailsDialog } from '@/features/people/components/PersonDetailsDialog'
 import { PersonExportSheet } from '@/features/people/components/PersonExportSheet'
 import type { PersonExportContext } from '@/features/people/lib/person-column-catalog'
+import {
+  EMPTY_PERSON_FILTERS,
+  matchesPersonFilters,
+  PeopleFiltersPanel,
+  personFiltersActive,
+  type PersonFiltersState,
+} from '@/features/people-query'
 import { useAllPersonHealthLinks } from '@/hooks/useAllPersonHealthLinks'
 import { useCamps } from '@/hooks/useCamps'
 import { useFamilies } from '@/hooks/useFamilies'
@@ -51,6 +58,7 @@ type PersonRow = {
   name: string
   roleLabel: string
   isHead: boolean
+  campId: string | null
   sectionId: string | null
   sectionName: string
   campName: string
@@ -59,6 +67,9 @@ type PersonRow = {
   maritalValue: MaritalStatus | null
   age: number | null
   birthDateLabel: string
+  diseaseIds: string[]
+  disabilityIds: string[]
+  conditionIds: string[]
   diseaseNames: string
   disabilityNames: string
   conditionNames: string
@@ -118,8 +129,10 @@ export function PeoplePage() {
   )
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [detailsPerson, setDetailsPerson] = useState<PersonRow | null>(null)
+  const [filters, setFilters] = useState<PersonFiltersState>(EMPTY_PERSON_FILTERS)
 
   const isLoading = peopleLoading || healthLinksLoading
+  const filtersActive = personFiltersActive(filters)
 
   const rows = useMemo((): PersonRow[] => {
     const sectionById = new Map(sections.map((section) => [section.id, section]))
@@ -133,7 +146,7 @@ export function PeoplePage() {
       specialConditions.map((row) => [row.id, row.name]),
     )
 
-    return people.map((person, index) => {
+    const built = people.map((person) => {
       const family = familyById.get(person.familyId)
       const section = family
         ? sectionById.get(family.sectionId)
@@ -156,9 +169,9 @@ export function PeoplePage() {
           )
         : t('common.emDash')
 
-      const diseaseIds = diseaseIdsByPerson.get(person.id)
-      const disabilityIds = disabilityIdsByPerson.get(person.id)
-      const conditionIds = conditionIdsByPerson.get(person.id)
+      const diseaseIds = diseaseIdsByPerson.get(person.id) ?? []
+      const disabilityIds = disabilityIdsByPerson.get(person.id) ?? []
+      const conditionIds = conditionIdsByPerson.get(person.id) ?? []
       const diseaseNames = joinLookupNames(diseaseIds, diseaseNameById)
       const disabilityNames = joinLookupNames(
         disabilityIds,
@@ -166,14 +179,19 @@ export function PeoplePage() {
       )
       const conditionNames = joinLookupNames(conditionIds, conditionNameById)
       const age = ageFromBirthDate(person.birthDate ?? undefined)
+      const name = personDisplayName(person)
+      const isHead = family?.headPersonId === person.id
+      const sectionId = section?.id ?? family?.sectionId ?? null
+      const campId = camp?.id ?? section?.campId ?? null
 
       return {
         person,
-        rowNo: index + 1,
-        name: personDisplayName(person),
+        rowNo: 0,
+        name,
         roleLabel,
-        isHead: family?.headPersonId === person.id,
-        sectionId: section?.id ?? family?.sectionId ?? null,
+        isHead,
+        campId,
+        sectionId,
         sectionName: section?.name ?? t('common.emDash'),
         campName: camp?.name ?? t('common.emDash'),
         genderLabel,
@@ -181,14 +199,36 @@ export function PeoplePage() {
         maritalValue,
         age,
         birthDateLabel: person.birthDate?.trim() || t('common.emDash'),
+        diseaseIds,
+        disabilityIds,
+        conditionIds,
         diseaseNames,
         disabilityNames,
         conditionNames,
-        hasDiseases: Boolean(diseaseIds?.length),
-        hasDisabilities: Boolean(disabilityIds?.length),
-        hasConditions: Boolean(conditionIds?.length),
+        hasDiseases: diseaseIds.length > 0,
+        hasDisabilities: disabilityIds.length > 0,
+        hasConditions: conditionIds.length > 0,
       }
     })
+
+    return built
+      .filter((row) =>
+        matchesPersonFilters(
+          {
+            person: row.person,
+            name: row.name,
+            isHead: row.isHead,
+            campId: row.campId,
+            sectionId: row.sectionId,
+            age: row.age,
+            diseaseIds: row.diseaseIds,
+            disabilityIds: row.disabilityIds,
+            conditionIds: row.conditionIds,
+          },
+          filters,
+        ),
+      )
+      .map((row, index) => ({ ...row, rowNo: index + 1 }))
   }, [
     camps,
     conditionIdsByPerson,
@@ -197,6 +237,7 @@ export function PeoplePage() {
     diseaseIdsByPerson,
     diseases,
     families,
+    filters,
     people,
     sections,
     specialConditions,
@@ -510,36 +551,6 @@ export function PeoplePage() {
     ]
   }, [t])
 
-  function getRowSearchText(row: PersonRow) {
-    return [
-      row.name,
-      row.roleLabel,
-      row.isHead ? t('common.yes') : t('common.no'),
-      row.campName,
-      row.sectionName,
-      row.person.nationalId,
-      row.genderLabel,
-      row.birthDateLabel,
-      row.age,
-      row.maritalLabel,
-      row.person.occupation,
-      row.person.student ? t('common.yes') : t('common.no'),
-      row.person.isPregnant ? t('common.yes') : t('common.no'),
-      row.person.isBreastfeeding ? t('common.yes') : t('common.no'),
-      row.person.isDeceased ? t('common.yes') : t('common.no'),
-      row.diseaseNames,
-      row.disabilityNames,
-      row.conditionNames,
-      row.person.healthNotes,
-      row.person.notes,
-      row.person.firstName,
-      row.person.fatherName,
-      row.person.lastName,
-    ]
-      .filter(Boolean)
-      .join(' ')
-  }
-
   function toExportContext(row: PersonRow, index: number): PersonExportContext {
     return {
       person: row.person,
@@ -596,17 +607,33 @@ export function PeoplePage() {
           }
         />
       ) : (
-        <DataGrid
-          data={rows}
-          columns={columns}
-          isLoading={isLoading}
-          emptyMessage={t('people.emptyFiltered')}
-          searchPlaceholder={t('people.searchPlaceholder')}
-          getRowSearchText={getRowSearchText}
-          exportFileName="people"
-          onExportClick={handleRequestExport}
-          pageSize={25}
-        />
+        <>
+          <PeopleFiltersPanel
+            filters={filters}
+            onChange={setFilters}
+            onReset={() => setFilters(EMPTY_PERSON_FILTERS)}
+            camps={camps}
+            sections={sections}
+            diseases={diseases}
+            disabilityTypes={disabilityTypes}
+            specialConditions={specialConditions}
+          />
+
+          <DataGrid
+            data={rows}
+            columns={columns}
+            isLoading={isLoading}
+            emptyMessage={
+              filtersActive
+                ? t('people.emptyFiltered')
+                : t('people.emptyFiltered')
+            }
+            enableSearch={false}
+            exportFileName="people"
+            onExportClick={handleRequestExport}
+            pageSize={25}
+          />
+        </>
       )}
 
       <PersonExportSheet

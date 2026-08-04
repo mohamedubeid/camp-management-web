@@ -525,6 +525,15 @@
     "emptyHintNeedSetup": " أنشئ مخيمًا وقاطعًا من الإعدادات أولًا.",
     "emptyFiltered": "لا يوجد أشخاص يطابقون البحث.",
     "searchPlaceholder": "بحث…",
+    "filtersTitle": "عوامل التصفية",
+    "clearFilters": "مسح التصفية",
+    "filters": {
+      "minAge": "العمر من",
+      "maxAge": "العمر إلى",
+      "specificDisease": "مرض محدد",
+      "specificDisability": "إعاقة محددة",
+      "specificCondition": "ظرف خاص محدد"
+    },
     "exportTitle": "تصدير الأشخاص",
     "exportDescription": "اختر الأعمدة واسحبها لترتيبها، ثم نزّل ملف Excel.",
     "exportConfirm": "تصدير ({{count}})",

@@ -1,0 +1,102 @@
+import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import type { PersonFiltersState } from '@/features/people-query/types'
+import type { Person } from '@/types/entities'
+
+export type PersonFilterContext = {
+  person: Person
+  name: string
+  isHead: boolean
+  campId: string | null
+  sectionId: string | null
+  age: number | null
+  diseaseIds: string[]
+  disabilityIds: string[]
+  conditionIds: string[]
+}
+
+function includesText(value: string | null | undefined, query: string) {
+  if (!query.trim()) return true
+  return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
+}
+
+function matchesYesNo(
+  actual: boolean,
+  filter: '' | 'yes' | 'no',
+): boolean {
+  if (filter === 'yes') return actual
+  if (filter === 'no') return !actual
+  return true
+}
+
+function parseAgeBound(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const value = Number(trimmed)
+  return Number.isFinite(value) ? value : null
+}
+
+export function matchesPersonFilters(
+  ctx: PersonFilterContext,
+  filters: PersonFiltersState,
+): boolean {
+  if (filters.campId && ctx.campId !== filters.campId) return false
+  if (filters.sectionId && ctx.sectionId !== filters.sectionId) return false
+  if (filters.familyRole && ctx.person.familyRole !== filters.familyRole) {
+    return false
+  }
+  if (!matchesYesNo(ctx.isHead, filters.isHead)) return false
+  if (filters.gender && ctx.person.gender !== filters.gender) return false
+  if (
+    filters.maritalStatus &&
+    ctx.person.maritalStatus !== filters.maritalStatus
+  ) {
+    return false
+  }
+  if (!includesText(ctx.name, filters.name)) return false
+  if (!includesText(ctx.person.nationalId, filters.nationalId)) return false
+  if (!includesText(ctx.person.occupation, filters.occupation)) return false
+
+  const minAge = parseAgeBound(filters.minAge)
+  const maxAge = parseAgeBound(filters.maxAge)
+  const age =
+    ctx.age ?? ageFromBirthDate(ctx.person.birthDate ?? undefined)
+  if (minAge != null) {
+    if (age == null || age < minAge) return false
+  }
+  if (maxAge != null) {
+    if (age == null || age > maxAge) return false
+  }
+
+  if (!matchesYesNo(ctx.person.student, filters.student)) return false
+  if (!matchesYesNo(ctx.person.isPregnant, filters.isPregnant)) return false
+  if (!matchesYesNo(ctx.person.isBreastfeeding, filters.isBreastfeeding)) {
+    return false
+  }
+  if (!matchesYesNo(ctx.person.isDeceased, filters.isDeceased)) return false
+
+  const hasDiseases = ctx.diseaseIds.length > 0
+  const hasDisabilities = ctx.disabilityIds.length > 0
+  const hasConditions = ctx.conditionIds.length > 0
+
+  if (!matchesYesNo(hasDiseases, filters.hasDiseases)) return false
+  if (!matchesYesNo(hasDisabilities, filters.hasDisabilities)) return false
+  if (!matchesYesNo(hasConditions, filters.hasSpecialConditions)) return false
+
+  if (filters.diseaseId && !ctx.diseaseIds.includes(filters.diseaseId)) {
+    return false
+  }
+  if (
+    filters.disabilityTypeId &&
+    !ctx.disabilityIds.includes(filters.disabilityTypeId)
+  ) {
+    return false
+  }
+  if (
+    filters.specialConditionId &&
+    !ctx.conditionIds.includes(filters.specialConditionId)
+  ) {
+    return false
+  }
+
+  return true
+}
