@@ -249,7 +249,12 @@ export function PersonDetailsDialog({
           >
             {t('common.close')}
           </Button>
-          <Button asChild type="button" variant="outline">
+          <Button
+            asChild
+            type="button"
+            variant="outline"
+            className="border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+          >
             <Link to={ROUTES.familyDetail(person.familyId)}>
               <Users data-icon="inline-start" />
               {t('people.openFamily')}
@@ -258,6 +263,8 @@ export function PersonDetailsDialog({
           {onEdit ? (
             <Button
               type="button"
+              variant="outline"
+              className="border-amber-500/35 text-amber-800 hover:bg-amber-500/10 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
               onClick={() => {
                 onOpenChange(false)
                 onEdit(person)

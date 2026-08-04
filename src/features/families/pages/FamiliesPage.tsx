@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Archive, Database, Eye, Info, Plus, Users } from 'lucide-react'
+import { Archive, Database, Eye, Pencil, Plus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -397,19 +397,19 @@ export function FamiliesPage() {
           <TableActions>
             <TableActionButton
               type="button"
-              tone="default"
+              tone="primary"
               onClick={() => {
                 setDetailsContext(row.original)
                 setDetailsOpen(true)
               }}
             >
-              <Info className="size-3.5" />
-              {t('families.viewDetails')}
+              <Eye className="size-3.5" />
+              {t('families.open')}
             </TableActionButton>
-            <TableActionButton asChild type="button" tone="primary">
+            <TableActionButton asChild type="button" tone="warning">
               <Link to={ROUTES.familyDetail(row.original.family.id)}>
-                <Eye className="size-3.5" />
-                {t('families.open')}
+                <Pencil className="size-3.5" />
+                {t('common.edit')}
               </Link>
             </TableActionButton>
             <TableActionButton
@@ -423,7 +423,7 @@ export function FamiliesPage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 300,
+        size: 260,
       },
     ]
   }, [isSaving, t])

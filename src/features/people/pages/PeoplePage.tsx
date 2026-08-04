@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Plus, UserRound, Pencil, Users, Info } from 'lucide-react'
+import { Plus, UserRound, Pencil, Users, Eye } from 'lucide-react'
 
 import { DataGrid } from '@/components/data-grid'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -476,18 +476,18 @@ export function PeoplePage() {
           <TableActions>
             <TableActionButton
               type="button"
-              tone="default"
+              tone="primary"
               onClick={() => {
                 setDetailsPerson(row.original)
                 setDetailsOpen(true)
               }}
             >
-              <Info className="size-3.5" />
-              {t('people.viewDetails')}
+              <Eye className="size-3.5" />
+              {t('people.open')}
             </TableActionButton>
             <TableActionButton
               type="button"
-              tone="primary"
+              tone="warning"
               onClick={() => {
                 setSheetMode('edit')
                 setEditingPerson(row.original.person)
@@ -497,7 +497,7 @@ export function PeoplePage() {
               <Pencil className="size-3.5" />
               {t('common.edit')}
             </TableActionButton>
-            <TableActionButton asChild type="button" tone="default">
+            <TableActionButton asChild type="button" tone="success">
               <Link to={ROUTES.familyDetail(row.original.person.familyId)}>
                 <Users className="size-3.5" />
                 {t('people.openFamily')}
@@ -505,7 +505,7 @@ export function PeoplePage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 320,
+        size: 340,
       },
     ]
   }, [t])

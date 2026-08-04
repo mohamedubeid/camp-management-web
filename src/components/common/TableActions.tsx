@@ -26,7 +26,7 @@ export function TableActions({
   )
 }
 
-type TableActionTone = 'default' | 'primary' | 'success' | 'danger'
+type TableActionTone = 'default' | 'primary' | 'success' | 'warning' | 'danger'
 
 const toneClass: Record<TableActionTone, string> = {
   default: '',
@@ -34,6 +34,8 @@ const toneClass: Record<TableActionTone, string> = {
     'border-primary/25 text-primary hover:bg-primary/10 hover:text-primary',
   success:
     'border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300',
+  warning:
+    'border-amber-500/35 text-amber-800 hover:bg-amber-500/10 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200',
   danger:
     'border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive',
 }

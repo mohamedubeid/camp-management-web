@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -510,8 +510,8 @@ export function FamilyDetailsDialog({
           </Button>
           <Button asChild type="button">
             <Link to={ROUTES.familyDetail(context.family.id)}>
-              <Eye data-icon="inline-start" />
-              {t('families.openFile')}
+              <Pencil data-icon="inline-start" />
+              {t('common.edit')}
             </Link>
           </Button>
         </DialogFooter>
