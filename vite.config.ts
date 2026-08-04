@@ -11,13 +11,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons.svg'],
+      includeAssets: ['favicon.svg', 'icons.svg', 'camp-logo.png'],
       manifest: {
         name: 'Camp Management System',
         short_name: 'Camp MS',
         description:
           'Offline-first camp management for families, people, and humanitarian data.',
-        theme_color: '#0f766e',
+        theme_color: '#1e3a5f',
         background_color: '#f8fafc',
         display: 'standalone',
         orientation: 'portrait-primary',
@@ -25,15 +25,15 @@ export default defineConfig({
         scope: '/',
         icons: [
           {
-            src: 'pwa-192.svg',
+            src: 'camp-logo.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-512.svg',
+            src: 'camp-logo.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable',
           },
         ],

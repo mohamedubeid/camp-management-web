@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuthStore } from '@/app/store/auth-store'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -49,9 +50,7 @@ export function LoginPage() {
     <div className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader className="border-0 pb-0">
-          <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-            {t('common.appNameShort')}
-          </div>
+          <BrandLogo size="lg" className="mb-3" />
           <CardTitle className="text-xl">{t('auth.title')}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {needsReauth ? t('auth.reauthHint') : t('auth.firstLoginHint')}

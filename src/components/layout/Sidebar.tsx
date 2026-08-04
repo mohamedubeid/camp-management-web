@@ -13,6 +13,7 @@ import {
 
 import { useAuthStore } from '@/app/store/auth-store'
 import { useUiStore } from '@/app/store/ui-store'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import {
@@ -59,10 +60,13 @@ export function Sidebar() {
         sidebarOpen ? 'w-60' : 'w-[4.25rem]',
       )}
     >
-      <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
-          {t('common.appNameShort')}
-        </div>
+      <div
+        className={cn(
+          'flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3',
+          !sidebarOpen && 'justify-center px-2',
+        )}
+      >
+        <BrandLogo size="sm" className={cn(!sidebarOpen && 'size-9')} />
         <div className={cn('min-w-0', !sidebarOpen && 'sr-only')}>
           <p className="truncate text-sm font-semibold tracking-tight">
             {t('common.appName')}
