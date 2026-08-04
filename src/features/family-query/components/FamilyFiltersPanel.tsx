@@ -12,6 +12,7 @@ import {
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
 import type { FamilyFiltersState } from '@/features/family-query/types'
+import { FamilySizeRangeSlider } from '@/features/family-query/components/FamilySizeRangeSlider'
 import type { Camp, City, Governorate, Section } from '@/types/entities'
 
 function FilterField({
@@ -219,55 +220,19 @@ export function FamilyFiltersPanel({
           />
         </FilterField>
 
-        <FilterField label={t('reports.filters.minFamilySize')}>
-          <input
-            type="number"
-            min={0}
-            className={filterFieldClassName}
-            value={filters.minFamilySize}
-            onChange={(event) => update('minFamilySize', event.target.value)}
+        <div className="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-2">
+          <FamilySizeRangeSlider
+            minValue={filters.minFamilySize}
+            maxValue={filters.maxFamilySize}
+            onChange={(range) =>
+              onChange({
+                ...filters,
+                minFamilySize: range.minFamilySize,
+                maxFamilySize: range.maxFamilySize,
+              })
+            }
           />
-        </FilterField>
-
-        <FilterField label={t('reports.filters.maxFamilySize')}>
-          <input
-            type="number"
-            min={0}
-            className={filterFieldClassName}
-            value={filters.maxFamilySize}
-            onChange={(event) => update('maxFamilySize', event.target.value)}
-          />
-        </FilterField>
-
-        <FilterField label={t('reports.filters.minChildren')}>
-          <input
-            type="number"
-            min={0}
-            className={filterFieldClassName}
-            value={filters.minChildren}
-            onChange={(event) => update('minChildren', event.target.value)}
-          />
-        </FilterField>
-
-        <FilterField label={t('reports.filters.minMales')}>
-          <input
-            type="number"
-            min={0}
-            className={filterFieldClassName}
-            value={filters.minMales}
-            onChange={(event) => update('minMales', event.target.value)}
-          />
-        </FilterField>
-
-        <FilterField label={t('reports.filters.minFemales')}>
-          <input
-            type="number"
-            min={0}
-            className={filterFieldClassName}
-            value={filters.minFemales}
-            onChange={(event) => update('minFemales', event.target.value)}
-          />
-        </FilterField>
+        </div>
 
         {(
           [

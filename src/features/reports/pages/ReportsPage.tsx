@@ -1,14 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Download, Save, Trash2 } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { confirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import {
-  fieldClassName,
-  filterSelectClassName,
-} from '@/components/forms/field-styles'
+import { filterSelectClassName } from '@/components/forms/field-styles'
 import { ReportColumnPicker } from '@/features/reports/components/ReportColumnPicker'
 import { ReportFiltersPanel } from '@/features/reports/components/ReportFiltersPanel'
 import { ReportPreviewTable } from '@/features/reports/components/ReportPreviewTable'
@@ -18,16 +14,12 @@ import {
   cloneDefinition,
   createBlankFamilyPreset,
   createBldaPreset,
-  deleteReportPreset,
   isBuiltinPresetId,
-  listReportPresets,
-  saveReportPreset,
-  saveReportPresetAs,
+  listBuiltinReportPresets,
 } from '@/features/reports/lib/report-presets'
 import {
   EMPTY_FAMILY_REPORT_FILTERS,
   filtersStateToReportFilters,
-  reportFiltersToState,
   type FamilyReportFiltersState,
   type ReportDefinition,
 } from '@/features/reports/types/report-definition'
@@ -37,6 +29,8 @@ import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
 import { exportGroupedRowsToXlsx } from '@/lib/export/xlsx'
 
+const CUSTOM_REPORT_ID = 'session:custom'
+
 function safeFileName(title: string): string {
   const cleaned = title
     .trim()
@@ -44,6 +38,24 @@ function safeFileName(title: string): string {
     .replace(/\s+/g, '-')
   return cleaned || 'family-report'
 }
+
+function presetLabel(
+  preset: ReportDefinition,
+  t: (key: string) => string,
+): string {
+  if (preset.id === BLDA_PRESET_ID) return t('reports.presets.blda')
+  return preset.title
+}
+
+function createSessionCustomReport(title: string): ReportDefinition {
+  const blank = createBlankFamilyPreset(title)
+  return {
+    ...blank,
+    id: CUSTOM_REPORT_ID,
+  }
+}
+
+type ReportMode = 'builtin' | 'custom'
 
 export function ReportsPage() {
   const { t } = useTranslation()
@@ -53,19 +65,25 @@ export function ReportsPage() {
   const { governorates } = useGovernorates()
   const { cities } = useCities()
 
-  const [presetsVersion, setPresetsVersion] = useState(0)
-  const presets = useMemo(() => {
-    void presetsVersion
-    return listReportPresets()
-  }, [presetsVersion])
+  const presets = useMemo(
+    () =>
+      listBuiltinReportPresets().map((preset) =>
+        cloneDefinition(preset, {
+          title: presetLabel(preset, t),
+        }),
+      ),
+    [t],
+  )
 
+  const [mode, setMode] = useState<ReportMode>('builtin')
   const [definition, setDefinition] = useState<ReportDefinition>(() =>
     createBldaPreset(t('reports.presets.blda')),
   )
   const [filters, setFilters] = useState<FamilyReportFiltersState>(
     EMPTY_FAMILY_REPORT_FILTERS,
   )
-  const [titleDraft, setTitleDraft] = useState(definition.title)
+
+  const isCustom = mode === 'custom' || !isBuiltinPresetId(definition.id)
 
   const reportFilters = useMemo(
     () => filtersStateToReportFilters(filters),
@@ -86,94 +104,30 @@ export function ReportsPage() {
     [contexts, definition.columns, definition.sort, reportFilters, t],
   )
 
-  function refreshPresets() {
-    setPresetsVersion((value) => value + 1)
+  function switchToBuiltin(presetId?: string) {
+    const targetId = presetId ?? presets[0]?.id ?? BLDA_PRESET_ID
+    const preset =
+      presets.find((item) => item.id === targetId) ??
+      createBldaPreset(t('reports.presets.blda'))
+    setMode('builtin')
+    setDefinition(cloneDefinition(preset))
+  }
+
+  function switchToCustom() {
+    setMode('custom')
+    setDefinition(createSessionCustomReport(t('reports.presets.custom')))
+  }
+
+  function handleModeChange(next: ReportMode) {
+    if (next === 'custom') switchToCustom()
+    else switchToBuiltin(definition.id.startsWith('builtin:') ? definition.id : undefined)
   }
 
   function loadPreset(id: string) {
-    const preset =
-      presets.find((item) => item.id === id) ??
-      (id === BLDA_PRESET_ID ? createBldaPreset(t('reports.presets.blda')) : null)
+    const preset = presets.find((item) => item.id === id)
     if (!preset) return
-    const next = cloneDefinition(preset, {
-      title:
-        preset.id === BLDA_PRESET_ID ? t('reports.presets.blda') : preset.title,
-    })
-    setDefinition(next)
-    setTitleDraft(next.title)
-    setFilters(reportFiltersToState(next.filters))
-  }
-
-  function handleNew() {
-    const blank = createBlankFamilyPreset(t('reports.presets.custom'))
-    setDefinition(blank)
-    setTitleDraft(blank.title)
-    setFilters(EMPTY_FAMILY_REPORT_FILTERS)
-  }
-
-  async function handleSave() {
-    const title = titleDraft.trim() || definition.title
-    if (isBuiltinPresetId(definition.id)) {
-      const saved = saveReportPresetAs(
-        {
-          ...definition,
-          title,
-          filters: reportFilters,
-          columns: definition.columns,
-        },
-        title,
-      )
-      setDefinition(saved)
-      setTitleDraft(saved.title)
-      refreshPresets()
-      toast.success(t('reports.toastSaved'))
-      return
-    }
-
-    const saved = saveReportPreset({
-      ...definition,
-      title,
-      filters: reportFilters,
-    })
-    setDefinition(saved)
-    setTitleDraft(saved.title)
-    refreshPresets()
-    toast.success(t('reports.toastSaved'))
-  }
-
-  async function handleSaveAs() {
-    const title =
-      window.prompt(t('reports.saveAsPrompt'), titleDraft.trim())?.trim() ?? ''
-    if (!title) return
-    const saved = saveReportPresetAs(
-      {
-        ...definition,
-        filters: reportFilters,
-        columns: definition.columns,
-      },
-      title,
-    )
-    setDefinition(saved)
-    setTitleDraft(saved.title)
-    refreshPresets()
-    toast.success(t('reports.toastSaved'))
-  }
-
-  async function handleDelete() {
-    if (isBuiltinPresetId(definition.id)) return
-    const confirmed = await confirm({
-      title: t('reports.confirmDeleteTitle'),
-      description: t('reports.confirmDeleteDescription', {
-        name: definition.title,
-      }),
-      confirmLabel: t('common.delete'),
-      variant: 'destructive',
-    })
-    if (!confirmed) return
-    deleteReportPreset(definition.id)
-    refreshPresets()
-    loadPreset(BLDA_PRESET_ID)
-    toast.success(t('reports.toastDeleted'))
+    setMode('builtin')
+    setDefinition(cloneDefinition(preset))
   }
 
   function handleExport() {
@@ -184,7 +138,7 @@ export function ReportsPage() {
     exportGroupedRowsToXlsx(
       result.rows,
       result.headers,
-      safeFileName(titleDraft || definition.title),
+      safeFileName(definition.title),
       t('reports.sheetName'),
     )
     toast.success(t('reports.toastExported'))
@@ -192,82 +146,73 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6 text-start">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('reports.pageTitle')}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {t('reports.description')}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {t('reports.pageTitle')}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t('reports.description')}
+          </p>
+        </div>
+        <Button type="button" onClick={handleExport}>
+          <Download className="size-3.5" />
+          {t('reports.exportExcel')}
+        </Button>
       </div>
 
-      <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <label className="min-w-48 flex-1 space-y-1.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            {t('reports.preset')}
-          </span>
-          <select
-            className={filterSelectClassName}
-            value={definition.id}
-            onChange={(event) => loadPreset(event.target.value)}
-          >
-            {presets.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.id === BLDA_PRESET_ID
-                  ? t('reports.presets.blda')
-                  : preset.title}
-              </option>
-            ))}
-            {!presets.some((preset) => preset.id === definition.id) ? (
-              <option value={definition.id}>{definition.title}</option>
-            ) : null}
-          </select>
-        </label>
-
-        <label className="min-w-48 flex-1 space-y-1.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            {t('reports.reportTitle')}
-          </span>
-          <input
-            className={fieldClassName}
-            value={titleDraft}
-            onChange={(event) => setTitleDraft(event.target.value)}
-          />
-        </label>
-
+      <section className="space-y-3 rounded-xl border border-border bg-card p-3">
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={handleNew}>
-            {t('reports.newReport')}
-          </Button>
-          <Button type="button" variant="outline" onClick={handleSave}>
-            <Save className="size-3.5" />
-            {t('common.save')}
-          </Button>
-          <Button type="button" variant="outline" onClick={handleSaveAs}>
-            {t('reports.saveAs')}
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'builtin' ? 'default' : 'outline'}
+            onClick={() => handleModeChange('builtin')}
+          >
+            {t('reports.modeBuiltin')}
           </Button>
           <Button
             type="button"
-            variant="outline"
-            disabled={isBuiltinPresetId(definition.id)}
-            onClick={handleDelete}
+            size="sm"
+            variant={mode === 'custom' ? 'default' : 'outline'}
+            onClick={() => handleModeChange('custom')}
           >
-            <Trash2 className="size-3.5" />
-            {t('common.delete')}
-          </Button>
-          <Button type="button" onClick={handleExport}>
-            <Download className="size-3.5" />
-            {t('reports.exportExcel')}
+            {t('reports.modeCustom')}
           </Button>
         </div>
+
+        {mode === 'builtin' ? (
+          <label className="block max-w-md space-y-1.5">
+            <span className="text-xs font-medium text-muted-foreground">
+              {t('reports.preset')}
+            </span>
+            <select
+              className={filterSelectClassName}
+              value={definition.id}
+              onChange={(event) => loadPreset(event.target.value)}
+            >
+              {presets.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {presetLabel(preset, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {t('reports.customHint')}
+          </p>
+        )}
       </section>
 
-      <ReportColumnPicker
-        selectedKeys={definition.columns}
-        onChange={(columns) =>
-          setDefinition((current) => ({ ...current, columns }))
-        }
-      />
+      {isCustom ? (
+        <ReportColumnPicker
+          selectedKeys={definition.columns}
+          onChange={(columns) =>
+            setDefinition((current) => ({ ...current, columns }))
+          }
+        />
+      ) : null}
 
       <ReportFiltersPanel
         filters={filters}

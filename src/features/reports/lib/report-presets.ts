@@ -105,8 +105,13 @@ function writeUserPresets(presets: ReportDefinition[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(presets))
 }
 
+export function listBuiltinReportPresets(): ReportDefinition[] {
+  return [createBldaPreset()]
+}
+
+/** @deprecated Prefer listBuiltinReportPresets — custom user templates are no longer used. */
 export function listReportPresets(): ReportDefinition[] {
-  return [createBldaPreset(), ...readUserPresets()]
+  return listBuiltinReportPresets()
 }
 
 export function getReportPreset(id: string): ReportDefinition | undefined {
