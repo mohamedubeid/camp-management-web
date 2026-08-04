@@ -76,6 +76,11 @@ interface DataGridProps<TData> {
   /** Text used by the global search box. Required when enableSearch is true. */
   getRowSearchText?: (row: TData) => string
   exportFileName: string
+  /**
+   * When set, the Export button calls this instead of the built-in
+   * visible-columns export (e.g. open a column-picker dialog).
+   */
+  onExportClick?: () => void
   /** Optional controls rendered in the toolbar (e.g. section filter). */
   toolbarExtra?: React.ReactNode
   className?: string
@@ -221,6 +226,7 @@ export function DataGrid<TData>({
   enableSearch = true,
   getRowSearchText,
   exportFileName,
+  onExportClick,
   toolbarExtra,
   className,
   pageSize: initialPageSize = 10,
@@ -351,7 +357,7 @@ export function DataGrid<TData>({
         variant="outline"
         size="sm"
         disabled={filteredCount === 0}
-        onClick={handleExport}
+        onClick={onExportClick ?? handleExport}
       >
         <Download data-icon="inline-start" />
         <span className="hidden xs:inline sm:inline">

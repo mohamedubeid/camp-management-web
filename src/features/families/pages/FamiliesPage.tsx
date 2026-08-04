@@ -1,7 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Database, Filter, Plus, RotateCcw, Users, Archive, Eye } from 'lucide-react'
+import { Archive, Database, Eye, Plus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -19,64 +19,45 @@ import {
   MaritalBadge,
   SectionBadge,
 } from '@/components/common/ValueBadges'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import {
-  filterFieldClassName,
-  filterSelectClassName,
-} from '@/components/forms/field-styles'
+import { Button } from '@/components/ui/button'
 import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
-  personDisplayName,
 } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
+import {
+  EMPTY_FAMILY_FILTERS,
+  FamilyFiltersPanel,
+  filtersStateToFamilyFilters,
+  matchesFamilyFilters,
+  type FamilyFiltersState,
+} from '@/features/family-query'
+import { FamilyExportSheet } from '@/features/families/components/FamilyExportSheet'
+import {
+  personFourPartName,
+  type FamilyReportContext,
+} from '@/features/reports/lib/family-column-catalog'
+import { useCamps } from '@/hooks/useCamps'
 import { useFamilies } from '@/hooks/useFamilies'
-import { usePeople } from '@/hooks/usePeople'
+import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
+import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
 import { seedDemoFamilies } from '@/services/seed-families.service'
-import type { Family, Gender, MaritalStatus, Person, Section } from '@/types/entities'
+import type { Gender, MaritalStatus } from '@/types/entities'
 
-type FamilyRow = {
-  family: Family
-  sectionName: string
-  head: Person | null
+type FamilyRow = FamilyReportContext & {
+  rowNo: number
   headName: string
   headNationalId: string
-  headGender: string
+  headGenderLabel: string
   headGenderValue: Gender | null
-  headMaritalStatus: string
-  headMaritalStatusValue: MaritalStatus | null
-  memberCount: number
-  maleCount: number
-  femaleCount: number
-}
-
-type FamilyFilters = {
-  headName: string
-  headNationalId: string
-  gender: '' | Gender
-  maritalStatus: '' | MaritalStatus
-  phone: string
-  alternatePhone: string
-  sectionId: string
-}
-
-const EMPTY_FILTERS: FamilyFilters = {
-  headName: '',
-  headNationalId: '',
-  gender: '',
-  maritalStatus: '',
-  phone: '',
-  alternatePhone: '',
-  sectionId: '',
+  headMaritalLabel: string
+  headMaritalValue: MaritalStatus | null
+  sectionName: string
+  campName: string
+  governorateName: string
+  cityNameLabel: string
 }
 
 function genderLabel(t: (key: string) => string, gender: Gender | undefined) {
@@ -97,70 +78,37 @@ function maritalLabel(
   return labelKey ? t(labelKey) : status
 }
 
-function FilterField({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
+function YesNoBadge({ value, yesLabel, noLabel }: {
+  value: boolean
+  yesLabel: string
+  noLabel: string
 }) {
-  return (
-    <label className="block min-w-0 space-y-1.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      {children}
-    </label>
+  return value ? (
+    <Badge variant="success">{yesLabel}</Badge>
+  ) : (
+    <Badge variant="muted">{noLabel}</Badge>
   )
-}
-
-function includesText(value: string | null | undefined, query: string) {
-  if (!query.trim()) return true
-  return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
 }
 
 export function FamiliesPage() {
   const { t } = useTranslation()
+  const { contexts, isLoading: contextsLoading } = useFamilyReportContexts()
+  const { camps } = useCamps()
   const { sections } = useSections()
-  const { people } = usePeople()
-  const { families, isLoading, error, isSaving, deleteFamily } = useFamilies()
-  const [filters, setFilters] = useState<FamilyFilters>(EMPTY_FILTERS)
+  const { governorates } = useGovernorates()
+  const { cities } = useCities()
+  const { error, isSaving, deleteFamily } = useFamilies()
+  const [filters, setFilters] = useState<FamilyFiltersState>(EMPTY_FAMILY_FILTERS)
   const [isSeeding, setIsSeeding] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
 
-  const personById = useMemo(
-    () => new Map(people.map((person) => [person.id, person])),
-    [people],
-  )
-  const sectionById = useMemo(
-    () => new Map(sections.map((section) => [section.id, section])),
-    [sections],
+  const activeFilters = useMemo(
+    () => filtersStateToFamilyFilters(filters),
+    [filters],
   )
 
-  const memberStatsByFamilyId = useMemo(() => {
-    const stats = new Map<
-      string,
-      { total: number; male: number; female: number }
-    >()
-    for (const person of people) {
-      const current = stats.get(person.familyId) ?? {
-        total: 0,
-        male: 0,
-        female: 0,
-      }
-      current.total += 1
-      if (person.gender === 'MALE') current.male += 1
-      if (person.gender === 'FEMALE') current.female += 1
-      stats.set(person.familyId, current)
-    }
-    return stats
-  }, [people])
-
-  const filtersActive = Object.values(filters).some((value) => value !== '')
-
-  function updateFilter<K extends keyof FamilyFilters>(
-    key: K,
-    value: FamilyFilters[K],
-  ) {
-    setFilters((current) => ({ ...current, [key]: value }))
-  }
+  const filtersActive = activeFilters.length > 0
+  const isLoading = contextsLoading
 
   async function handleSeedDemo() {
     setIsSeeding(true)
@@ -199,54 +147,41 @@ export function FamiliesPage() {
   }
 
   const rows = useMemo((): FamilyRow[] => {
-    return families
-      .map((family) => {
-        const section: Section | undefined = sectionById.get(family.sectionId)
-        const head = family.headPersonId
-          ? (personById.get(family.headPersonId) ?? null)
-          : null
-        return {
-          family,
-          sectionName: section?.name ?? t('common.emDash'),
-          head,
-          headName: head ? personDisplayName(head) : t('common.emDash'),
-          headNationalId: head?.nationalId?.trim() || t('common.emDash'),
-          headGender: genderLabel(t, head?.gender),
-          headGenderValue: head?.gender ?? null,
-          headMaritalStatus: maritalLabel(t, head?.maritalStatus),
-          headMaritalStatusValue: head?.maritalStatus ?? null,
-          memberCount: memberStatsByFamilyId.get(family.id)?.total ?? 0,
-          maleCount: memberStatsByFamilyId.get(family.id)?.male ?? 0,
-          femaleCount: memberStatsByFamilyId.get(family.id)?.female ?? 0,
-        }
-      })
-      .filter((row) => {
-        if (filters.sectionId && row.family.sectionId !== filters.sectionId) {
-          return false
-        }
-        if (filters.gender && row.headGenderValue !== filters.gender) {
-          return false
-        }
-        if (
-          filters.maritalStatus &&
-          row.headMaritalStatusValue !== filters.maritalStatus
-        ) {
-          return false
-        }
-        if (!includesText(row.headName, filters.headName)) return false
-        if (!includesText(row.headNationalId, filters.headNationalId)) {
-          return false
-        }
-        if (!includesText(row.family.phone, filters.phone)) return false
-        if (!includesText(row.family.alternatePhone, filters.alternatePhone)) {
-          return false
-        }
-        return true
-      })
-  }, [families, filters, memberStatsByFamilyId, personById, sectionById, t])
+    return contexts
+      .filter((ctx) => matchesFamilyFilters(ctx, activeFilters))
+      .map((ctx, index) => ({
+        ...ctx,
+        rowNo: index + 1,
+        headName: ctx.head
+          ? personFourPartName(ctx.head)
+          : t('common.emDash'),
+        headNationalId: ctx.head?.nationalId?.trim() || t('common.emDash'),
+        headGenderLabel: genderLabel(t, ctx.head?.gender),
+        headGenderValue: ctx.head?.gender ?? null,
+        headMaritalLabel: maritalLabel(t, ctx.head?.maritalStatus),
+        headMaritalValue: ctx.head?.maritalStatus ?? null,
+        sectionName: ctx.section?.name ?? t('common.emDash'),
+        campName: ctx.camp?.name ?? t('common.emDash'),
+        governorateName: ctx.governorate?.name ?? t('common.emDash'),
+        cityNameLabel: ctx.cityName?.trim() || t('common.emDash'),
+      }))
+  }, [activeFilters, contexts, t])
 
   const columns = useMemo((): ColumnDef<FamilyRow, unknown>[] => {
     return [
+      {
+        id: 'rowNo',
+        header: '#',
+        accessorFn: (row) => row.rowNo,
+        enableSorting: false,
+        meta: { hideOnCard: true },
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.rowNo}
+          </span>
+        ),
+        size: 48,
+      },
       {
         id: 'headName',
         header: t('families.columns.headName'),
@@ -273,10 +208,10 @@ export function FamiliesPage() {
       {
         id: 'headGender',
         header: t('families.columns.headGender'),
-        accessorFn: (row) => row.headGender,
+        accessorFn: (row) => row.headGenderLabel,
         cell: ({ row }) => (
           <GenderBadge gender={row.original.headGenderValue}>
-            {row.original.headGender}
+            {row.original.headGenderLabel}
           </GenderBadge>
         ),
         size: 100,
@@ -284,10 +219,10 @@ export function FamiliesPage() {
       {
         id: 'headMaritalStatus',
         header: t('families.columns.headMaritalStatus'),
-        accessorFn: (row) => row.headMaritalStatus,
+        accessorFn: (row) => row.headMaritalLabel,
         cell: ({ row }) => (
-          <MaritalBadge status={row.original.headMaritalStatusValue}>
-            {row.original.headMaritalStatus}
+          <MaritalBadge status={row.original.headMaritalValue}>
+            {row.original.headMaritalLabel}
           </MaritalBadge>
         ),
         size: 130,
@@ -315,6 +250,13 @@ export function FamiliesPage() {
         size: 130,
       },
       {
+        id: 'camp',
+        header: t('reports.columns.campName'),
+        accessorFn: (row) => row.campName,
+        cell: ({ row }) => row.original.campName,
+        size: 130,
+      },
+      {
         id: 'section',
         header: t('families.columns.section'),
         accessorFn: (row) => row.sectionName,
@@ -326,12 +268,24 @@ export function FamiliesPage() {
         size: 140,
       },
       {
+        id: 'governorate',
+        header: t('reports.columns.governorate'),
+        accessorFn: (row) => row.governorateName,
+        cell: ({ row }) => row.original.governorateName,
+        size: 120,
+      },
+      {
+        id: 'city',
+        header: t('reports.columns.city'),
+        accessorFn: (row) => row.cityNameLabel,
+        cell: ({ row }) => row.original.cityNameLabel,
+        size: 120,
+      },
+      {
         id: 'memberCount',
         header: t('families.columns.memberCount'),
-        accessorFn: (row) => row.memberCount,
-        cell: ({ row }) => (
-          <CountBadge>{row.original.memberCount}</CountBadge>
-        ),
+        accessorFn: (row) => row.familySize,
+        cell: ({ row }) => <CountBadge>{row.original.familySize}</CountBadge>,
         size: 88,
       },
       {
@@ -351,6 +305,83 @@ export function FamiliesPage() {
           <CountBadge tone="female">{row.original.femaleCount}</CountBadge>
         ),
         size: 80,
+      },
+      {
+        id: 'childrenCount',
+        header: t('families.columns.childrenCount'),
+        accessorFn: (row) => row.childrenCount,
+        cell: ({ row }) => (
+          <CountBadge>{row.original.childrenCount}</CountBadge>
+        ),
+        size: 90,
+      },
+      {
+        id: 'hasDisability',
+        header: t('families.columns.hasDisability'),
+        accessorFn: (row) => (row.hasDisability ? t('common.yes') : t('common.no')),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.hasDisability}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 110,
+      },
+      {
+        id: 'hasChronicDisease',
+        header: t('families.columns.hasChronicDisease'),
+        accessorFn: (row) =>
+          row.hasChronicDisease ? t('common.yes') : t('common.no'),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.hasChronicDisease}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 120,
+      },
+      {
+        id: 'pregnantOrBreastfeeding',
+        header: t('families.columns.pregnantOrBreastfeeding'),
+        accessorFn: (row) =>
+          row.hasPregnantOrBreastfeeding ? t('common.yes') : t('common.no'),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.hasPregnantOrBreastfeeding}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 140,
+      },
+      {
+        id: 'womanHeaded',
+        header: t('families.columns.womanHeaded'),
+        accessorFn: (row) =>
+          row.isWomanHeaded ? t('common.yes') : t('common.no'),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.isWomanHeaded}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 120,
+      },
+      {
+        id: 'hasElderly',
+        header: t('families.columns.hasElderly'),
+        accessorFn: (row) => (row.hasElderly ? t('common.yes') : t('common.no')),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.hasElderly}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 100,
       },
       {
         id: 'actions',
@@ -390,7 +421,7 @@ export function FamiliesPage() {
         badge={
           !isLoading ? (
             <Badge variant="muted">
-              {t('families.familyCount', { count: families.length })}
+              {t('families.familyCount', { count: contexts.length })}
             </Badge>
           ) : null
         }
@@ -417,7 +448,7 @@ export function FamiliesPage() {
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-      {!isLoading && families.length === 0 ? (
+      {!isLoading && contexts.length === 0 ? (
         <EmptyState
           icon={Users}
           title={t('families.emptyTitle')}
@@ -446,145 +477,38 @@ export function FamiliesPage() {
         />
       ) : (
         <>
-          <Card>
-            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Filter className="size-4" />
-                </span>
-                <div>
-                  <CardTitle className="text-sm">
-                    {t('families.filtersTitle')}
-                  </CardTitle>
-                  <CardDescription>{t('families.filtersHint')}</CardDescription>
-                </div>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!filtersActive}
-                onClick={() => setFilters(EMPTY_FILTERS)}
-              >
-                <RotateCcw data-icon="inline-start" />
-                {t('families.clearFilters')}
-              </Button>
-            </CardHeader>
-
-            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              <FilterField label={t('families.columns.headName')}>
-                <input
-                  className={filterFieldClassName}
-                  value={filters.headName}
-                  placeholder={t('families.columns.headName')}
-                  onChange={(event) =>
-                    updateFilter('headName', event.target.value)
-                  }
-                />
-              </FilterField>
-
-              <FilterField label={t('families.columns.headNationalId')}>
-                <input
-                  className={filterFieldClassName}
-                  value={filters.headNationalId}
-                  inputMode="numeric"
-                  placeholder={t('families.columns.headNationalId')}
-                  onChange={(event) =>
-                    updateFilter('headNationalId', event.target.value)
-                  }
-                />
-              </FilterField>
-
-              <FilterField label={t('families.columns.headGender')}>
-                <select
-                  className={filterSelectClassName}
-                  value={filters.gender}
-                  onChange={(event) =>
-                    updateFilter(
-                      'gender',
-                      event.target.value as FamilyFilters['gender'],
-                    )
-                  }
-                >
-                  <option value="">{t('families.allGenders')}</option>
-                  {GENDER_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(option.labelKey)}
-                    </option>
-                  ))}
-                </select>
-              </FilterField>
-
-              <FilterField label={t('families.columns.headMaritalStatus')}>
-                <select
-                  className={filterSelectClassName}
-                  value={filters.maritalStatus}
-                  onChange={(event) =>
-                    updateFilter(
-                      'maritalStatus',
-                      event.target.value as FamilyFilters['maritalStatus'],
-                    )
-                  }
-                >
-                  <option value="">{t('families.allMaritalStatuses')}</option>
-                  {MARITAL_STATUS_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(option.labelKey)}
-                    </option>
-                  ))}
-                </select>
-              </FilterField>
-
-              <FilterField label={t('families.columns.phone')}>
-                <input
-                  className={filterFieldClassName}
-                  value={filters.phone}
-                  inputMode="tel"
-                  placeholder={t('families.columns.phone')}
-                  onChange={(event) =>
-                    updateFilter('phone', event.target.value)
-                  }
-                />
-              </FilterField>
-
-              <FilterField label={t('families.columns.alternatePhone')}>
-                <input
-                  className={filterFieldClassName}
-                  value={filters.alternatePhone}
-                  inputMode="tel"
-                  placeholder={t('families.columns.alternatePhone')}
-                  onChange={(event) =>
-                    updateFilter('alternatePhone', event.target.value)
-                  }
-                />
-              </FilterField>
-
-              <FilterField label={t('families.columns.section')}>
-                <select
-                  className={filterSelectClassName}
-                  value={filters.sectionId}
-                  onChange={(event) =>
-                    updateFilter('sectionId', event.target.value)
-                  }
-                >
-                  <option value="">{t('families.allSections')}</option>
-                  {sections.map((section) => (
-                    <option key={section.id} value={section.id}>
-                      {section.name}
-                    </option>
-                  ))}
-                </select>
-              </FilterField>
-            </CardContent>
-          </Card>
+          <FamilyFiltersPanel
+            filters={filters}
+            onChange={setFilters}
+            onReset={() => setFilters(EMPTY_FAMILY_FILTERS)}
+            camps={camps}
+            sections={sections}
+            governorates={governorates}
+            cities={cities}
+            titleKey="families.filtersTitle"
+            resetKey="families.clearFilters"
+          />
 
           <DataGrid
             data={rows}
             columns={columns}
             isLoading={isLoading}
-            emptyMessage={t('families.emptyFiltered')}
+            emptyMessage={
+              filtersActive
+                ? t('families.emptyFiltered')
+                : t('families.emptyFiltered')
+            }
             enableSearch={false}
             exportFileName="families"
+            onExportClick={() => setExportOpen(true)}
+            pageSize={25}
+          />
+
+          <FamilyExportSheet
+            open={exportOpen}
+            onOpenChange={setExportOpen}
+            contexts={rows}
+            fileName="families"
           />
         </>
       )}
