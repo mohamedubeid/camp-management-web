@@ -65,7 +65,7 @@ export function GovernorateCityManager({
 
   return (
     <div className="space-y-6 text-start">
-      <section className="space-y-4 rounded-xl border border-border p-4">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <div>
           <h2 className="text-sm font-medium">
             {t('settings.locations.governoratesTitle')}
@@ -183,7 +183,7 @@ export function GovernorateCityManager({
         )}
       </section>
 
-      <section className="space-y-4 rounded-xl border border-border p-4">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <div>
           <h2 className="text-sm font-medium">
             {t('settings.locations.citiesTitle')}

@@ -1,22 +1,25 @@
+import { Wifi, WifiOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useAppStore } from '@/app/store/app-store'
+import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
-export function OfflineBadge() {
+export function OfflineBadge({ className }: { className?: string }) {
   const { t } = useTranslation()
   const isOnline = useAppStore((state) => state.isOnline)
 
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
-        isOnline
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-      )}
+    <Badge
+      variant={isOnline ? 'success' : 'warning'}
+      className={cn('gap-1.5', className)}
     >
+      {isOnline ? (
+        <Wifi className="size-3" aria-hidden />
+      ) : (
+        <WifiOff className="size-3" aria-hidden />
+      )}
       {isOnline ? t('header.online') : t('header.offline')}
-    </span>
+    </Badge>
   )
 }

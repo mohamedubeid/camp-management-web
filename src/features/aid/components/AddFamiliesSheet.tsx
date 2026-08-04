@@ -145,7 +145,7 @@ export function AddFamiliesSheet({
               <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
                 <input
                   type="checkbox"
-                  className="size-4 accent-sky-700"
+                  className="size-4 accent-primary"
                   checked={allSelected}
                   onChange={(event) => toggleAll(event.target.checked)}
                   disabled={results.length === 0}
@@ -171,12 +171,12 @@ export function AddFamiliesSheet({
                           <label
                             className={cn(
                               'flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted/40',
-                              checked && 'bg-sky-500/5',
+                              checked && 'bg-primary/5',
                             )}
                           >
                             <input
                               type="checkbox"
-                              className="size-4 accent-sky-700"
+                              className="size-4 accent-primary"
                               checked={checked}
                               onChange={(event) =>
                                 toggleOne(ctx.family.id, event.target.checked)

@@ -1,4 +1,4 @@
-import { Menu, Plus, RefreshCw } from 'lucide-react'
+import { Bell, Menu, Plus, RefreshCw, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -6,10 +6,12 @@ import { useAppStore } from '@/app/store/app-store'
 import { useAuthStore } from '@/app/store/auth-store'
 import { useUiStore } from '@/app/store/ui-store'
 import { OfflineBadge } from '@/components/common/OfflineBadge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import { useSections } from '@/hooks/useSections'
 import { syncEngine } from '@/sync'
+import { cn } from '@/lib/utils'
 
 export function Header() {
   const { t } = useTranslation()
@@ -24,11 +26,12 @@ export function Header() {
   const { sections } = useSections()
 
   const canSync = isOnline && hasToken && syncStatus !== 'syncing'
+  const isSyncing = syncStatus === 'syncing'
 
   return (
-    <header className="border-b border-border bg-background">
+    <header className="shrink-0 border-b border-border bg-card/80 backdrop-blur-sm supports-backdrop-filter:bg-card/70">
       {needsReauth ? (
-        <div className="flex items-center justify-between gap-2 bg-amber-500/10 px-4 py-2 text-sm text-amber-900 dark:text-amber-200">
+        <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm text-amber-900 dark:text-amber-200">
           <span>{t('header.sessionExpired')}</span>
           <Button asChild type="button" variant="outline" size="sm">
             <Link to={ROUTES.login}>{t('header.signIn')}</Link>
@@ -36,7 +39,7 @@ export function Header() {
         </div>
       ) : null}
 
-      <div className="flex h-14 items-center justify-between px-4">
+      <div className="flex h-14 items-center justify-between gap-3 px-3 md:px-4">
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -45,7 +48,7 @@ export function Header() {
             onClick={toggleSidebar}
             aria-label={t('header.toggleNav')}
           >
-            <Menu />
+            <Menu className="size-4" />
           </Button>
 
           <Button
@@ -60,16 +63,17 @@ export function Header() {
             onClick={() => navigate(ROUTES.familyNew)}
           >
             <Plus data-icon="inline-start" />
-            {t('nav.newFamily')}
+            <span className="hidden sm:inline">{t('nav.newFamily')}</span>
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <OfflineBadge />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <OfflineBadge className="hidden sm:inline-flex" />
+
           {pendingSyncCount > 0 ? (
-            <span className="hidden text-xs text-muted-foreground sm:inline">
+            <Badge variant="warning" className="hidden tabular-nums md:inline-flex">
               {t('header.pending', { count: pendingSyncCount })}
-            </span>
+            </Badge>
           ) : null}
 
           <Button
@@ -88,15 +92,33 @@ export function Header() {
           >
             <RefreshCw
               data-icon="inline-start"
-              className={syncStatus === 'syncing' ? 'animate-spin' : undefined}
+              className={cn(isSyncing && 'animate-spin')}
             />
-            {t('header.syncNow')}
-            {pendingSyncCount > 0 ? ` (${pendingSyncCount})` : ''}
+            <span className="hidden sm:inline">{t('header.syncNow')}</span>
+            {pendingSyncCount > 0 ? (
+              <span className="tabular-nums">({pendingSyncCount})</span>
+            ) : null}
           </Button>
 
-          <span className="hidden text-sm text-muted-foreground sm:inline">
-            {session?.name ?? t('common.guest')}
-          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="hidden text-muted-foreground sm:inline-flex"
+            aria-label={t('header.notifications')}
+            disabled
+          >
+            <Bell className="size-4" />
+          </Button>
+
+          <div className="ms-1 flex items-center gap-2 rounded-lg border border-border bg-muted/40 py-1 ps-1 pe-2.5">
+            <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <UserRound className="size-3.5" />
+            </span>
+            <span className="hidden max-w-32 truncate text-sm font-medium text-foreground sm:inline">
+              {session?.name ?? t('common.guest')}
+            </span>
+          </div>
         </div>
       </div>
     </header>

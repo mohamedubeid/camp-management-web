@@ -52,7 +52,7 @@ export function FamilySizeRangeSlider({
   return (
     <div className={cn('space-y-1.5', className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-sky-900/80 dark:text-sky-100/80">
+        <span className="text-xs font-medium text-muted-foreground">
           {t('reports.filters.familySizeRange')}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
@@ -61,9 +61,9 @@ export function FamilySizeRangeSlider({
       </div>
 
       <div className="relative h-8">
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-sky-500/20" />
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary/20" />
         <div
-          className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-sky-600"
+          className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-primary"
           style={{
             insetInlineStart: `${rangePercent.start}%`,
             width: `${Math.max(0, rangePercent.end - rangePercent.start)}%`,

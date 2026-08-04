@@ -24,9 +24,7 @@ function FilterField({
 }) {
   return (
     <label className="block min-w-0 space-y-1.5">
-      <span className="text-xs font-medium text-sky-900/80 dark:text-sky-100/80">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   )
@@ -92,10 +90,10 @@ export function FamilyFiltersPanel({
   ] as const
 
   return (
-    <section className="space-y-3 rounded-xl border border-sky-500/20 bg-sky-500/[0.04] p-3 dark:bg-sky-500/10">
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-sky-950 dark:text-sky-50">
-          <Filter className="size-4" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Filter className="size-4 text-primary" />
           {t(titleKey)}
         </div>
         <Button type="button" variant="outline" size="sm" onClick={onReset}>

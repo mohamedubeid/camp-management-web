@@ -13,6 +13,11 @@ import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/common/EmptyState'
+import {
+  TableActionButton,
+  TableActions,
+} from '@/components/common/TableActions'
 import { Button } from '@/components/ui/button'
 import {
   fieldClassName,
@@ -281,20 +286,22 @@ export function AidDistributionDetailPage() {
         id: 'actions',
         header: t('common.actions'),
         cell: ({ row }) => (
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="text-destructive"
-            onClick={() =>
-              void removeEntry(row.original.entry.id).then(() =>
-                toast.success(t('aid.toastEntryRemoved')),
-              )
-            }
-            aria-label={t('common.remove')}
-          >
-            <Trash2 className="size-4" />
-          </Button>
+          <TableActions>
+            <TableActionButton
+              type="button"
+              tone="danger"
+              size="icon-sm"
+              className="size-7"
+              onClick={() =>
+                void removeEntry(row.original.entry.id).then(() =>
+                  toast.success(t('aid.toastEntryRemoved')),
+                )
+              }
+              aria-label={t('common.remove')}
+            >
+              <Trash2 className="size-3.5" />
+            </TableActionButton>
+          </TableActions>
         ),
       },
     ],
@@ -547,20 +554,17 @@ export function AidDistributionDetailPage() {
 
       <div className="print:hidden">
         {rows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border py-12 text-center">
-            <p className="font-medium">{t('aid.emptyEntriesTitle')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('aid.emptyEntriesHint')}
-            </p>
-            <Button
-              type="button"
-              className="mt-4"
-              onClick={() => setAddOpen(true)}
-            >
-              <UserPlus className="size-4" />
-              {t('aid.addFamilies')}
-            </Button>
-          </div>
+          <EmptyState
+            icon={UserPlus}
+            title={t('aid.emptyEntriesTitle')}
+            description={t('aid.emptyEntriesHint')}
+            action={
+              <Button type="button" onClick={() => setAddOpen(true)}>
+                <UserPlus data-icon="inline-start" />
+                {t('aid.addFamilies')}
+              </Button>
+            }
+          />
         ) : (
           <DataGrid
             columns={columns}

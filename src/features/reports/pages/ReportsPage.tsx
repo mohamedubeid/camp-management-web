@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/common/PageHeader'
+import { Card, CardContent } from '@/components/ui/card'
 import { filterSelectClassName } from '@/components/forms/field-styles'
 import { ReportColumnPicker } from '@/features/reports/components/ReportColumnPicker'
 import { ReportFiltersPanel } from '@/features/reports/components/ReportFiltersPanel'
@@ -159,22 +161,19 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('reports.pageTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('reports.description')}
-          </p>
-        </div>
-        <Button type="button" onClick={handleExport}>
-          <Download className="size-3.5" />
-          {t('reports.exportExcel')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('reports.pageTitle')}
+        description={t('reports.description')}
+        actions={
+          <Button type="button" onClick={handleExport}>
+            <Download data-icon="inline-start" />
+            {t('reports.exportExcel')}
+          </Button>
+        }
+      />
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-3">
+      <Card>
+        <CardContent className="space-y-3 py-4">
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -216,7 +215,8 @@ export function ReportsPage() {
             {t('reports.customHint')}
           </p>
         )}
-      </section>
+        </CardContent>
+      </Card>
 
       {isCustom ? (
         <ReportColumnPicker

@@ -14,8 +14,10 @@ export function AppLayout() {
       <Sidebar />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Header />
-        <main className="min-h-0 flex-1 overflow-auto p-4 md:p-6">
-          <Outlet />
+        <main className="min-h-0 flex-1 overflow-auto">
+          <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-6 md:py-6">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

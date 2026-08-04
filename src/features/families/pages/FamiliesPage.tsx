@@ -1,13 +1,33 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Database, Filter, Plus, RotateCcw, Users } from 'lucide-react'
+import { Database, Filter, Plus, RotateCcw, Users, Archive, Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/common/EmptyState'
+import { PageHeader } from '@/components/common/PageHeader'
+import {
+  TableActionButton,
+  TableActions,
+} from '@/components/common/TableActions'
+import {
+  CountBadge,
+  GenderBadge,
+  MaritalBadge,
+  SectionBadge,
+} from '@/components/common/ValueBadges'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import {
   filterFieldClassName,
   filterSelectClassName,
@@ -22,7 +42,6 @@ import { useFamilies } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import { seedDemoFamilies } from '@/services/seed-families.service'
-import { cn } from '@/lib/utils'
 import type { Family, Gender, MaritalStatus, Person, Section } from '@/types/entities'
 
 type FamilyRow = {
@@ -78,25 +97,6 @@ function maritalLabel(
   return labelKey ? t(labelKey) : status
 }
 
-function SoftBadge({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex max-w-full truncate rounded-md px-2 py-0.5 text-xs font-medium',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
 function FilterField({
   label,
   children,
@@ -106,9 +106,7 @@ function FilterField({
 }) {
   return (
     <label className="block min-w-0 space-y-1.5">
-      <span className="text-xs font-medium text-sky-900/80 dark:text-sky-100/80">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   )
@@ -275,22 +273,11 @@ export function FamiliesPage() {
         id: 'headGender',
         header: t('families.columns.headGender'),
         accessorFn: (row) => row.headGender,
-        cell: ({ row }) => {
-          const gender = row.original.headGenderValue
-          return (
-            <SoftBadge
-              className={
-                gender === 'MALE'
-                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200'
-                  : gender === 'FEMALE'
-                    ? 'bg-rose-500/15 text-rose-800 dark:text-rose-200'
-                    : 'bg-muted text-muted-foreground'
-              }
-            >
-              {row.original.headGender}
-            </SoftBadge>
-          )
-        },
+        cell: ({ row }) => (
+          <GenderBadge gender={row.original.headGenderValue}>
+            {row.original.headGender}
+          </GenderBadge>
+        ),
         size: 100,
       },
       {
@@ -298,9 +285,9 @@ export function FamiliesPage() {
         header: t('families.columns.headMaritalStatus'),
         accessorFn: (row) => row.headMaritalStatus,
         cell: ({ row }) => (
-          <SoftBadge className="bg-amber-500/15 text-amber-900 dark:text-amber-200">
+          <MaritalBadge status={row.original.headMaritalStatusValue}>
             {row.original.headMaritalStatus}
-          </SoftBadge>
+          </MaritalBadge>
         ),
         size: 130,
       },
@@ -331,9 +318,9 @@ export function FamiliesPage() {
         header: t('families.columns.section'),
         accessorFn: (row) => row.sectionName,
         cell: ({ row }) => (
-          <SoftBadge className="bg-teal-500/15 text-teal-900 dark:text-teal-200">
+          <SectionBadge sectionId={row.original.family.sectionId}>
             {row.original.sectionName}
-          </SoftBadge>
+          </SectionBadge>
         ),
         size: 140,
       },
@@ -342,9 +329,7 @@ export function FamiliesPage() {
         header: t('families.columns.memberCount'),
         accessorFn: (row) => row.memberCount,
         cell: ({ row }) => (
-          <SoftBadge className="bg-emerald-500/15 text-emerald-900 dark:text-emerald-200">
-            {row.original.memberCount}
-          </SoftBadge>
+          <CountBadge>{row.original.memberCount}</CountBadge>
         ),
         size: 120,
       },
@@ -353,9 +338,7 @@ export function FamiliesPage() {
         header: t('families.columns.maleCount'),
         accessorFn: (row) => row.maleCount,
         cell: ({ row }) => (
-          <SoftBadge className="bg-sky-500/15 text-sky-800 dark:text-sky-200">
-            {row.original.maleCount}
-          </SoftBadge>
+          <CountBadge tone="male">{row.original.maleCount}</CountBadge>
         ),
         size: 90,
       },
@@ -364,9 +347,7 @@ export function FamiliesPage() {
         header: t('families.columns.femaleCount'),
         accessorFn: (row) => row.femaleCount,
         cell: ({ row }) => (
-          <SoftBadge className="bg-rose-500/15 text-rose-800 dark:text-rose-200">
-            {row.original.femaleCount}
-          </SoftBadge>
+          <CountBadge tone="female">{row.original.femaleCount}</CountBadge>
         ),
         size: 90,
       },
@@ -377,48 +358,43 @@ export function FamiliesPage() {
         enableHiding: false,
         meta: { excludeFromExport: true },
         cell: ({ row }) => (
-          <div className="flex gap-2">
-            <Button asChild type="button" variant="outline" size="sm">
+          <TableActions>
+            <TableActionButton asChild type="button" tone="primary">
               <Link to={ROUTES.familyDetail(row.original.family.id)}>
+                <Eye className="size-3.5" />
                 {t('families.open')}
               </Link>
-            </Button>
-            <Button
+            </TableActionButton>
+            <TableActionButton
               type="button"
-              variant="destructive"
-              size="sm"
+              tone="danger"
               disabled={isSaving}
               onClick={() => void handleArchive(row.original.family.id)}
             >
+              <Archive className="size-3.5" />
               {t('families.archive')}
-            </Button>
-          </div>
+            </TableActionButton>
+          </TableActions>
         ),
-        size: 160,
+        size: 180,
       },
     ]
   }, [isSaving, t])
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
-      <section className="overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-500/4 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sky-500/15 bg-sky-500/10 px-4 py-4 sm:px-5">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {t('families.pageTitle')}
-              </h1>
-              {!isLoading ? (
-                <SoftBadge className="bg-background/80 text-sky-900 dark:text-sky-100">
-                  {t('families.familyCount', { count: families.length })}
-                </SoftBadge>
-              ) : null}
-            </div>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              {t('families.description')}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+    <div className="space-y-6 text-start">
+      <PageHeader
+        title={t('families.pageTitle')}
+        description={t('families.description')}
+        badge={
+          !isLoading ? (
+            <Badge variant="muted">
+              {t('families.familyCount', { count: families.length })}
+            </Badge>
+          ) : null
+        }
+        actions={
+          <>
             <Button
               type="button"
               variant="outline"
@@ -434,56 +410,52 @@ export function FamiliesPage() {
                 {t('nav.newFamily')}
               </Link>
             </Button>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {!isLoading && families.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-sky-500/30 bg-sky-500/3 px-6 py-12 text-center">
-          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
-            <Users className="size-6" />
-          </div>
-          <p className="text-sm font-medium">{t('families.emptyTitle')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('families.emptyHint')}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSeeding}
-              onClick={() => void handleSeedDemo()}
-            >
-              <Database data-icon="inline-start" />
-              {isSeeding ? t('common.saving') : t('families.seedDemo')}
-            </Button>
-            {sections.length > 0 ? (
-              <Button asChild type="button">
-                <Link to={ROUTES.familyNew}>
-                  <Plus data-icon="inline-start" />
-                  {t('nav.newFamily')}
-                </Link>
+        <EmptyState
+          icon={Users}
+          title={t('families.emptyTitle')}
+          description={t('families.emptyHint')}
+          action={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSeeding}
+                onClick={() => void handleSeedDemo()}
+              >
+                <Database data-icon="inline-start" />
+                {isSeeding ? t('common.saving') : t('families.seedDemo')}
               </Button>
-            ) : null}
-          </div>
-        </div>
+              {sections.length > 0 ? (
+                <Button asChild type="button">
+                  <Link to={ROUTES.familyNew}>
+                    <Plus data-icon="inline-start" />
+                    {t('nav.newFamily')}
+                  </Link>
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : (
         <>
-          <section className="overflow-hidden rounded-2xl border border-sky-500/20 bg-sky-500/4 shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sky-500/15 bg-sky-500/10 px-4 py-3">
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-800 dark:text-sky-200">
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Filter className="size-4" />
                 </span>
                 <div>
-                  <h2 className="text-sm font-semibold tracking-tight">
+                  <CardTitle className="text-sm">
                     {t('families.filtersTitle')}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {t('families.filtersHint')}
-                  </p>
+                  </CardTitle>
+                  <CardDescription>{t('families.filtersHint')}</CardDescription>
                 </div>
               </div>
               <Button
@@ -491,15 +463,14 @@ export function FamiliesPage() {
                 variant="outline"
                 size="sm"
                 disabled={!filtersActive}
-                className="border-sky-500/25 bg-background/80"
                 onClick={() => setFilters(EMPTY_FILTERS)}
               >
                 <RotateCcw data-icon="inline-start" />
                 {t('families.clearFilters')}
               </Button>
-            </div>
+            </CardHeader>
 
-            <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               <FilterField label={t('families.columns.headName')}>
                 <input
                   className={filterFieldClassName}
@@ -603,8 +574,8 @@ export function FamiliesPage() {
                   ))}
                 </select>
               </FilterField>
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
           <DataGrid
             data={rows}

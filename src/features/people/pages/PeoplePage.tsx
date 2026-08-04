@@ -2,9 +2,21 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Plus, UserRound } from 'lucide-react'
+import { Plus, UserRound, Pencil, Users } from 'lucide-react'
 
 import { DataGrid } from '@/components/data-grid'
+import { EmptyState } from '@/components/common/EmptyState'
+import { PageHeader } from '@/components/common/PageHeader'
+import {
+  TableActionButton,
+  TableActions,
+} from '@/components/common/TableActions'
+import {
+  GenderBadge,
+  HeadBadge,
+  RoleBadge,
+  SectionBadge,
+} from '@/components/common/ValueBadges'
 import { Button } from '@/components/ui/button'
 import {
   FAMILY_ROLE_OPTIONS,
@@ -24,6 +36,7 @@ type PersonRow = {
   name: string
   roleLabel: string
   isHead: boolean
+  sectionId: string | null
   sectionName: string
   genderLabel: string
 }
@@ -61,6 +74,7 @@ export function PeoplePage() {
         name: personDisplayName(person),
         roleLabel,
         isHead: family?.headPersonId === person.id,
+        sectionId: section?.id ?? family?.sectionId ?? null,
         sectionName: section?.name ?? t('common.emDash'),
         genderLabel,
       }
@@ -73,14 +87,20 @@ export function PeoplePage() {
         id: 'name',
         header: t('people.columns.name'),
         accessorFn: (row) => row.name,
-        cell: ({ row }) => row.original.name,
+        cell: ({ row }) => (
+          <span className="font-medium text-foreground">{row.original.name}</span>
+        ),
         size: 200,
       },
       {
         id: 'role',
         header: t('people.columns.role'),
         accessorFn: (row) => row.roleLabel,
-        cell: ({ row }) => row.original.roleLabel,
+        cell: ({ row }) => (
+          <RoleBadge role={row.original.person.familyRole}>
+            {row.original.roleLabel}
+          </RoleBadge>
+        ),
         size: 120,
       },
       {
@@ -89,11 +109,9 @@ export function PeoplePage() {
         accessorFn: (row) => (row.isHead ? t('common.yes') : t('common.no')),
         cell: ({ row }) =>
           row.original.isHead ? (
-            <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              {t('common.yes')}
-            </span>
+            <HeadBadge>{t('common.yes')}</HeadBadge>
           ) : (
-            t('common.no')
+            <span className="text-muted-foreground">{t('common.no')}</span>
           ),
         size: 80,
       },
@@ -101,22 +119,33 @@ export function PeoplePage() {
         id: 'section',
         header: t('people.columns.section'),
         accessorFn: (row) => row.sectionName,
-        cell: ({ row }) => row.original.sectionName,
+        cell: ({ row }) => (
+          <SectionBadge sectionId={row.original.sectionId}>
+            {row.original.sectionName}
+          </SectionBadge>
+        ),
         size: 140,
       },
       {
         id: 'nationalId',
         header: t('people.columns.nationalId'),
         accessorFn: (row) => row.person.nationalId ?? '',
-        cell: ({ row }) =>
-          row.original.person.nationalId?.trim() || t('common.emDash'),
+        cell: ({ row }) => (
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {row.original.person.nationalId?.trim() || t('common.emDash')}
+          </span>
+        ),
         size: 140,
       },
       {
         id: 'gender',
         header: t('people.columns.gender'),
         accessorFn: (row) => row.genderLabel,
-        cell: ({ row }) => row.original.genderLabel,
+        cell: ({ row }) => (
+          <GenderBadge gender={row.original.person.gender}>
+            {row.original.genderLabel}
+          </GenderBadge>
+        ),
         size: 100,
       },
       {
@@ -126,27 +155,28 @@ export function PeoplePage() {
         enableHiding: false,
         meta: { excludeFromExport: true },
         cell: ({ row }) => (
-          <div className="flex gap-2">
-            <Button
+          <TableActions>
+            <TableActionButton
               type="button"
-              variant="outline"
-              size="sm"
+              tone="primary"
               onClick={() => {
                 setSheetMode('edit')
                 setEditingPerson(row.original.person)
                 setSheetOpen(true)
               }}
             >
+              <Pencil className="size-3.5" />
               {t('common.edit')}
-            </Button>
-            <Button asChild type="button" variant="outline" size="sm">
+            </TableActionButton>
+            <TableActionButton asChild type="button" tone="default">
               <Link to={ROUTES.familyDetail(row.original.person.familyId)}>
+                <Users className="size-3.5" />
                 {t('people.openFamily')}
               </Link>
-            </Button>
-          </div>
+            </TableActionButton>
+          </TableActions>
         ),
-        size: 180,
+        size: 200,
       },
     ]
   }, [t])
@@ -168,44 +198,42 @@ export function PeoplePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('people.pageTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('people.description')}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={families.length === 0}
-            onClick={() => {
-              setSheetMode('create')
-              setEditingPerson(null)
-              setSheetOpen(true)
-            }}
-          >
-            <Plus data-icon="inline-start" />
-            {t('people.add')}
-          </Button>
-          <Button asChild type="button" variant="outline">
-            <Link to={ROUTES.families}>{t('people.manageFamilies')}</Link>
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6 text-start">
+      <PageHeader
+        title={t('people.pageTitle')}
+        description={t('people.description')}
+        actions={
+          <>
+            <Button
+              type="button"
+              disabled={families.length === 0}
+              onClick={() => {
+                setSheetMode('create')
+                setEditingPerson(null)
+                setSheetOpen(true)
+              }}
+            >
+              <Plus data-icon="inline-start" />
+              {t('people.add')}
+            </Button>
+            <Button asChild type="button" variant="outline">
+              <Link to={ROUTES.families}>{t('people.manageFamilies')}</Link>
+            </Button>
+          </>
+        }
+      />
 
       {!isLoading && people.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border px-6 py-10 text-center">
-          <UserRound className="mx-auto mb-3 size-8 text-muted-foreground" />
-          <p className="text-sm font-medium">{t('people.emptyTitle')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('people.emptyHint')}
-            {camps.length === 0 ? t('people.emptyHintNeedSetup') : ''}
-          </p>
-        </div>
+        <EmptyState
+          icon={UserRound}
+          title={t('people.emptyTitle')}
+          description={
+            <>
+              {t('people.emptyHint')}
+              {camps.length === 0 ? t('people.emptyHintNeedSetup') : ''}
+            </>
+          }
+        />
       ) : (
         <DataGrid
           data={rows}

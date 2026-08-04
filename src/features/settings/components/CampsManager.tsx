@@ -148,7 +148,7 @@ export function CampsManager() {
 
   return (
     <div className="space-y-6 text-start">
-      <section className="space-y-4 rounded-xl border border-border p-4">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-medium">{t('settings.camps.title')}</h2>
@@ -241,7 +241,7 @@ export function CampsManager() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-xl border border-border p-4">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-medium">

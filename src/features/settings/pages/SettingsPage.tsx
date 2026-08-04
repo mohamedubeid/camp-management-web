@@ -3,7 +3,9 @@ import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useUiStore } from '@/app/store/ui-store'
+import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
 import { CampsManager } from '@/features/settings/components/CampsManager'
 import { GovernorateCityManager } from '@/features/settings/components/GovernorateCityManager'
@@ -71,37 +73,32 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('settings.pageTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('settings.description')}
-          </p>
-        </div>
-        {showSeed ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={mutations.isSaving}
-            onClick={() => void mutations.seedLookups()}
-          >
-            <BookOpen data-icon="inline-start" />
-            {t('settings.seedDemo')}
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        title={t('settings.pageTitle')}
+        description={t('settings.description')}
+        actions={
+          showSeed ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutations.isSaving}
+              onClick={() => void mutations.seedLookups()}
+            >
+              <BookOpen data-icon="inline-start" />
+              {t('settings.seedDemo')}
+            </Button>
+          ) : null
+        }
+      />
 
-      <section className="space-y-3 rounded-xl border border-border p-4">
-        <div className="space-y-1">
-          <h2 className="text-sm font-semibold tracking-tight">
-            {t('settings.languageTitle')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t('settings.languageTitle')}</CardTitle>
+          <CardDescription>
             {t('settings.languageDescription')}
-          </p>
-        </div>
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
         <div className="flex flex-wrap gap-2">
           {languageOptions.map((option) => (
             <Button
@@ -116,7 +113,8 @@ export function SettingsPage() {
             </Button>
           ))}
         </div>
-      </section>
+        </CardContent>
+      </Card>
 
       {showSeed && mutations.error ? (
         <p className="text-sm text-destructive">{mutations.error}</p>

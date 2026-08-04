@@ -62,7 +62,8 @@
     "syncReady": "Synchronize now",
     "logOut": "Log out",
     "sessionExpired": "Session expired. Local data is safe — sign in again to synchronize.",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "notifications": "Notifications"
   },
   "auth": {
     "title": "Camp Management",
@@ -76,12 +77,25 @@
   },
   "dashboard": {
     "pageTitle": "Dashboard",
-    "description": "Offline-first foundation is ready. Domain modules can be built on Dexie next.",
-    "connection": "Connection: {{status}}",
-    "syncStatus": "Sync status: {{status}}",
-    "pendingOps": "Pending sync operations: {{count}}",
+    "description": "Overview of camp records and sync health.",
+    "connection": "Connection",
+    "syncStatus": "Sync status",
+    "pendingOps": "Pending operations",
     "syncPaused": "Sync paused — sign in again to resume",
-    "lastSyncNote": "Last sync note: {{note}}"
+    "lastSyncNote": "Last sync note: {{note}}",
+    "statFamilies": "Families",
+    "statPeople": "People",
+    "statCamps": "Camps",
+    "statPending": "Pending sync",
+    "statusOnline": "Online",
+    "statusOffline": "Offline",
+    "statusSyncing": "Syncing",
+    "statusIdle": "Up to date",
+    "statusError": "Needs attention",
+    "quickActions": "Quick actions",
+    "viewFamilies": "View families",
+    "viewPeople": "View people",
+    "viewReports": "Open reports"
   },
   "reports": {
     "pageTitle": "Reports",

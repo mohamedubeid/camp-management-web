@@ -77,7 +77,7 @@ function SortableSelectedItem({
       }}
       className={cn(
         'flex items-center gap-1 rounded-lg border border-border/70 bg-background px-1 py-1',
-        isDragging && 'z-10 border-sky-500/50 bg-sky-500/5 shadow-md',
+        isDragging && 'z-10 border-primary/40 bg-primary/5 shadow-sm',
       )}
     >
       <button

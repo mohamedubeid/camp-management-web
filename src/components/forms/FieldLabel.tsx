@@ -10,7 +10,7 @@ interface FieldLabelProps {
 /** Label text with optional required asterisk. */
 export function FieldLabel({ children, required = false }: FieldLabelProps) {
   return (
-    <span className="font-medium">
+    <span className="text-sm font-medium text-foreground">
       {children}
       {required ? (
         <span className="text-destructive" aria-hidden="true">

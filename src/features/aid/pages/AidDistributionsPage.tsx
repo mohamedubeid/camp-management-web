@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { PackageOpen, Plus, Trash2 } from 'lucide-react'
+import { Eye, PackageOpen, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/common/EmptyState'
+import { PageHeader } from '@/components/common/PageHeader'
+import {
+  TableActionButton,
+  TableActions,
+} from '@/components/common/TableActions'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import { AidDistributionCreateSheet } from '@/features/aid/components/AidDistributionCreateSheet'
@@ -16,16 +23,17 @@ import {
 } from '@/features/aid/constants'
 import { useAidDistributions } from '@/hooks/useAidDistributions'
 import type { AidDistributionSummary } from '@/services/aid-distribution.service'
-import { cn } from '@/lib/utils'
 
-function statusBadgeClass(status: string) {
+function statusBadgeVariant(
+  status: string,
+): 'success' | 'muted' | 'warning' {
   switch (status) {
     case 'OPEN':
-      return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
+      return 'success'
     case 'COMPLETED':
-      return 'bg-slate-500/15 text-slate-800 dark:text-slate-200'
+      return 'muted'
     default:
-      return 'bg-amber-500/15 text-amber-900 dark:text-amber-100'
+      return 'warning'
   }
 }
 
@@ -59,7 +67,7 @@ export function AidDistributionsPage() {
         cell: ({ row }) => (
           <Link
             to={ROUTES.aidDetail(row.original.id)}
-            className="font-medium text-sky-800 underline-offset-2 hover:underline dark:text-sky-200"
+            className="font-medium text-primary underline-offset-2 hover:underline"
           >
             {row.original.name}
           </Link>
@@ -97,14 +105,9 @@ export function AidDistributionsPage() {
               (item) => item.value === row.original.status,
             )?.labelKey ?? row.original.status
           return (
-            <span
-              className={cn(
-                'inline-flex rounded-md px-2 py-0.5 text-xs font-medium',
-                statusBadgeClass(row.original.status),
-              )}
-            >
+            <Badge variant={statusBadgeVariant(row.original.status)}>
               {t(labelKey)}
-            </span>
+            </Badge>
           )
         },
       },
@@ -119,23 +122,24 @@ export function AidDistributionsPage() {
         id: 'actions',
         header: t('common.actions'),
         cell: ({ row }) => (
-          <div className="flex items-center gap-1">
-            <Button asChild size="sm" variant="outline">
+          <TableActions>
+            <TableActionButton asChild type="button" tone="primary">
               <Link to={ROUTES.aidDetail(row.original.id)}>
+                <Eye className="size-3.5" />
                 {t('aid.open')}
               </Link>
-            </Button>
-            <Button
+            </TableActionButton>
+            <TableActionButton
               type="button"
-              size="icon"
-              variant="ghost"
-              className="text-destructive"
+              tone="danger"
+              size="icon-sm"
+              className="size-7"
               onClick={() => void handleDelete(row.original)}
               aria-label={t('common.delete')}
             >
-              <Trash2 className="size-4" />
-            </Button>
-          </div>
+              <Trash2 className="size-3.5" />
+            </TableActionButton>
+          </TableActions>
         ),
       },
     ],
@@ -143,38 +147,39 @@ export function AidDistributionsPage() {
   )
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            {t('aid.pageTitle')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('aid.description')}
-          </p>
-        </div>
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" />
-          {t('aid.new')}
-        </Button>
-      </div>
-
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
-      ) : summaries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-16 text-center">
-          <PackageOpen className="size-10 text-muted-foreground/60" />
-          <div>
-            <p className="font-medium">{t('aid.emptyTitle')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('aid.emptyHint')}
-            </p>
-          </div>
+    <div className="space-y-6 text-start">
+      <PageHeader
+        title={t('aid.pageTitle')}
+        description={t('aid.description')}
+        actions={
           <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
+            <Plus data-icon="inline-start" />
             {t('aid.new')}
           </Button>
-        </div>
+        }
+      />
+
+      {isLoading ? (
+        <DataGrid
+          columns={columns}
+          data={[]}
+          isLoading
+          emptyMessage={t('aid.emptyFiltered')}
+          exportFileName="aid-distributions"
+          enableSearch={false}
+        />
+      ) : summaries.length === 0 ? (
+        <EmptyState
+          icon={PackageOpen}
+          title={t('aid.emptyTitle')}
+          description={t('aid.emptyHint')}
+          action={
+            <Button type="button" onClick={() => setCreateOpen(true)}>
+              <Plus data-icon="inline-start" />
+              {t('aid.new')}
+            </Button>
+          }
+        />
       ) : (
         <DataGrid
           columns={columns}

@@ -73,7 +73,7 @@ export function NamedLookupManager({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-border p-4 text-start">
+    <section className="space-y-4 rounded-xl border border-border bg-card p-4 text-start shadow-xs">
       <div>
         <h2 className="text-sm font-medium">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>

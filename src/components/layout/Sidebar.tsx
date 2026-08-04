@@ -35,12 +35,13 @@ const navItems = [
   { to: ROUTES.archive, labelKey: 'nav.archive', icon: Archive },
 ] as const
 
-function navItemClassName(isActive: boolean) {
+function navItemClassName(isActive: boolean, collapsed: boolean) {
   return cn(
-    'relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+    'group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
+    collapsed && 'justify-center px-0',
     isActive
-      ? 'bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-sm'
-      : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+      ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+      : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
   )
 }
 
@@ -54,44 +55,48 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'flex h-full shrink-0 flex-col border-e border-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
-        sidebarOpen ? 'w-56' : 'w-16',
+        'flex h-full shrink-0 flex-col border-e border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out',
+        sidebarOpen ? 'w-60' : 'w-[4.25rem]',
       )}
     >
-      <div className="flex h-14 items-center border-b border-sidebar-border px-4">
-        <span
-          className={cn(
-            'truncate text-sm font-semibold tracking-tight',
-            !sidebarOpen && 'sr-only',
-          )}
-        >
-          {t('common.appName')}
-        </span>
-        {!sidebarOpen && (
-          <span className="mx-auto text-xs font-semibold">
-            {t('common.appNameShort')}
-          </span>
-        )}
+      <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
+          {t('common.appNameShort')}
+        </div>
+        <div className={cn('min-w-0', !sidebarOpen && 'sr-only')}>
+          <p className="truncate text-sm font-semibold tracking-tight">
+            {t('common.appName')}
+          </p>
+        </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2">
         {navItems.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
-            className={({ isActive }) => navItemClassName(isActive)}
+            title={!sidebarOpen ? t(labelKey) : undefined}
+            className={({ isActive }) =>
+              navItemClassName(isActive, !sidebarOpen)
+            }
           >
             {({ isActive }) => (
               <>
                 <span
                   aria-hidden
                   className={cn(
-                    'absolute inset-y-1 start-0 w-1 rounded-full bg-sidebar-primary-foreground/80 transition-opacity',
+                    'absolute inset-y-1.5 start-0 w-[3px] rounded-full bg-primary transition-opacity',
                     isActive ? 'opacity-100' : 'opacity-0',
                   )}
                 />
-                <Icon className="size-4 shrink-0" />
-                <span className={cn(!sidebarOpen && 'sr-only')}>
+                <Icon
+                  className={cn(
+                    'size-4 shrink-0',
+                    isActive ? 'text-primary' : 'text-current',
+                  )}
+                  strokeWidth={1.75}
+                />
+                <span className={cn('truncate', !sidebarOpen && 'sr-only')}>
                   {t(labelKey)}
                 </span>
               </>
@@ -99,22 +104,29 @@ export function Sidebar() {
           </NavLink>
         ))}
 
-        <div className="space-y-1">
+        <div className="mt-1 space-y-0.5 border-t border-sidebar-border pt-2">
           <NavLink
             to={ROUTES.settingsTab(DEFAULT_SETTINGS_TAB)}
+            title={!sidebarOpen ? t('nav.settings') : undefined}
             className={({ isActive }) =>
               sidebarOpen
                 ? cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                    'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
                     settingsActive
-                      ? 'text-sidebar-foreground'
-                      : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+                      ? 'font-medium text-sidebar-foreground'
+                      : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
                   )
-                : navItemClassName(isActive || settingsActive)
+                : navItemClassName(isActive || settingsActive, true)
             }
           >
-            <Settings className="size-4 shrink-0" />
-            <span className={cn(!sidebarOpen && 'sr-only')}>
+            <Settings
+              className={cn(
+                'size-4 shrink-0',
+                settingsActive ? 'text-primary' : 'text-current',
+              )}
+              strokeWidth={1.75}
+            />
+            <span className={cn('truncate', !sidebarOpen && 'sr-only')}>
               {t('nav.settings')}
             </span>
           </NavLink>
@@ -127,10 +139,10 @@ export function Sidebar() {
                   to={ROUTES.settingsTab(tab)}
                   className={({ isActive }) =>
                     cn(
-                      'relative flex items-center rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+                      'relative flex items-center rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                       isActive
-                        ? 'bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-sm'
-                        : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+                        ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+                        : 'text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
                     )
                   }
                 >
@@ -139,7 +151,7 @@ export function Sidebar() {
                       <span
                         aria-hidden
                         className={cn(
-                          'absolute inset-y-1 start-0 w-1 rounded-full bg-sidebar-primary-foreground/80 transition-opacity',
+                          'absolute inset-y-1 start-0 w-[3px] rounded-full bg-primary transition-opacity',
                           isActive ? 'opacity-100' : 'opacity-0',
                         )}
                       />
@@ -158,16 +170,16 @@ export function Sidebar() {
       <div className="border-t border-sidebar-border p-2">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size={sidebarOpen ? 'default' : 'icon'}
           className={cn(
-            'w-full',
-            sidebarOpen ? 'justify-start gap-3 px-3' : 'mx-auto',
+            'w-full text-muted-foreground hover:text-foreground',
+            sidebarOpen ? 'justify-start gap-3 px-2.5' : 'mx-auto',
           )}
           title={t('header.logOut')}
           onClick={() => void logout()}
         >
-          <LogOut className="size-4 shrink-0" />
+          <LogOut className="size-4 shrink-0" strokeWidth={1.75} />
           <span className={cn(!sidebarOpen && 'sr-only')}>
             {t('header.logOut')}
           </span>

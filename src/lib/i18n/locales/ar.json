@@ -62,7 +62,8 @@
     "syncReady": "مزامنة الآن",
     "logOut": "تسجيل الخروج",
     "sessionExpired": "انتهت الجلسة. البيانات المحلية آمنة — سجّل الدخول مجددًا للمزامنة.",
-    "signIn": "تسجيل الدخول"
+    "signIn": "تسجيل الدخول",
+    "notifications": "الإشعارات"
   },
   "auth": {
     "title": "إدارة المخيم",
@@ -76,12 +77,25 @@
   },
   "dashboard": {
     "pageTitle": "لوحة التحكم",
-    "description": "الأساس للعمل دون اتصال جاهز. يمكن بناء وحدات المجال على Dexie لاحقًا.",
-    "connection": "الاتصال: {{status}}",
-    "syncStatus": "حالة المزامنة: {{status}}",
-    "pendingOps": "عمليات المزامنة المعلّقة: {{count}}",
+    "description": "نظرة عامة على سجلات المخيم وحالة المزامنة.",
+    "connection": "الاتصال",
+    "syncStatus": "حالة المزامنة",
+    "pendingOps": "العمليات المعلّقة",
     "syncPaused": "المزامنة متوقفة — سجّل الدخول مجددًا للاستئناف",
-    "lastSyncNote": "آخر ملاحظة مزامنة: {{note}}"
+    "lastSyncNote": "آخر ملاحظة مزامنة: {{note}}",
+    "statFamilies": "العائلات",
+    "statPeople": "الأفراد",
+    "statCamps": "المخيمات",
+    "statPending": "مزامنة معلّقة",
+    "statusOnline": "متصل",
+    "statusOffline": "غير متصل",
+    "statusSyncing": "جاري المزامنة",
+    "statusIdle": "محدّث",
+    "statusError": "يحتاج انتباهًا",
+    "quickActions": "إجراءات سريعة",
+    "viewFamilies": "عرض العائلات",
+    "viewPeople": "عرض الأفراد",
+    "viewReports": "فتح التقارير"
   },
   "reports": {
     "pageTitle": "التقارير",

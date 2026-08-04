@@ -167,8 +167,8 @@ export function FamilyHouseholdForm({
           </div>
         </div>
 
-        <section className="space-y-4 overflow-hidden rounded-xl border border-sky-500/25 bg-sky-500/[0.04] p-0 shadow-sm">
-          <div className="border-b border-sky-500/15 bg-sky-500/10 px-4 py-3">
+        <section className="space-y-4 overflow-hidden rounded-xl border border-border bg-card p-0 shadow-xs">
+          <div className="border-b border-border bg-muted/40 px-4 py-3">
             <h2 className="text-sm font-semibold tracking-tight">
               {t('household.placementTitle')}
             </h2>

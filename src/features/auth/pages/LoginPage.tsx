@@ -4,6 +4,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuthStore } from '@/app/store/auth-store'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
 
 export function LoginPage() {
@@ -44,54 +46,55 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-[radial-gradient(ellipse_at_top,_oklch(0.96_0.03_160),_oklch(0.92_0.04_195))] px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-background/95 p-6 shadow-sm backdrop-blur"
-      >
-        <div className="space-y-1 text-start">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            {t('auth.title')}
-          </h1>
+    <div className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
+      <Card className="w-full max-w-sm shadow-sm">
+        <CardHeader className="border-0 pb-0">
+          <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
+            {t('common.appNameShort')}
+          </div>
+          <CardTitle className="text-xl">{t('auth.title')}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {needsReauth ? t('auth.reauthHint') : t('auth.firstLoginHint')}
           </p>
-        </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <label className="block space-y-1.5 text-start text-sm">
+              <span className="font-medium text-foreground">
+                {t('auth.email')}
+              </span>
+              <Input
+                type="email"
+                required
+                autoComplete="username"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
 
-        <label className="block space-y-1.5 text-start text-sm">
-          <span className="font-medium text-foreground">{t('auth.email')}</span>
-          <input
-            type="email"
-            required
-            autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
-        </label>
+            <label className="block space-y-1.5 text-start text-sm">
+              <span className="font-medium text-foreground">
+                {t('auth.password')}
+              </span>
+              <Input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </label>
 
-        <label className="block space-y-1.5 text-start text-sm">
-          <span className="font-medium text-foreground">
-            {t('auth.password')}
-          </span>
-          <input
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
-        </label>
+            {error ? (
+              <p className="text-start text-sm text-destructive">{error}</p>
+            ) : null}
 
-        {error ? (
-          <p className="text-start text-sm text-destructive">{error}</p>
-        ) : null}
-
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
-        </Button>
-      </form>
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   )
 }

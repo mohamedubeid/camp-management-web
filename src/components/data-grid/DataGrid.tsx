@@ -21,8 +21,10 @@ import {
   ChevronRight,
   Columns3,
   Download,
+  Inbox,
 } from 'lucide-react'
 
+import { EmptyState } from '@/components/common/EmptyState'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -33,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { filterSelectClassName } from '@/components/forms/field-styles'
 import {
   exportRowsToXlsx,
@@ -184,12 +187,7 @@ export function DataGrid<TData>({
     <div className="flex flex-wrap gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="border-sky-500/25 bg-background"
-          >
+          <Button type="button" variant="outline" size="sm">
             <Columns3 data-icon="inline-start" />
             {t('dataGrid.columns')}
           </Button>
@@ -217,7 +215,6 @@ export function DataGrid<TData>({
         type="button"
         variant="outline"
         size="sm"
-        className="border-sky-500/25 bg-background"
         disabled={filteredCount === 0}
         onClick={handleExport}
       >
@@ -230,10 +227,10 @@ export function DataGrid<TData>({
   return (
     <div className={cn('space-y-3', className)}>
       {showSearchToolbar ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-500/20 bg-sky-500/5 p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/40 p-3">
           {enableSearch ? (
             <Input
-              className="min-w-56 flex-1 basis-64 border-sky-500/25 bg-background shadow-sm sm:max-w-md focus-visible:border-sky-500/45 focus-visible:ring-sky-500/20"
+              className="min-w-56 flex-1 basis-64 bg-background sm:max-w-md"
               placeholder={searchPlaceholder ?? t('dataGrid.search')}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
@@ -252,24 +249,24 @@ export function DataGrid<TData>({
         {tableActions}
       </div>
 
-      <div className="overflow-auto rounded-xl border border-sky-500/20 bg-background shadow-sm">
+      <div className="overflow-auto rounded-xl border border-border bg-card shadow-xs">
         <table className="w-full caption-bottom text-sm">
-          <thead className="sticky top-0 z-10 bg-sky-500/10 shadow-[0_1px_0_0_color-mix(in_oklab,var(--color-sky-500)_25%,transparent)] backdrop-blur-sm">
+          <thead className="sticky top-0 z-10 border-b border-border bg-muted/80 backdrop-blur-sm">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b border-sky-500/15">
+              <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort()
                   const sorted = header.column.getIsSorted()
                   return (
                     <th
                       key={header.id}
-                      className="h-11 px-3 text-start align-middle text-xs font-semibold tracking-wide whitespace-nowrap text-foreground/90"
+                      className="h-11 px-3 text-start align-middle text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground"
                       style={{ width: header.getSize() }}
                     >
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 hover:text-sky-800 dark:hover:text-sky-200"
+                          className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(
@@ -277,9 +274,9 @@ export function DataGrid<TData>({
                             header.getContext(),
                           )}
                           {sorted === 'asc' ? (
-                            <ArrowUp className="size-3.5 text-sky-700 dark:text-sky-300" />
+                            <ArrowUp className="size-3.5 text-primary" />
                           ) : sorted === 'desc' ? (
-                            <ArrowDown className="size-3.5 text-sky-700 dark:text-sky-300" />
+                            <ArrowDown className="size-3.5 text-primary" />
                           ) : (
                             <ArrowUpDown className="size-3.5 opacity-40" />
                           )}
@@ -298,15 +295,23 @@ export function DataGrid<TData>({
           </thead>
           <tbody>
             {isLoading ? (
-              <tr>
-                <td colSpan={colCount} className="p-4 text-muted-foreground">
-                  {t('common.loading')}
-                </td>
-              </tr>
+              Array.from({ length: 5 }).map((_, rowIndex) => (
+                <tr key={`skeleton-${rowIndex}`} className="border-b border-border/60">
+                  {Array.from({ length: colCount }).map((_, cellIndex) => (
+                    <td key={cellIndex} className="px-3 py-3">
+                      <Skeleton className="h-4 w-full max-w-40" />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={colCount} className="p-4 text-muted-foreground">
-                  {emptyMessage ?? t('dataGrid.empty')}
+                <td colSpan={colCount} className="p-0">
+                  <EmptyState
+                    icon={Inbox}
+                    title={emptyMessage ?? t('dataGrid.empty')}
+                    className="rounded-none border-0 bg-transparent py-12"
+                  />
                 </td>
               </tr>
             ) : (
@@ -314,14 +319,14 @@ export function DataGrid<TData>({
                 <tr
                   key={row.id}
                   className={cn(
-                    'border-b border-border/60 transition-colors hover:bg-sky-500/8',
-                    index % 2 === 1 && 'bg-muted/30',
+                    'border-b border-border/60 transition-colors hover:bg-muted/50',
+                    index % 2 === 1 && 'bg-muted/25',
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
-                      className="max-w-64 truncate px-3 py-2.5 align-middle whitespace-nowrap"
+                      className="max-w-64 truncate px-3 py-2.5 align-middle whitespace-nowrap text-foreground"
                       style={{ width: cell.column.getSize() }}
                     >
                       {flexRender(
@@ -337,7 +342,7 @@ export function DataGrid<TData>({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/15 bg-sky-500/5 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/30 px-3 py-2">
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           <span>{t('dataGrid.rowsPerPage')}</span>
           <select
@@ -366,7 +371,6 @@ export function DataGrid<TData>({
             type="button"
             variant="outline"
             size="sm"
-            className="border-sky-500/25 bg-background"
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
           >
@@ -380,7 +384,6 @@ export function DataGrid<TData>({
             type="button"
             variant="outline"
             size="sm"
-            className="border-sky-500/25 bg-background"
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
           >

@@ -6,7 +6,22 @@ import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
+import { EmptyState } from '@/components/common/EmptyState'
+import { PageHeader } from '@/components/common/PageHeader'
+import {
+  TableActionButton,
+  TableActions,
+} from '@/components/common/TableActions'
+import { SectionBadge } from '@/components/common/ValueBadges'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import {
   filterFieldClassName,
   filterSelectClassName,
@@ -15,7 +30,6 @@ import { personDisplayName } from '@/constants/demographics'
 import { useArchivedFamilies } from '@/hooks/useFamilies'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
-import { cn } from '@/lib/utils'
 import type { Family, Person, Section } from '@/types/entities'
 
 type ArchivedFamilyRow = {
@@ -39,25 +53,6 @@ const EMPTY_FILTERS: ArchiveFilters = {
   sectionId: '',
 }
 
-function SoftBadge({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex max-w-full truncate rounded-md px-2 py-0.5 text-xs font-medium',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
 function FilterField({
   label,
   children,
@@ -67,9 +62,7 @@ function FilterField({
 }) {
   return (
     <label className="block min-w-0 space-y-1.5">
-      <span className="text-xs font-medium text-amber-900/80 dark:text-amber-100/80">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   )
@@ -88,15 +81,6 @@ function formatArchivedAt(value: string, locale: string) {
     timeStyle: 'short',
   }).format(date)
 }
-
-const archiveFilterFieldClassName = filterFieldClassName.replaceAll(
-  'sky-500',
-  'amber-500',
-)
-const archiveFilterSelectClassName = filterSelectClassName.replaceAll(
-  'sky-500',
-  'amber-500',
-)
 
 export function ArchiveFamiliesPage() {
   const { t, i18n } = useTranslation()
@@ -239,9 +223,9 @@ export function ArchiveFamiliesPage() {
         header: t('families.columns.section'),
         accessorFn: (row) => row.sectionName,
         cell: ({ row }) => (
-          <SoftBadge className="bg-teal-500/15 text-teal-900 dark:text-teal-200">
+          <SectionBadge sectionId={row.original.family.sectionId}>
             {row.original.sectionName}
-          </SoftBadge>
+          </SectionBadge>
         ),
         size: 140,
       },
@@ -250,9 +234,7 @@ export function ArchiveFamiliesPage() {
         header: t('families.columns.memberCount'),
         accessorFn: (row) => row.memberCount,
         cell: ({ row }) => (
-          <SoftBadge className="bg-emerald-500/15 text-emerald-900 dark:text-emerald-200">
-            {row.original.memberCount}
-          </SoftBadge>
+          <Badge variant="success">{row.original.memberCount}</Badge>
         ),
         size: 120,
       },
@@ -273,78 +255,67 @@ export function ArchiveFamiliesPage() {
         enableHiding: false,
         meta: { excludeFromExport: true },
         cell: ({ row }) => (
-          <div className="flex flex-wrap gap-2">
-            <Button
+          <TableActions>
+            <TableActionButton
               type="button"
-              variant="outline"
-              size="sm"
+              tone="success"
               disabled={isSaving}
               onClick={() => void handleRestore(row.original.family.id)}
             >
-              <ArchiveRestore data-icon="inline-start" />
+              <ArchiveRestore className="size-3.5" />
               {t('archive.restore')}
-            </Button>
-            <Button
+            </TableActionButton>
+            <TableActionButton
               type="button"
-              variant="destructive"
-              size="sm"
+              tone="danger"
               disabled={isSaving}
               onClick={() => void handleHardDelete(row.original.family.id)}
             >
-              <Trash2 data-icon="inline-start" />
+              <Trash2 className="size-3.5" />
               {t('archive.deletePermanently')}
-            </Button>
-          </div>
+            </TableActionButton>
+          </TableActions>
         ),
-        size: 260,
+        size: 240,
       },
     ]
   }, [handleHardDelete, handleRestore, i18n.language, isSaving, t])
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 text-start">
-      <section className="overflow-hidden rounded-2xl border border-amber-500/20 bg-amber-500/4 shadow-sm">
-        <div className="border-b border-amber-500/15 bg-amber-500/10 px-4 py-4 sm:px-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {t('archive.pageTitle')}
-            </h1>
-            {!isLoading ? (
-              <SoftBadge className="bg-background/80 text-amber-900 dark:text-amber-100">
-                {t('archive.familyCount', { count: families.length })}
-              </SoftBadge>
-            ) : null}
-          </div>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {t('archive.description')}
-          </p>
-        </div>
-      </section>
+    <div className="space-y-6 text-start">
+      <PageHeader
+        title={t('archive.pageTitle')}
+        description={t('archive.description')}
+        badge={
+          !isLoading ? (
+            <Badge variant="warning">
+              {t('archive.familyCount', { count: families.length })}
+            </Badge>
+          ) : null
+        }
+      />
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {!isLoading && families.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-amber-500/30 bg-amber-500/3 px-6 py-12 text-center">
-          <p className="text-sm font-medium">{t('archive.emptyTitle')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('archive.emptyHint')}
-          </p>
-        </div>
+        <EmptyState
+          icon={ArchiveRestore}
+          title={t('archive.emptyTitle')}
+          description={t('archive.emptyHint')}
+        />
       ) : (
         <>
-          <section className="overflow-hidden rounded-2xl border border-amber-500/20 bg-amber-500/4 shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-amber-500/15 bg-amber-500/10 px-4 py-3">
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-200">
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300">
                   <Filter className="size-4" />
                 </span>
                 <div>
-                  <h2 className="text-sm font-semibold tracking-tight">
+                  <CardTitle className="text-sm">
                     {t('families.filtersTitle')}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {t('archive.filtersHint')}
-                  </p>
+                  </CardTitle>
+                  <CardDescription>{t('archive.filtersHint')}</CardDescription>
                 </div>
               </div>
               <Button
@@ -352,18 +323,17 @@ export function ArchiveFamiliesPage() {
                 variant="outline"
                 size="sm"
                 disabled={!filtersActive}
-                className="border-amber-500/25 bg-background/80"
                 onClick={() => setFilters(EMPTY_FILTERS)}
               >
                 <RotateCcw data-icon="inline-start" />
                 {t('families.clearFilters')}
               </Button>
-            </div>
+            </CardHeader>
 
-            <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+            <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <FilterField label={t('families.columns.headName')}>
                 <input
-                  className={archiveFilterFieldClassName}
+                  className={filterFieldClassName}
                   value={filters.headName}
                   placeholder={t('families.columns.headName')}
                   onChange={(event) =>
@@ -374,7 +344,7 @@ export function ArchiveFamiliesPage() {
 
               <FilterField label={t('families.columns.headNationalId')}>
                 <input
-                  className={archiveFilterFieldClassName}
+                  className={filterFieldClassName}
                   value={filters.headNationalId}
                   inputMode="numeric"
                   placeholder={t('families.columns.headNationalId')}
@@ -386,7 +356,7 @@ export function ArchiveFamiliesPage() {
 
               <FilterField label={t('families.columns.section')}>
                 <select
-                  className={archiveFilterSelectClassName}
+                  className={filterSelectClassName}
                   value={filters.sectionId}
                   onChange={(event) =>
                     updateFilter('sectionId', event.target.value)
@@ -400,8 +370,8 @@ export function ArchiveFamiliesPage() {
                   ))}
                 </select>
               </FilterField>
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
           <DataGrid
             data={rows}
