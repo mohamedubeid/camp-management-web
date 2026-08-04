@@ -4,16 +4,13 @@ import {
   Archive,
   ClipboardList,
   LayoutDashboard,
-  LogOut,
   PackageOpen,
   Settings,
   Users,
   UserRound,
 } from 'lucide-react'
 
-import { useAuthStore } from '@/app/store/auth-store'
 import { BrandLogo } from '@/components/common/BrandLogo'
-import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import {
   DEFAULT_SETTINGS_TAB,
@@ -63,7 +60,6 @@ export function SidebarNav({
 }: SidebarNavProps) {
   const { t } = useTranslation()
   const location = useLocation()
-  const logout = useAuthStore((state) => state.logout)
   const settingsActive = location.pathname.startsWith(ROUTES.settings)
   const showLabels = !collapsed
 
@@ -185,28 +181,6 @@ export function SidebarNav({
           ) : null}
         </div>
       </nav>
-
-      <div className="border-t border-sidebar-border p-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size={showLabels ? 'default' : 'icon'}
-          className={cn(
-            'w-full text-muted-foreground hover:text-foreground',
-            showLabels ? 'justify-start gap-3 px-2.5' : 'mx-auto',
-          )}
-          title={t('header.logOut')}
-          onClick={() => {
-            onNavigate?.()
-            void logout()
-          }}
-        >
-          <LogOut className="size-4 shrink-0" strokeWidth={1.75} />
-          <span className={cn(!showLabels && 'sr-only')}>
-            {t('header.logOut')}
-          </span>
-        </Button>
-      </div>
     </div>
   )
 }

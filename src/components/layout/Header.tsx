@@ -1,4 +1,4 @@
-import { Bell, Menu, Plus, RefreshCw, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Plus, RefreshCw, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -8,6 +8,14 @@ import { useUiStore } from '@/app/store/ui-store'
 import { OfflineBadge } from '@/components/common/OfflineBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { ROUTES } from '@/constants/routes'
 import { useSections } from '@/hooks/useSections'
 import { syncEngine } from '@/sync'
@@ -19,6 +27,7 @@ export function Header() {
   const toggleSidebar = useUiStore((state) => state.toggleSidebar)
   const toggleMobileNav = useUiStore((state) => state.toggleMobileNav)
   const session = useAuthStore((state) => state.session)
+  const logout = useAuthStore((state) => state.logout)
   const needsReauth = useAuthStore((state) => state.needsReauth)
   const hasToken = useAuthStore((state) => state.hasToken)
   const syncStatus = useAppStore((state) => state.syncStatus)
@@ -28,6 +37,7 @@ export function Header() {
 
   const canSync = isOnline && hasToken && syncStatus !== 'syncing'
   const isSyncing = syncStatus === 'syncing'
+  const displayName = session?.name ?? t('common.guest')
 
   return (
     <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/90 backdrop-blur-sm supports-backdrop-filter:bg-card/75">
@@ -119,25 +129,44 @@ export function Header() {
             ) : null}
           </Button>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="hidden text-muted-foreground lg:inline-flex"
-            aria-label={t('header.notifications')}
-            disabled
-          >
-            <Bell className="size-4" />
-          </Button>
-
-          <div className="ms-0.5 flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 py-0.5 ps-0.5 pe-1.5 sm:gap-2 sm:py-1 sm:pe-2.5">
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <UserRound className="size-3.5" />
-            </span>
-            <span className="hidden max-w-28 truncate text-sm font-medium text-foreground sm:inline md:max-w-36">
-              {session?.name ?? t('common.guest')}
-            </span>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="ms-0.5 h-8 gap-1.5 border-border bg-muted/40 px-1.5 pe-2 hover:bg-muted sm:px-2"
+              >
+                <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <UserRound className="size-3.5" />
+                </span>
+                <span className="hidden max-w-28 truncate text-sm font-medium sm:inline md:max-w-36">
+                  {displayName}
+                </span>
+                <ChevronDown className="size-3.5 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-48">
+              <DropdownMenuLabel className="font-normal">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {displayName}
+                </p>
+                {session?.email ? (
+                  <p className="truncate text-xs font-normal text-muted-foreground">
+                    {session.email}
+                  </p>
+                ) : null}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => void logout()}
+              >
+                <LogOut />
+                {t('header.logOut')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
