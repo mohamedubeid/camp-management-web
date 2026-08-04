@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Filter, RotateCcw } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { ChevronDown, ChevronUp, Filter, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,10 @@ import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
-import type { FamilyFiltersState } from '@/features/family-query/types'
+import {
+  EMPTY_FAMILY_FILTERS,
+  type FamilyFiltersState,
+} from '@/features/family-query/types'
 import { FamilySizeRangeSlider } from '@/features/family-query/components/FamilySizeRangeSlider'
 import type { Camp, City, Governorate, Section } from '@/types/entities'
 
@@ -30,6 +33,20 @@ function FilterField({
   )
 }
 
+const ADVANCED_KEYS = [
+  'governorateId',
+  'cityId',
+  'maritalStatus',
+  'hasDisability',
+  'hasChronicDisease',
+  'hasPregnantOrBreastfeeding',
+  'isWomanHeaded',
+  'hasElderly',
+  'minChildren',
+  'minMales',
+  'minFemales',
+] as const satisfies readonly (keyof FamilyFiltersState)[]
+
 type FamilyFiltersPanelProps = {
   filters: FamilyFiltersState
   onChange: (next: FamilyFiltersState) => void
@@ -40,6 +57,8 @@ type FamilyFiltersPanelProps = {
   cities?: City[]
   titleKey?: string
   resetKey?: string
+  showMoreKey?: string
+  showLessKey?: string
 }
 
 export function FamilyFiltersPanel({
@@ -52,8 +71,18 @@ export function FamilyFiltersPanel({
   cities = [],
   titleKey = 'reports.filtersTitle',
   resetKey = 'reports.resetFilters',
+  showMoreKey = 'reports.filtersShowMore',
+  showLessKey = 'reports.filtersShowLess',
 }: FamilyFiltersPanelProps) {
   const { t } = useTranslation()
+  const activeAdvancedCount = useMemo(
+    () =>
+      ADVANCED_KEYS.filter(
+        (key) => filters[key] !== EMPTY_FAMILY_FILTERS[key],
+      ).length,
+    [filters],
+  )
+  const [expanded, setExpanded] = useState(activeAdvancedCount > 0)
 
   const filteredSections = filters.campId
     ? sections.filter((section) => section.campId === filters.campId)
@@ -96,10 +125,30 @@ export function FamilyFiltersPanel({
           <Filter className="size-4 text-primary" />
           {t(titleKey)}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={onReset}>
-          <RotateCcw className="size-3.5" />
-          {t(resetKey)}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? (
+              <ChevronUp className="size-3.5" />
+            ) : (
+              <ChevronDown className="size-3.5" />
+            )}
+            {expanded ? t(showLessKey) : t(showMoreKey)}
+            {!expanded && activeAdvancedCount > 0 ? (
+              <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary tabular-nums">
+                {activeAdvancedCount}
+              </span>
+            ) : null}
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={onReset}>
+            <RotateCcw className="size-3.5" />
+            {t(resetKey)}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -133,34 +182,22 @@ export function FamilyFiltersPanel({
           </select>
         </FilterField>
 
-        <FilterField label={t('reports.columns.governorate')}>
-          <select
-            className={filterSelectClassName}
-            value={filters.governorateId}
-            onChange={(event) => update('governorateId', event.target.value)}
-          >
-            <option value="">{t('reports.filters.any')}</option>
-            {governorates.map((governorate) => (
-              <option key={governorate.id} value={governorate.id}>
-                {governorate.name}
-              </option>
-            ))}
-          </select>
+        <FilterField label={t('reports.columns.headName')}>
+          <input
+            className={filterFieldClassName}
+            value={filters.headName}
+            onChange={(event) => update('headName', event.target.value)}
+            placeholder={t('reports.filters.searchPlaceholder')}
+          />
         </FilterField>
 
-        <FilterField label={t('reports.columns.city')}>
-          <select
-            className={filterSelectClassName}
-            value={filters.cityId}
-            onChange={(event) => update('cityId', event.target.value)}
-          >
-            <option value="">{t('reports.filters.any')}</option>
-            {filteredCities.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.name}
-              </option>
-            ))}
-          </select>
+        <FilterField label={t('reports.columns.headNationalId')}>
+          <input
+            className={filterFieldClassName}
+            value={filters.headNationalId}
+            onChange={(event) => update('headNationalId', event.target.value)}
+            placeholder={t('reports.filters.searchPlaceholder')}
+          />
         </FilterField>
 
         <FilterField label={t('reports.columns.headGender')}>
@@ -180,44 +217,6 @@ export function FamilyFiltersPanel({
           </select>
         </FilterField>
 
-        <FilterField label={t('reports.columns.headMaritalStatus')}>
-          <select
-            className={filterSelectClassName}
-            value={filters.maritalStatus}
-            onChange={(event) =>
-              update(
-                'maritalStatus',
-                event.target.value as typeof filters.maritalStatus,
-              )
-            }
-          >
-            <option value="">{t('reports.filters.any')}</option>
-            {MARITAL_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {t(option.labelKey)}
-              </option>
-            ))}
-          </select>
-        </FilterField>
-
-        <FilterField label={t('reports.columns.headName')}>
-          <input
-            className={filterFieldClassName}
-            value={filters.headName}
-            onChange={(event) => update('headName', event.target.value)}
-            placeholder={t('reports.filters.searchPlaceholder')}
-          />
-        </FilterField>
-
-        <FilterField label={t('reports.columns.headNationalId')}>
-          <input
-            className={filterFieldClassName}
-            value={filters.headNationalId}
-            onChange={(event) => update('headNationalId', event.target.value)}
-            placeholder={t('reports.filters.searchPlaceholder')}
-          />
-        </FilterField>
-
         <div className="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-2">
           <FamilySizeRangeSlider
             minValue={filters.minFamilySize}
@@ -232,37 +231,93 @@ export function FamilyFiltersPanel({
           />
         </div>
 
-        {(
-          [
-            ['hasDisability', 'reports.columns.hasDisability'],
-            ['hasChronicDisease', 'reports.columns.hasChronicDisease'],
-            [
-              'hasPregnantOrBreastfeeding',
-              'reports.columns.pregnantOrBreastfeeding',
-            ],
-            ['isWomanHeaded', 'reports.columns.womanHeaded'],
-            ['hasElderly', 'reports.filters.hasElderly'],
-          ] as const
-        ).map(([key, labelKey]) => (
-          <FilterField key={key} label={t(labelKey)}>
-            <select
-              className={filterSelectClassName}
-              value={filters[key]}
-              onChange={(event) =>
-                update(
-                  key,
-                  event.target.value as FamilyFiltersState[typeof key],
-                )
-              }
-            >
-              {triStateOptions.map((option) => (
-                <option key={option.value || 'any'} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </FilterField>
-        ))}
+        {expanded ? (
+          <>
+            <FilterField label={t('reports.columns.governorate')}>
+              <select
+                className={filterSelectClassName}
+                value={filters.governorateId}
+                onChange={(event) =>
+                  update('governorateId', event.target.value)
+                }
+              >
+                <option value="">{t('reports.filters.any')}</option>
+                {governorates.map((governorate) => (
+                  <option key={governorate.id} value={governorate.id}>
+                    {governorate.name}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+
+            <FilterField label={t('reports.columns.city')}>
+              <select
+                className={filterSelectClassName}
+                value={filters.cityId}
+                onChange={(event) => update('cityId', event.target.value)}
+              >
+                <option value="">{t('reports.filters.any')}</option>
+                {filteredCities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+
+            <FilterField label={t('reports.columns.headMaritalStatus')}>
+              <select
+                className={filterSelectClassName}
+                value={filters.maritalStatus}
+                onChange={(event) =>
+                  update(
+                    'maritalStatus',
+                    event.target.value as typeof filters.maritalStatus,
+                  )
+                }
+              >
+                <option value="">{t('reports.filters.any')}</option>
+                {MARITAL_STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+
+            {(
+              [
+                ['hasDisability', 'reports.columns.hasDisability'],
+                ['hasChronicDisease', 'reports.columns.hasChronicDisease'],
+                [
+                  'hasPregnantOrBreastfeeding',
+                  'reports.columns.pregnantOrBreastfeeding',
+                ],
+                ['isWomanHeaded', 'reports.columns.womanHeaded'],
+                ['hasElderly', 'reports.filters.hasElderly'],
+              ] as const
+            ).map(([key, labelKey]) => (
+              <FilterField key={key} label={t(labelKey)}>
+                <select
+                  className={filterSelectClassName}
+                  value={filters[key]}
+                  onChange={(event) =>
+                    update(
+                      key,
+                      event.target.value as FamilyFiltersState[typeof key],
+                    )
+                  }
+                >
+                  {triStateOptions.map((option) => (
+                    <option key={option.value || 'any'} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </FilterField>
+            ))}
+          </>
+        ) : null}
       </div>
     </section>
   )

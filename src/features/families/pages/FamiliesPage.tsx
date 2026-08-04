@@ -502,6 +502,8 @@ export function FamiliesPage() {
             cities={cities}
             titleKey="families.filtersTitle"
             resetKey="families.clearFilters"
+            showMoreKey="families.filtersShowMore"
+            showLessKey="families.filtersShowLess"
           />
 
           <DataGrid
