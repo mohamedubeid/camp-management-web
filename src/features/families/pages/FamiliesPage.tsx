@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Archive, Database, Eye, Plus, Users } from 'lucide-react'
+import { Archive, Database, Eye, Info, Plus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -34,6 +34,7 @@ import {
   type FamilyFiltersState,
 } from '@/features/family-query'
 import { FamilyExportSheet } from '@/features/families/components/FamilyExportSheet'
+import { FamilyDetailsDialog } from '@/features/families/components/FamilyDetailsDialog'
 import {
   personFourPartName,
   type FamilyReportContext,
@@ -101,6 +102,9 @@ export function FamiliesPage() {
   const [filters, setFilters] = useState<FamilyFiltersState>(EMPTY_FAMILY_FILTERS)
   const [isSeeding, setIsSeeding] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [detailsContext, setDetailsContext] =
+    useState<FamilyReportContext | null>(null)
 
   const activeFilters = useMemo(
     () => filtersStateToFamilyFilters(filters),
@@ -391,6 +395,17 @@ export function FamiliesPage() {
         meta: { excludeFromExport: true },
         cell: ({ row }) => (
           <TableActions>
+            <TableActionButton
+              type="button"
+              tone="default"
+              onClick={() => {
+                setDetailsContext(row.original)
+                setDetailsOpen(true)
+              }}
+            >
+              <Info className="size-3.5" />
+              {t('families.viewDetails')}
+            </TableActionButton>
             <TableActionButton asChild type="button" tone="primary">
               <Link to={ROUTES.familyDetail(row.original.family.id)}>
                 <Eye className="size-3.5" />
@@ -408,7 +423,7 @@ export function FamiliesPage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 220,
+        size: 300,
       },
     ]
   }, [isSaving, t])
@@ -509,6 +524,15 @@ export function FamiliesPage() {
             onOpenChange={setExportOpen}
             contexts={rows}
             fileName="families"
+          />
+
+          <FamilyDetailsDialog
+            open={detailsOpen}
+            onOpenChange={(open) => {
+              setDetailsOpen(open)
+              if (!open) setDetailsContext(null)
+            }}
+            context={detailsContext}
           />
         </>
       )}

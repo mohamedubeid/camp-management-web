@@ -444,6 +444,16 @@
     "filterSection": "القاطع",
     "allSections": "كل القواطع",
     "open": "فتح",
+    "openFile": "فتح ملف العائلة",
+    "viewDetails": "التفاصيل",
+    "details": {
+      "contact": "التواصل ورب الأسرة",
+      "location": "الموقع",
+      "composition": "تكوين الأسرة",
+      "flags": "العلامات",
+      "members": "الأفراد",
+      "ageYears": "{{age}} سنة"
+    },
     "confirmArchive": "أرشفة هذه العائلة؟ ستنتقل إلى الأرشيف ويمكن استرجاعها لاحقًا.",
     "confirmArchiveTitle": "أرشفة هذه العائلة؟",
     "confirmArchiveDescription": "ستنتقل إلى الأرشيف ويمكن استرجاعها لاحقًا.",
@@ -529,6 +539,14 @@
       "other": "أخرى"
     },
     "openFamily": "فتح ملف العائلة",
+    "viewDetails": "التفاصيل",
+    "detailsTitle": "تفاصيل الشخص",
+    "details": {
+      "identity": "الهوية",
+      "household": "الأسرة",
+      "status": "الحالة",
+      "health": "الصحة"
+    },
     "add": "إضافة شخص",
     "new": "شخص جديد",
     "create": "إنشاء شخص",

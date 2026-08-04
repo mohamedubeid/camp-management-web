@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Plus, UserRound, Pencil, Users } from 'lucide-react'
+import { Plus, UserRound, Pencil, Users, Info } from 'lucide-react'
 
 import { DataGrid } from '@/components/data-grid'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -30,6 +30,7 @@ import {
 import { ROUTES } from '@/constants/routes'
 import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import { PersonEditorSheet } from '@/features/people/components/PersonEditorSheet'
+import { PersonDetailsDialog } from '@/features/people/components/PersonDetailsDialog'
 import { PersonExportSheet } from '@/features/people/components/PersonExportSheet'
 import type { PersonExportContext } from '@/features/people/lib/person-column-catalog'
 import { useAllPersonHealthLinks } from '@/hooks/useAllPersonHealthLinks'
@@ -115,6 +116,8 @@ export function PeoplePage() {
   const [exportContexts, setExportContexts] = useState<PersonExportContext[]>(
     [],
   )
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [detailsPerson, setDetailsPerson] = useState<PersonRow | null>(null)
 
   const isLoading = peopleLoading || healthLinksLoading
 
@@ -473,6 +476,17 @@ export function PeoplePage() {
           <TableActions>
             <TableActionButton
               type="button"
+              tone="default"
+              onClick={() => {
+                setDetailsPerson(row.original)
+                setDetailsOpen(true)
+              }}
+            >
+              <Info className="size-3.5" />
+              {t('people.viewDetails')}
+            </TableActionButton>
+            <TableActionButton
+              type="button"
               tone="primary"
               onClick={() => {
                 setSheetMode('edit')
@@ -491,7 +505,7 @@ export function PeoplePage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 200,
+        size: 320,
       },
     ]
   }, [t])
@@ -600,6 +614,20 @@ export function PeoplePage() {
         onOpenChange={setExportOpen}
         contexts={exportContexts}
         fileName="people"
+      />
+
+      <PersonDetailsDialog
+        open={detailsOpen}
+        onOpenChange={(open) => {
+          setDetailsOpen(open)
+          if (!open) setDetailsPerson(null)
+        }}
+        person={detailsPerson}
+        onEdit={(person) => {
+          setSheetMode('edit')
+          setEditingPerson(person)
+          setSheetOpen(true)
+        }}
       />
 
       <PersonEditorSheet

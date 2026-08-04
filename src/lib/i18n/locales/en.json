@@ -432,6 +432,16 @@
     "filterSection": "Section",
     "allSections": "All sections",
     "open": "Open",
+    "openFile": "Open family file",
+    "viewDetails": "Details",
+    "details": {
+      "contact": "Contact & head",
+      "location": "Location",
+      "composition": "Household composition",
+      "flags": "Flags",
+      "members": "Members",
+      "ageYears": "{{age}} yrs"
+    },
     "confirmArchive": "Archive this family? It will move to Archive and can be restored later.",
     "confirmArchiveTitle": "Archive this family?",
     "confirmArchiveDescription": "It will move to Archive and can be restored later.",
@@ -517,6 +527,14 @@
       "other": "Other"
     },
     "openFamily": "Open family file",
+    "viewDetails": "Details",
+    "detailsTitle": "Person details",
+    "details": {
+      "identity": "Identity",
+      "household": "Household",
+      "status": "Status",
+      "health": "Health"
+    },
     "add": "Add person",
     "new": "New person",
     "create": "Create person",
