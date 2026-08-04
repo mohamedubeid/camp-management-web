@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   flexRender,
@@ -77,10 +77,10 @@ interface DataGridProps<TData> {
   getRowSearchText?: (row: TData) => string
   exportFileName: string
   /**
-   * When set, the Export button calls this instead of the built-in
-   * visible-columns export (e.g. open a column-picker dialog).
+   * When set, the Export button calls this with the current filtered rows
+   * instead of the built-in visible-columns export (e.g. open a column-picker dialog).
    */
-  onExportClick?: () => void
+  onExportClick?: (rows: TData[]) => void
   /** Optional controls rendered in the toolbar (e.g. section filter). */
   toolbarExtra?: React.ReactNode
   className?: string
@@ -229,7 +229,7 @@ export function DataGrid<TData>({
   onExportClick,
   toolbarExtra,
   className,
-  pageSize: initialPageSize = 10,
+  pageSize: initialPageSize = 25,
   mobileCards = true,
 }: DataGridProps<TData>) {
   const { t } = useTranslation()
@@ -241,6 +241,14 @@ export function DataGrid<TData>({
     pageIndex: 0,
     pageSize: initialPageSize,
   })
+
+  useEffect(() => {
+    setPagination((prev) =>
+      prev.pageSize === initialPageSize
+        ? prev
+        : { pageIndex: 0, pageSize: initialPageSize },
+    )
+  }, [initialPageSize])
 
   const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
     if (!getRowSearchText) return true
@@ -357,7 +365,15 @@ export function DataGrid<TData>({
         variant="outline"
         size="sm"
         disabled={filteredCount === 0}
-        onClick={onExportClick ?? handleExport}
+        onClick={() => {
+          if (onExportClick) {
+            onExportClick(
+              table.getFilteredRowModel().rows.map((row) => row.original),
+            )
+            return
+          }
+          handleExport()
+        }}
       >
         <Download data-icon="inline-start" />
         <span className="hidden xs:inline sm:inline">
@@ -499,9 +515,12 @@ export function DataGrid<TData>({
                           'px-3 py-2.5 align-middle text-foreground',
                           isActions
                             ? 'whitespace-nowrap'
-                            : 'max-w-64 truncate whitespace-nowrap',
+                            : 'max-w-72 min-w-0 break-words whitespace-normal',
                         )}
-                        style={{ width: cell.column.getSize() }}
+                        style={{
+                          width: cell.column.getSize(),
+                          minWidth: Math.min(cell.column.getSize(), 120),
+                        }}
                       >
                         {flexRender(
                           cell.column.columnDef.cell,

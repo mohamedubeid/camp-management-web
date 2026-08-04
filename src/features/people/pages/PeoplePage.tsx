@@ -6,6 +6,7 @@ import { Plus, UserRound, Pencil, Users } from 'lucide-react'
 
 import { DataGrid } from '@/components/data-grid'
 import { EmptyState } from '@/components/common/EmptyState'
+import { OverflowText } from '@/components/common/OverflowText'
 import { PageHeader } from '@/components/common/PageHeader'
 import {
   TableActionButton,
@@ -14,52 +15,127 @@ import {
 import {
   GenderBadge,
   HeadBadge,
+  MaritalBadge,
   RoleBadge,
   SectionBadge,
 } from '@/components/common/ValueBadges'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   FAMILY_ROLE_OPTIONS,
   GENDER_OPTIONS,
+  MARITAL_STATUS_OPTIONS,
   personDisplayName,
 } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
+import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import { PersonEditorSheet } from '@/features/people/components/PersonEditorSheet'
+import { PersonExportSheet } from '@/features/people/components/PersonExportSheet'
+import type { PersonExportContext } from '@/features/people/lib/person-column-catalog'
+import { useAllPersonHealthLinks } from '@/hooks/useAllPersonHealthLinks'
 import { useCamps } from '@/hooks/useCamps'
 import { useFamilies } from '@/hooks/useFamilies'
+import {
+  useDisabilityTypes,
+  useDiseases,
+  useSpecialConditions,
+} from '@/hooks/useLookups'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
-import type { Person } from '@/types/entities'
+import type { MaritalStatus, Person } from '@/types/entities'
 
 type PersonRow = {
   person: Person
+  rowNo: number
   name: string
   roleLabel: string
   isHead: boolean
   sectionId: string | null
   sectionName: string
+  campName: string
   genderLabel: string
+  maritalLabel: string
+  maritalValue: MaritalStatus | null
+  age: number | null
+  birthDateLabel: string
+  diseaseNames: string
+  disabilityNames: string
+  conditionNames: string
+  hasDiseases: boolean
+  hasDisabilities: boolean
+  hasConditions: boolean
+}
+
+function YesNoBadge({
+  value,
+  yesLabel,
+  noLabel,
+}: {
+  value: boolean
+  yesLabel: string
+  noLabel: string
+}) {
+  return value ? (
+    <Badge variant="success">{yesLabel}</Badge>
+  ) : (
+    <Badge variant="muted">{noLabel}</Badge>
+  )
+}
+
+function joinLookupNames(
+  ids: string[] | undefined,
+  nameById: Map<string, string>,
+) {
+  if (!ids?.length) return ''
+  return ids
+    .map((id) => nameById.get(id))
+    .filter(Boolean)
+    .join(', ')
 }
 
 export function PeoplePage() {
   const { t } = useTranslation()
-  const { people, isLoading } = usePeople()
+  const { people, isLoading: peopleLoading } = usePeople()
   const { families } = useFamilies()
   const { sections } = useSections()
   const { camps } = useCamps()
+  const { diseases } = useDiseases()
+  const { disabilityTypes } = useDisabilityTypes()
+  const { specialConditions } = useSpecialConditions()
+  const {
+    diseaseIdsByPerson,
+    disabilityIdsByPerson,
+    conditionIdsByPerson,
+    isLoading: healthLinksLoading,
+  } = useAllPersonHealthLinks()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetMode, setSheetMode] = useState<'create' | 'edit'>('create')
   const [editingPerson, setEditingPerson] = useState<Person | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [exportContexts, setExportContexts] = useState<PersonExportContext[]>(
+    [],
+  )
+
+  const isLoading = peopleLoading || healthLinksLoading
 
   const rows = useMemo((): PersonRow[] => {
     const sectionById = new Map(sections.map((section) => [section.id, section]))
+    const campById = new Map(camps.map((camp) => [camp.id, camp]))
     const familyById = new Map(families.map((family) => [family.id, family]))
+    const diseaseNameById = new Map(diseases.map((row) => [row.id, row.name]))
+    const disabilityNameById = new Map(
+      disabilityTypes.map((row) => [row.id, row.name]),
+    )
+    const conditionNameById = new Map(
+      specialConditions.map((row) => [row.id, row.name]),
+    )
 
-    return people.map((person) => {
+    return people.map((person, index) => {
       const family = familyById.get(person.familyId)
       const section = family
         ? sectionById.get(family.sectionId)
         : undefined
+      const camp = section ? campById.get(section.campId) : undefined
       const roleLabel = t(
         FAMILY_ROLE_OPTIONS.find((option) => option.value === person.familyRole)
           ?.labelKey ?? person.familyRole,
@@ -68,21 +144,81 @@ export function PeoplePage() {
         GENDER_OPTIONS.find((option) => option.value === person.gender)
           ?.labelKey ?? person.gender,
       )
+      const maritalValue = person.maritalStatus ?? null
+      const maritalLabel = maritalValue
+        ? t(
+            MARITAL_STATUS_OPTIONS.find(
+              (option) => option.value === maritalValue,
+            )?.labelKey ?? maritalValue,
+          )
+        : t('common.emDash')
+
+      const diseaseIds = diseaseIdsByPerson.get(person.id)
+      const disabilityIds = disabilityIdsByPerson.get(person.id)
+      const conditionIds = conditionIdsByPerson.get(person.id)
+      const diseaseNames = joinLookupNames(diseaseIds, diseaseNameById)
+      const disabilityNames = joinLookupNames(
+        disabilityIds,
+        disabilityNameById,
+      )
+      const conditionNames = joinLookupNames(conditionIds, conditionNameById)
+      const age = ageFromBirthDate(person.birthDate ?? undefined)
 
       return {
         person,
+        rowNo: index + 1,
         name: personDisplayName(person),
         roleLabel,
         isHead: family?.headPersonId === person.id,
         sectionId: section?.id ?? family?.sectionId ?? null,
         sectionName: section?.name ?? t('common.emDash'),
+        campName: camp?.name ?? t('common.emDash'),
         genderLabel,
+        maritalLabel,
+        maritalValue,
+        age,
+        birthDateLabel: person.birthDate?.trim() || t('common.emDash'),
+        diseaseNames,
+        disabilityNames,
+        conditionNames,
+        hasDiseases: Boolean(diseaseIds?.length),
+        hasDisabilities: Boolean(disabilityIds?.length),
+        hasConditions: Boolean(conditionIds?.length),
       }
     })
-  }, [people, families, sections, t])
+  }, [
+    camps,
+    conditionIdsByPerson,
+    disabilityIdsByPerson,
+    disabilityTypes,
+    diseaseIdsByPerson,
+    diseases,
+    families,
+    people,
+    sections,
+    specialConditions,
+    t,
+  ])
 
   const columns = useMemo((): ColumnDef<PersonRow, unknown>[] => {
+    const yes = t('common.yes')
+    const no = t('common.no')
+    const dash = t('common.emDash')
+
     return [
+      {
+        id: 'rowNo',
+        header: t('people.columns.rowNo'),
+        accessorFn: (row) => row.rowNo,
+        enableSorting: false,
+        meta: { hideOnCard: true },
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.rowNo}
+          </span>
+        ),
+        size: 56,
+      },
       {
         id: 'name',
         header: t('people.columns.name'),
@@ -107,14 +243,21 @@ export function PeoplePage() {
       {
         id: 'isHead',
         header: t('people.columns.head'),
-        accessorFn: (row) => (row.isHead ? t('common.yes') : t('common.no')),
+        accessorFn: (row) => (row.isHead ? yes : no),
         cell: ({ row }) =>
           row.original.isHead ? (
-            <HeadBadge>{t('common.yes')}</HeadBadge>
+            <HeadBadge>{yes}</HeadBadge>
           ) : (
-            <span className="text-muted-foreground">{t('common.no')}</span>
+            <span className="text-muted-foreground">{no}</span>
           ),
         size: 80,
+      },
+      {
+        id: 'camp',
+        header: t('people.columns.camp'),
+        accessorFn: (row) => row.campName,
+        cell: ({ row }) => row.original.campName,
+        size: 140,
       },
       {
         id: 'section',
@@ -133,7 +276,7 @@ export function PeoplePage() {
         accessorFn: (row) => row.person.nationalId ?? '',
         cell: ({ row }) => (
           <span className="font-mono text-xs tabular-nums text-muted-foreground">
-            {row.original.person.nationalId?.trim() || t('common.emDash')}
+            {row.original.person.nationalId?.trim() || dash}
           </span>
         ),
         size: 140,
@@ -148,6 +291,177 @@ export function PeoplePage() {
           </GenderBadge>
         ),
         size: 100,
+      },
+      {
+        id: 'birthDate',
+        header: t('people.columns.birthDate'),
+        accessorFn: (row) => row.birthDateLabel,
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.birthDateLabel}
+          </span>
+        ),
+        size: 120,
+      },
+      {
+        id: 'age',
+        header: t('people.columns.age'),
+        accessorFn: (row) => row.age ?? '',
+        cell: ({ row }) => (
+          <span className="tabular-nums">
+            {row.original.age ?? dash}
+          </span>
+        ),
+        size: 70,
+      },
+      {
+        id: 'maritalStatus',
+        header: t('people.columns.maritalStatus'),
+        accessorFn: (row) => row.maritalLabel,
+        cell: ({ row }) =>
+          row.original.maritalValue ? (
+            <MaritalBadge status={row.original.maritalValue}>
+              {row.original.maritalLabel}
+            </MaritalBadge>
+          ) : (
+            <span className="text-muted-foreground">{dash}</span>
+          ),
+        size: 120,
+      },
+      {
+        id: 'occupation',
+        header: t('people.columns.occupation'),
+        accessorFn: (row) => row.person.occupation?.trim() || '',
+        cell: ({ row }) =>
+          row.original.person.occupation?.trim() || (
+            <span className="text-muted-foreground">{dash}</span>
+          ),
+        size: 130,
+      },
+      {
+        id: 'student',
+        header: t('people.columns.student'),
+        accessorFn: (row) => (row.person.student ? yes : no),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.person.student}
+            yesLabel={yes}
+            noLabel={no}
+          />
+        ),
+        size: 90,
+      },
+      {
+        id: 'pregnant',
+        header: t('people.columns.pregnant'),
+        accessorFn: (row) => (row.person.isPregnant ? yes : no),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.person.isPregnant}
+            yesLabel={yes}
+            noLabel={no}
+          />
+        ),
+        size: 90,
+      },
+      {
+        id: 'breastfeeding',
+        header: t('people.columns.breastfeeding'),
+        accessorFn: (row) => (row.person.isBreastfeeding ? yes : no),
+        cell: ({ row }) => (
+          <YesNoBadge
+            value={row.original.person.isBreastfeeding}
+            yesLabel={yes}
+            noLabel={no}
+          />
+        ),
+        size: 110,
+      },
+      {
+        id: 'deceased',
+        header: t('people.columns.deceased'),
+        accessorFn: (row) => (row.person.isDeceased ? yes : no),
+        cell: ({ row }) =>
+          row.original.person.isDeceased ? (
+            <Badge variant="destructive">{yes}</Badge>
+          ) : (
+            <Badge variant="muted">{no}</Badge>
+          ),
+        size: 90,
+      },
+      {
+        id: 'diseases',
+        header: t('people.columns.diseases'),
+        accessorFn: (row) => row.diseaseNames,
+        cell: ({ row }) => (
+          <OverflowText
+            text={row.original.diseaseNames}
+            emptyFallback={
+              <span className="text-muted-foreground">{dash}</span>
+            }
+          />
+        ),
+        size: 180,
+      },
+      {
+        id: 'disabilities',
+        header: t('people.columns.disabilities'),
+        accessorFn: (row) => row.disabilityNames,
+        cell: ({ row }) => (
+          <OverflowText
+            text={row.original.disabilityNames}
+            emptyFallback={
+              <span className="text-muted-foreground">{dash}</span>
+            }
+          />
+        ),
+        size: 160,
+      },
+      {
+        id: 'specialConditions',
+        header: t('people.columns.specialConditions'),
+        accessorFn: (row) => row.conditionNames,
+        cell: ({ row }) => (
+          <OverflowText
+            text={row.original.conditionNames}
+            emptyFallback={
+              <span className="text-muted-foreground">{dash}</span>
+            }
+          />
+        ),
+        size: 160,
+      },
+      {
+        id: 'healthNotes',
+        header: t('people.columns.healthNotes'),
+        accessorFn: (row) => row.person.healthNotes?.trim() || '',
+        meta: { hideOnCard: true },
+        cell: ({ row }) => (
+          <OverflowText
+            text={row.original.person.healthNotes ?? ''}
+            className="text-muted-foreground"
+            emptyFallback={
+              <span className="text-muted-foreground">{dash}</span>
+            }
+          />
+        ),
+        size: 160,
+      },
+      {
+        id: 'notes',
+        header: t('people.columns.notes'),
+        accessorFn: (row) => row.person.notes?.trim() || '',
+        meta: { hideOnCard: true },
+        cell: ({ row }) => (
+          <OverflowText
+            text={row.original.person.notes ?? ''}
+            className="text-muted-foreground"
+            emptyFallback={
+              <span className="text-muted-foreground">{dash}</span>
+            }
+          />
+        ),
+        size: 140,
       },
       {
         id: 'actions',
@@ -187,15 +501,47 @@ export function PeoplePage() {
       row.name,
       row.roleLabel,
       row.isHead ? t('common.yes') : t('common.no'),
+      row.campName,
       row.sectionName,
       row.person.nationalId,
       row.genderLabel,
+      row.birthDateLabel,
+      row.age,
+      row.maritalLabel,
+      row.person.occupation,
+      row.person.student ? t('common.yes') : t('common.no'),
+      row.person.isPregnant ? t('common.yes') : t('common.no'),
+      row.person.isBreastfeeding ? t('common.yes') : t('common.no'),
+      row.person.isDeceased ? t('common.yes') : t('common.no'),
+      row.diseaseNames,
+      row.disabilityNames,
+      row.conditionNames,
+      row.person.healthNotes,
+      row.person.notes,
       row.person.firstName,
       row.person.fatherName,
       row.person.lastName,
     ]
       .filter(Boolean)
       .join(' ')
+  }
+
+  function toExportContext(row: PersonRow, index: number): PersonExportContext {
+    return {
+      person: row.person,
+      rowIndex: index + 1,
+      isHead: row.isHead,
+      campName: row.campName === t('common.emDash') ? '' : row.campName,
+      sectionName: row.sectionName === t('common.emDash') ? '' : row.sectionName,
+      diseaseNames: row.diseaseNames,
+      disabilityNames: row.disabilityNames,
+      conditionNames: row.conditionNames,
+    }
+  }
+
+  function handleRequestExport(filteredRows: PersonRow[]) {
+    setExportContexts(filteredRows.map(toExportContext))
+    setExportOpen(true)
   }
 
   return (
@@ -244,8 +590,17 @@ export function PeoplePage() {
           searchPlaceholder={t('people.searchPlaceholder')}
           getRowSearchText={getRowSearchText}
           exportFileName="people"
+          onExportClick={handleRequestExport}
+          pageSize={25}
         />
       )}
+
+      <PersonExportSheet
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        contexts={exportContexts}
+        fileName="people"
+      />
 
       <PersonEditorSheet
         open={sheetOpen}

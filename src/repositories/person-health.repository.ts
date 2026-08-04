@@ -19,6 +19,10 @@ export const personHealthRepository = {
     return db.person_disabilities.toArray()
   },
 
+  async listAllSpecialConditions(): Promise<PersonSpecialCondition[]> {
+    return db.person_special_conditions.toArray()
+  },
+
   async listDiseases(personId: string): Promise<PersonDisease[]> {
     return db.person_diseases.where('personId').equals(personId).toArray()
   },
