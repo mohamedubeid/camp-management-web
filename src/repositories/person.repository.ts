@@ -24,6 +24,24 @@ export const personRepository = {
     return db.people.filter((person) => person.deletedAt === null).toArray()
   },
 
+  /** Active people whose family is not archived. */
+  async listActiveInActiveFamilies(): Promise<Person[]> {
+    const activeFamilyIds = new Set(
+      (
+        await db.families
+          .filter((family) => family.deletedAt === null)
+          .toArray()
+      ).map((family) => family.id),
+    )
+
+    return db.people
+      .filter(
+        (person) =>
+          person.deletedAt === null && activeFamilyIds.has(person.familyId),
+      )
+      .toArray()
+  },
+
   async listByFamily(familyId: string): Promise<Person[]> {
     return db.people
       .where('familyId')

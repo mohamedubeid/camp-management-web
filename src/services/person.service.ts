@@ -5,7 +5,10 @@ import {
 } from '@/repositories/person.repository'
 
 export const personService = {
-  list: () => personRepository.listActive(),
+  /** Active people in non-archived families (default list for UI). */
+  list: () => personRepository.listActiveInActiveFamilies(),
+  /** All non-deleted people, including members of archived families. */
+  listAllActive: () => personRepository.listActive(),
   listByFamily: (familyId: string) => personRepository.listByFamily(familyId),
   getById: (id: string) => personRepository.getById(id),
   create: (input: PersonInput) => personRepository.create(input),

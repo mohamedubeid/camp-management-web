@@ -81,6 +81,15 @@ export function usePeople(familyId?: string) {
   }
 }
 
+/** Non-deleted people including members of archived families. */
+export function useAllActivePeople() {
+  const peopleQuery = useLiveQuery(() => personService.listAllActive(), [])
+  return {
+    people: peopleQuery ?? [],
+    isLoading: peopleQuery === undefined,
+  }
+}
+
 export function usePerson(personId: string | undefined) {
   const personQuery = useLiveQuery(async (): Promise<Person | null> => {
     if (!personId) return null

@@ -28,7 +28,7 @@ import {
 } from '@/features/families/schemas/household.schema'
 import { ROUTES } from '@/constants/routes'
 import { useCamps } from '@/hooks/useCamps'
-import { usePeople } from '@/hooks/usePeople'
+import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import {
   focusAndScrollToField,
@@ -64,7 +64,7 @@ export function FamilyHouseholdForm({
   const { t } = useTranslation()
   const { camps } = useCamps()
   const { sections } = useSections()
-  const { people: allPeople } = usePeople()
+  const { people: allPeople } = useAllActivePeople()
   const [campOverride, setCampOverride] = useState<string | null>(null)
   const allPeopleRef = useRef<Person[]>(allPeople)
 

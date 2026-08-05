@@ -28,7 +28,7 @@ import {
 } from '@/components/forms/field-styles'
 import { personDisplayName } from '@/constants/demographics'
 import { useArchivedFamilies } from '@/hooks/useFamilies'
-import { usePeople } from '@/hooks/usePeople'
+import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import type { Family, Person, Section } from '@/types/entities'
 
@@ -85,7 +85,7 @@ function formatArchivedAt(value: string, locale: string) {
 export function ArchiveFamiliesPage() {
   const { t, i18n } = useTranslation()
   const { sections } = useSections()
-  const { people } = usePeople()
+  const { people } = useAllActivePeople()
   const {
     families,
     isLoading,

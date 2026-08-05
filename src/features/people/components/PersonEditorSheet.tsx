@@ -28,7 +28,7 @@ import {
 } from '@/features/families/schemas/household.schema'
 import { HouseholdMemberFields } from '@/features/people/components/HouseholdMemberFields'
 import { useFamilies } from '@/hooks/useFamilies'
-import { usePeople } from '@/hooks/usePeople'
+import { useAllActivePeople, usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import { translateMessage } from '@/lib/i18n'
 import { personHealthService } from '@/services/person-health.service'
@@ -54,16 +54,17 @@ export function PersonEditorSheet({
   const locale = useUiStore((state) => state.locale)
   const { families } = useFamilies()
   const { people } = usePeople()
+  const { people: allActivePeople } = useAllActivePeople()
   const { sections } = useSections()
   const [familyId, setFamilyId] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(mode === 'create')
-  const peopleRef = useRef(people)
+  const peopleRef = useRef(allActivePeople)
 
   useEffect(() => {
-    peopleRef.current = people
-  }, [people])
+    peopleRef.current = allActivePeople
+  }, [allActivePeople])
 
   const isHead =
     mode === 'edit' && person
