@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
+import { assertNationalIdAvailable } from '@/lib/validation/national-id'
 import type { EntityInput, Person } from '@/types/entities'
 import {
   assertActiveEntity,
@@ -23,6 +24,24 @@ export const personRepository = {
     return db.people.filter((person) => person.deletedAt === null).toArray()
   },
 
+  /** Active people whose family is not archived. */
+  async listActiveInActiveFamilies(): Promise<Person[]> {
+    const activeFamilyIds = new Set(
+      (
+        await db.families
+          .filter((family) => family.deletedAt === null)
+          .toArray()
+      ).map((family) => family.id),
+    )
+
+    return db.people
+      .filter(
+        (person) =>
+          person.deletedAt === null && activeFamilyIds.has(person.familyId),
+      )
+      .toArray()
+  },
+
   async listByFamily(familyId: string): Promise<Person[]> {
     return db.people
       .where('familyId')
@@ -36,6 +55,8 @@ export const personRepository = {
   },
 
   async create(input: PersonInput): Promise<Person> {
+    await assertNationalIdAvailable(input.nationalId)
+
     const person: Person = {
       id: createId(),
       ...input,
@@ -69,6 +90,8 @@ export const personRepository = {
       id: existing.id,
       createdAt: existing.createdAt,
     }
+
+    await assertNationalIdAvailable(updated.nationalId, id)
 
     await db.transaction('rw', db.people, db.sync_queue, async () => {
       await db.people.put(updated)

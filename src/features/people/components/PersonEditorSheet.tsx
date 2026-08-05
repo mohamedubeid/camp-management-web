@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -23,13 +23,14 @@ import {
 } from '@/features/families/lib/household-mappers'
 import {
   createEmptyMember,
-  memberFormSchema,
+  createMemberFormSchema,
   type MemberFormValues,
 } from '@/features/families/schemas/household.schema'
 import { HouseholdMemberFields } from '@/features/people/components/HouseholdMemberFields'
 import { useFamilies } from '@/hooks/useFamilies'
-import { usePeople } from '@/hooks/usePeople'
+import { useAllActivePeople, usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import { translateMessage } from '@/lib/i18n'
 import { personHealthService } from '@/services/person-health.service'
 import { personService } from '@/services/person.service'
 import type { Person } from '@/types/entities'
@@ -53,17 +54,44 @@ export function PersonEditorSheet({
   const locale = useUiStore((state) => state.locale)
   const { families } = useFamilies()
   const { people } = usePeople()
+  const { people: allActivePeople } = useAllActivePeople()
   const { sections } = useSections()
   const [familyId, setFamilyId] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(mode === 'create')
+  const peopleRef = useRef(allActivePeople)
+
+  useEffect(() => {
+    peopleRef.current = allActivePeople
+  }, [allActivePeople])
 
   const isHead =
     mode === 'edit' && person
       ? families.find((family) => family.id === person.familyId)?.headPersonId ===
         person.id
       : false
+
+  const excludePersonId = mode === 'edit' ? person?.id : undefined
+
+  const memberResolver = useMemo(() => {
+    const resolve: Resolver<MemberFormValues> = async (
+      values,
+      context,
+      options,
+    ) => {
+      const existingByNationalId = new Map<string, string>()
+      for (const row of peopleRef.current) {
+        const nationalId = row.nationalId?.trim()
+        if (nationalId) existingByNationalId.set(nationalId, row.id)
+      }
+      const resolveWithSchema = zodResolver(
+        createMemberFormSchema(existingByNationalId, excludePersonId),
+      ) as Resolver<MemberFormValues>
+      return resolveWithSchema(values, context, options)
+    }
+    return resolve
+  }, [excludePersonId])
 
   const {
     register,
@@ -73,7 +101,7 @@ export function PersonEditorSheet({
     reset,
     formState: { errors },
   } = useForm<MemberFormValues>({
-    resolver: zodResolver(memberFormSchema),
+    resolver: memberResolver,
     defaultValues: createEmptyMember({ familyRole: 'CHILD' }),
   })
 
@@ -153,7 +181,9 @@ export function PersonEditorSheet({
       )
       onSaved?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('people.saveFailed'))
+      const message =
+        err instanceof Error ? err.message : t('people.saveFailed')
+      setError(translateMessage(t, message) || t('people.saveFailed'))
     } finally {
       setIsSaving(false)
     }

@@ -252,6 +252,36 @@ export const memberFormSchema = z
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>
 
+/** nationalId → personId for active people already stored */
+type ExistingNationalIds =
+  | Map<string, string>
+  | (() => Map<string, string>)
+
+export function createMemberFormSchema(
+  existingByNationalId: ExistingNationalIds = new Map(),
+  excludePersonId?: string,
+) {
+  return memberFormSchema.superRefine((values, ctx) => {
+    const nationalId = values.nationalId?.trim() ?? ''
+    if (!nationalId) return
+
+    const ownedIds =
+      typeof existingByNationalId === 'function'
+        ? existingByNationalId()
+        : existingByNationalId
+
+    const ownerId = ownedIds.get(nationalId)
+    const memberId = values.id?.trim() || excludePersonId || ''
+    if (ownerId && ownerId !== memberId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['nationalId'],
+        message: 'validation.nationalIdUnique',
+      })
+    }
+  })
+}
+
 const householdFormObjectSchema = z.object({
   sectionId: z.string().min(1, 'validation.sectionRequired'),
   notes: z
@@ -300,11 +330,6 @@ function refineHouseholdHead(
     })
   }
 }
-
-/** nationalId → personId for active people already stored */
-type ExistingNationalIds =
-  | Map<string, string>
-  | (() => Map<string, string>)
 
 export function createHouseholdFormSchema(
   existingByNationalId: ExistingNationalIds = new Map(),

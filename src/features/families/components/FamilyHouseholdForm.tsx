@@ -28,7 +28,7 @@ import {
 } from '@/features/families/schemas/household.schema'
 import { ROUTES } from '@/constants/routes'
 import { useCamps } from '@/hooks/useCamps'
-import { usePeople } from '@/hooks/usePeople'
+import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import {
   focusAndScrollToField,
@@ -64,7 +64,7 @@ export function FamilyHouseholdForm({
   const { t } = useTranslation()
   const { camps } = useCamps()
   const { sections } = useSections()
-  const { people: allPeople } = usePeople()
+  const { people: allPeople } = useAllActivePeople()
   const [campOverride, setCampOverride] = useState<string | null>(null)
   const allPeopleRef = useRef<Person[]>(allPeople)
 
@@ -166,7 +166,11 @@ export function FamilyHouseholdForm({
           </p>
         ) : null}
 
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? (
+          <p className="text-sm text-destructive">
+            {translateMessage(t, error)}
+          </p>
+        ) : null}
 
         <div className="sticky top-0 z-20 -mx-1 border-b border-border/70 bg-background/90 px-1 py-3 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.25)] backdrop-blur-md supports-backdrop-filter:bg-background/75 lg:hidden">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
