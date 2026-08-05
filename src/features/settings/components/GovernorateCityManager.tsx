@@ -23,8 +23,10 @@ export function GovernorateCityManager({
   const { t } = useTranslation()
   const { governorates, isLoading: govLoading } = useGovernorates()
   const [selectedGovernorateId, setSelectedGovernorateId] = useState('')
+  const activeGovernorateId =
+    selectedGovernorateId || governorates[0]?.id || ''
   const { cities, isLoading: cityLoading } = useCities(
-    selectedGovernorateId || undefined,
+    activeGovernorateId || undefined,
   )
 
   const [govName, setGovName] = useState('')
@@ -33,9 +35,6 @@ export function GovernorateCityManager({
   const [editingGovName, setEditingGovName] = useState('')
   const [editingCityId, setEditingCityId] = useState<string | null>(null)
   const [editingCityName, setEditingCityName] = useState('')
-
-  const activeGovernorateId =
-    selectedGovernorateId || governorates[0]?.id || ''
 
   async function handleDeleteGovernorate(id: string, name: string) {
     const ok = await confirm({
