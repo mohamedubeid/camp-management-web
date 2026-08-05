@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   useFieldArray,
   useForm,
+  type FieldErrors,
   type Resolver,
 } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { FieldLabel } from '@/components/forms/FieldLabel'
@@ -28,6 +30,11 @@ import { ROUTES } from '@/constants/routes'
 import { useCamps } from '@/hooks/useCamps'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import {
+  focusAndScrollToField,
+  getFirstErrorMessage,
+  getFirstErrorPath,
+} from '@/lib/forms/first-error'
 import { translateMessage } from '@/lib/i18n'
 import type { Family, Person } from '@/types/entities'
 
@@ -124,9 +131,29 @@ export function FamilyHouseholdForm({
     await onSubmit(family)
   }
 
+  function handleInvalid(formErrors: FieldErrors<HouseholdFormValues>) {
+    const firstMessage = getFirstErrorMessage(formErrors)
+    toast.error(
+      firstMessage
+        ? translateMessage(t, firstMessage)
+        : t('common.toast.formInvalid'),
+    )
+
+    const firstPath = getFirstErrorPath(formErrors)
+    if (firstPath) {
+      // Wait a frame so error messages are painted before scrolling.
+      requestAnimationFrame(() => {
+        focusAndScrollToField(firstPath)
+      })
+    }
+  }
+
   return (
     <form
-      onSubmit={handleSubmit((values) => void handleSave(values))}
+      onSubmit={handleSubmit(
+        (values) => void handleSave(values),
+        handleInvalid,
+      )}
       className="mx-auto flex w-full max-w-6xl items-start justify-center gap-6 text-start"
     >
       <div className="min-w-0 w-full max-w-3xl space-y-8">

@@ -33,7 +33,8 @@
       "created": "Added successfully",
       "updated": "Updated successfully",
       "deleted": "Deleted successfully",
-      "saved": "Saved successfully"
+      "saved": "Saved successfully",
+      "formInvalid": "Please fix the highlighted fields before saving"
     }
   },
   "nav": {
