@@ -1,5 +1,4 @@
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useUiStore } from '@/app/store/ui-store'
@@ -26,13 +25,6 @@ import {
 import { type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const LOOKUP_TABS = new Set<SettingsTabId>([
-  'locations',
-  'diseases',
-  'disabilities',
-  'conditions',
-])
-
 export function SettingsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -53,14 +45,6 @@ export function SettingsPage() {
   }
 
   const tab = tabParam
-  const totalSeeded =
-    (mutations.seedResult?.governoratesAdded ?? 0) +
-    (mutations.seedResult?.citiesAdded ?? 0) +
-    (mutations.seedResult?.diseasesAdded ?? 0) +
-    (mutations.seedResult?.disabilityTypesAdded ?? 0) +
-    (mutations.seedResult?.specialConditionsAdded ?? 0)
-
-  const showSeed = LOOKUP_TABS.has(tab)
 
   const languageOptions: { id: Locale; label: string }[] = [
     { id: 'ar', label: t('common.arabic') },
@@ -76,19 +60,6 @@ export function SettingsPage() {
       <PageHeader
         title={t('settings.pageTitle')}
         description={t('settings.description')}
-        actions={
-          showSeed ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={mutations.isSaving}
-              onClick={() => void mutations.seedLookups()}
-            >
-              <BookOpen data-icon="inline-start" />
-              {t('settings.seedDemo')}
-            </Button>
-          ) : null
-        }
       />
 
       <Card>
@@ -116,22 +87,8 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      {showSeed && mutations.error ? (
+      {mutations.error ? (
         <p className="text-sm text-destructive">{mutations.error}</p>
-      ) : null}
-
-      {showSeed && mutations.seedResult ? (
-        <p className="text-sm text-emerald-700 dark:text-emerald-400">
-          {totalSeeded === 0
-            ? t('settings.seedNothingNew')
-            : t('settings.seedSuccess', {
-                governorates: mutations.seedResult.governoratesAdded,
-                cities: mutations.seedResult.citiesAdded,
-                diseases: mutations.seedResult.diseasesAdded,
-                disabilityTypes: mutations.seedResult.disabilityTypesAdded,
-                specialConditions: mutations.seedResult.specialConditionsAdded,
-              })}
-        </p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">

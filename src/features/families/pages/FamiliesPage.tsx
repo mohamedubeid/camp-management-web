@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
-import { Archive, Database, Eye, Pencil, Plus, Users } from 'lucide-react'
+import { Archive, Eye, Pencil, Plus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -44,7 +44,6 @@ import { useFamilies } from '@/hooks/useFamilies'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
-import { seedDemoFamilies } from '@/services/seed-families.service'
 import type { Gender, MaritalStatus } from '@/types/entities'
 
 type FamilyRow = FamilyReportContext & {
@@ -100,7 +99,6 @@ export function FamiliesPage() {
   const { cities } = useCities()
   const { error, isSaving, deleteFamily } = useFamilies()
   const [filters, setFilters] = useState<FamilyFiltersState>(EMPTY_FAMILY_FILTERS)
-  const [isSeeding, setIsSeeding] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [detailsContext, setDetailsContext] =
@@ -113,25 +111,6 @@ export function FamiliesPage() {
 
   const filtersActive = activeFilters.length > 0
   const isLoading = contextsLoading
-
-  async function handleSeedDemo() {
-    setIsSeeding(true)
-    try {
-      const result = await seedDemoFamilies(60)
-      toast.success(
-        t('families.seedDemoSuccess', {
-          families: result.familiesAdded,
-          people: result.peopleAdded,
-        }),
-      )
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : t('families.seedDemoFailed'),
-      )
-    } finally {
-      setIsSeeding(false)
-    }
-  }
 
   async function handleArchive(id: string) {
     const confirmed = await confirm({
@@ -441,23 +420,12 @@ export function FamiliesPage() {
           ) : null
         }
         actions={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSeeding || isSaving}
-              onClick={() => void handleSeedDemo()}
-            >
-              <Database data-icon="inline-start" />
-              {isSeeding ? t('common.saving') : t('families.seedDemo')}
-            </Button>
-            <Button asChild type="button" disabled={sections.length === 0}>
-              <Link to={ROUTES.familyNew}>
-                <Plus data-icon="inline-start" />
-                {t('nav.newFamily')}
-              </Link>
-            </Button>
-          </>
+          <Button asChild type="button" disabled={sections.length === 0}>
+            <Link to={ROUTES.familyNew}>
+              <Plus data-icon="inline-start" />
+              {t('nav.newFamily')}
+            </Link>
+          </Button>
         }
       />
 
@@ -469,25 +437,14 @@ export function FamiliesPage() {
           title={t('families.emptyTitle')}
           description={t('families.emptyHint')}
           action={
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSeeding}
-                onClick={() => void handleSeedDemo()}
-              >
-                <Database data-icon="inline-start" />
-                {isSeeding ? t('common.saving') : t('families.seedDemo')}
+            sections.length > 0 ? (
+              <Button asChild type="button">
+                <Link to={ROUTES.familyNew}>
+                  <Plus data-icon="inline-start" />
+                  {t('nav.newFamily')}
+                </Link>
               </Button>
-              {sections.length > 0 ? (
-                <Button asChild type="button">
-                  <Link to={ROUTES.familyNew}>
-                    <Plus data-icon="inline-start" />
-                    {t('nav.newFamily')}
-                  </Link>
-                </Button>
-              ) : null}
-            </>
+            ) : null
           }
         />
       ) : (

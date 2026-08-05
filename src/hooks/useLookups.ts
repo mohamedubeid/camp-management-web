@@ -6,9 +6,7 @@ import {
   disabilityTypeService,
   diseaseService,
   governorateService,
-  seedLocalLookups,
   specialConditionService,
-  type SeedLookupsResult,
 } from '@/services/lookup.service'
 
 export function useGovernorates() {
@@ -61,7 +59,6 @@ export function useSpecialConditions() {
 export function useLookupMutations() {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [seedResult, setSeedResult] = useState<SeedLookupsResult | null>(null)
 
   const run = useCallback(async <T,>(action: () => Promise<T>) => {
     setIsSaving(true)
@@ -81,8 +78,6 @@ export function useLookupMutations() {
   return {
     isSaving,
     error,
-    seedResult,
-    clearSeedResult: () => setSeedResult(null),
     createGovernorate: (name: string) =>
       run(() => governorateService.create({ name })),
     updateGovernorate: (id: string, name: string) =>
@@ -110,10 +105,5 @@ export function useLookupMutations() {
       run(() => specialConditionService.update(id, { name })),
     deleteSpecialCondition: (id: string) =>
       run(() => specialConditionService.softDelete(id)),
-    seedLookups: async () => {
-      const result = await run(() => seedLocalLookups())
-      setSeedResult(result)
-      return result
-    },
   }
 }

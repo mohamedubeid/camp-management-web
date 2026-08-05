@@ -88,7 +88,7 @@ Goal: a demable product with no Laravel.
 - [x] Sections (per camp, code, notes)
 - [x] Families (phones, origin governorate/city, head person flow)
 - [x] People (roles, names, health flags, validation rules)
-- [x] Governorates + cities (lookup data, seedable locally)
+- [x] Governorates + cities (lookup data from Laravel seeders via sync)
 - [x] Diseases / disability types / special conditions
 - [x] Person junction links (diseases, disabilities, conditions)
 - [x] Aid distributions (create, add families, detail; schema v2)
