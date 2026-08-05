@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
+import { assertNationalIdAvailable } from '@/lib/validation/national-id'
 import type { EntityInput, Person } from '@/types/entities'
 import {
   assertActiveEntity,
@@ -36,6 +37,8 @@ export const personRepository = {
   },
 
   async create(input: PersonInput): Promise<Person> {
+    await assertNationalIdAvailable(input.nationalId)
+
     const person: Person = {
       id: createId(),
       ...input,
@@ -69,6 +72,8 @@ export const personRepository = {
       id: existing.id,
       createdAt: existing.createdAt,
     }
+
+    await assertNationalIdAvailable(updated.nationalId, id)
 
     await db.transaction('rw', db.people, db.sync_queue, async () => {
       await db.people.put(updated)
