@@ -1,9 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { Button } from '@/components/ui/button'
+import { BackLink } from '@/components/common/BackLink'
 import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseholdForm'
 import { ROUTES } from '@/constants/routes'
 import { useFamilies } from '@/hooks/useFamilies'
@@ -18,12 +17,7 @@ export function FamilyCreatePage() {
   return (
     <div className="space-y-6 text-start">
       <div className="space-y-3">
-        <Button asChild type="button" variant="ghost" size="sm">
-          <Link to={ROUTES.families}>
-            <ArrowLeft data-icon="inline-start" />
-            {t('families.back')}
-          </Link>
-        </Button>
+        <BackLink to={ROUTES.families}>{t('families.back')}</BackLink>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {t('families.newTitle')}

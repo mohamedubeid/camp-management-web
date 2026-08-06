@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
   Download,
@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 
 import { DataGrid } from '@/components/data-grid'
 import { confirm } from '@/components/confirm-dialog'
+import { BackLink } from '@/components/common/BackLink'
 import { EmptyState } from '@/components/common/EmptyState'
 import {
   TableActionButton,
@@ -316,9 +317,7 @@ export function AidDistributionDetailPage() {
     return (
       <div className="space-y-3">
         <p>{t('aid.notFound')}</p>
-        <Button asChild variant="outline">
-          <Link to={ROUTES.aid}>{t('aid.back')}</Link>
-        </Button>
+        <BackLink to={ROUTES.aid}>{t('aid.back')}</BackLink>
       </div>
     )
   }
@@ -337,11 +336,14 @@ export function AidDistributionDetailPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <div>
-          <Button asChild variant="ghost" size="sm" className="mb-2 -ms-2">
-            <Link to={ROUTES.aid}>{t('aid.back')}</Link>
-          </Button>
+          <BackLink to={ROUTES.aid} className="mb-2">
+            {t('aid.back')}
+          </BackLink>
           <h1 className="text-xl font-semibold tracking-tight">
-            {distribution.name}
+            <span className="font-medium text-muted-foreground">
+              {t('aid.fields.name')}:
+            </span>{' '}
+            <span className="text-foreground">{distribution.name}</span>
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>{typeLabel}</span>

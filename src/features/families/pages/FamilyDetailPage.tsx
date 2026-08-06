@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { BackLink } from '@/components/common/BackLink'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/confirm-dialog'
 import { FamilyHouseholdForm } from '@/features/families/components/FamilyHouseholdForm'
@@ -58,9 +58,7 @@ export function FamilyDetailPage() {
     return (
       <div className="space-y-3 text-start">
         <p className="text-sm text-muted-foreground">{t('families.notFound')}</p>
-        <Button asChild type="button" variant="outline" size="sm">
-          <Link to={ROUTES.families}>{t('families.back')}</Link>
-        </Button>
+        <BackLink to={ROUTES.families}>{t('families.back')}</BackLink>
       </div>
     )
   }
@@ -93,12 +91,7 @@ export function FamilyDetailPage() {
   return (
     <div className="space-y-6 text-start">
       <div className="space-y-3">
-        <Button asChild type="button" variant="ghost" size="sm">
-          <Link to={ROUTES.families}>
-            <ArrowLeft data-icon="inline-start" />
-            {t('families.back')}
-          </Link>
-        </Button>
+        <BackLink to={ROUTES.families}>{t('families.back')}</BackLink>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
