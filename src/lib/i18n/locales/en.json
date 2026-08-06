@@ -91,7 +91,7 @@
     "title": "Camp Management",
     "reauthHint": "Sign in again to resume synchronization. Your local data is safe.",
     "firstLoginHint": "Internet is required for the first sign-in. After that, you can work offline.",
-    "email": "Email",
+    "nationalId": "National ID",
     "password": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",

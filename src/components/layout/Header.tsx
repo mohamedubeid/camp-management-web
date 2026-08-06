@@ -151,9 +151,9 @@ export function Header() {
                 <p className="truncate text-sm font-medium text-foreground">
                   {displayName}
                 </p>
-                {session?.email ? (
+                {session?.nationalId ? (
                   <p className="truncate text-xs font-normal text-muted-foreground">
-                    {session.email}
+                    {session.nationalId}
                   </p>
                 ) : null}
               </DropdownMenuLabel>

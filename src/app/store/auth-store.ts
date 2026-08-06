@@ -13,7 +13,7 @@ interface AuthState {
   needsReauth: boolean
   isHydrated: boolean
   hydrate: () => Promise<void>
-  login: (email: string, password: string) => Promise<void>
+  login: (nationalId: string, password: string) => Promise<void>
   logout: () => Promise<void>
   handleUnauthorized: () => void
 }
@@ -46,8 +46,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     })
   },
 
-  login: async (email, password) => {
-    const session = await authService.login({ email, password })
+  login: async (nationalId, password) => {
+    const session = await authService.login({ nationalId, password })
     syncEngine.resumeAfterLogin()
     set({
       ...derive(session),

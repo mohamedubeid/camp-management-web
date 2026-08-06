@@ -200,7 +200,7 @@ export function AidDistributionDetailPage() {
 
   async function handleStatusChange(entryId: string, next: AidEntryStatus) {
     try {
-      await setEntryStatus(entryId, next, session?.name ?? session?.email ?? null)
+      await setEntryStatus(entryId, next, session?.name ?? session?.nationalId ?? null)
     } catch {
       toast.error(t('aid.saveFailed'))
     }
@@ -209,7 +209,7 @@ export function AidDistributionDetailPage() {
   async function handleMarkSelectedReceived() {
     const ids = entryIds.filter((id) => selected.has(id))
     if (ids.length === 0) return
-    const receivedBy = session?.name ?? session?.email ?? null
+    const receivedBy = session?.name ?? session?.nationalId ?? null
     try {
       for (const id of ids) {
         await setEntryStatus(id, 'RECEIVED', receivedBy)

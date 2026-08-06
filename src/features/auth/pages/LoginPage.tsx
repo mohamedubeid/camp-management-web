@@ -19,7 +19,7 @@ export function LoginPage() {
   const needsReauth = useAuthStore((state) => state.needsReauth)
   const login = useAuthStore((state) => state.login)
 
-  const [email, setEmail] = useState('admin@camp.test')
+  const [nationalId, setNationalId] = useState('1234567890')
   const [password, setPassword] = useState('password')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -35,7 +35,7 @@ export function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      await login(email, password)
+      await login(nationalId, password)
       const redirectTo =
         (location.state as { from?: { pathname?: string } } | null)?.from
           ?.pathname ?? ROUTES.dashboard
@@ -63,14 +63,15 @@ export function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block space-y-1.5 text-start text-sm">
               <span className="font-medium text-foreground">
-                {t('auth.email')}
+                {t('auth.nationalId')}
               </span>
               <Input
-                type="email"
+                type="text"
+                inputMode="numeric"
                 required
                 autoComplete="username"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                value={nationalId}
+                onChange={(event) => setNationalId(event.target.value)}
               />
             </label>
 

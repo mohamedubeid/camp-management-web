@@ -9,7 +9,7 @@ import { nowIso } from '@/lib/utils'
 import type { ApiAuthUser, ApiLoginResponse } from '@/types/api-auth'
 
 export interface LoginCredentials {
-  email: string
+  nationalId: string
   password: string
   deviceName?: string
 }
@@ -21,14 +21,18 @@ export interface LoginCredentials {
 export interface AuthSession {
   token: string | null
   userId: string
-  email: string
+  nationalId: string
+  email?: string
   name: string
   loggedInAt: string
 }
 
-function mapApiUser(user: ApiAuthUser): Pick<AuthSession, 'userId' | 'email' | 'name'> {
+function mapApiUser(
+  user: ApiAuthUser,
+): Pick<AuthSession, 'userId' | 'nationalId' | 'email' | 'name'> {
   return {
     userId: user.id,
+    nationalId: user.national_id,
     email: user.email,
     name: user.name,
   }
@@ -40,7 +44,7 @@ function readStoredSession(): AuthSession | null {
 
   try {
     const session = JSON.parse(raw) as AuthSession
-    if (!session.userId || !session.email) return null
+    if (!session.userId || !session.nationalId) return null
     return session
   } catch {
     return null
@@ -99,7 +103,7 @@ export const authService = {
       const { data } = await apiClient.post<ApiLoginResponse>(
         API_ENDPOINTS.login,
         {
-          email: credentials.email,
+          national_id: credentials.nationalId,
           password: credentials.password,
           device_name: credentials.deviceName ?? AUTH_DEVICE_NAME,
         },
@@ -109,6 +113,7 @@ export const authService = {
       const session: AuthSession = {
         token: data.token,
         userId: identity.userId,
+        nationalId: identity.nationalId,
         email: identity.email,
         name: identity.name,
         loggedInAt: nowIso(),

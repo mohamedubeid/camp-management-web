@@ -4,6 +4,7 @@ export interface ApiAuthUser {
   id: string
   name: string
   email: string
+  national_id: string
   last_login_at: string | null
   created_at: string
   updated_at: string
