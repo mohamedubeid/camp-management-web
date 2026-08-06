@@ -814,7 +814,9 @@
       "empty": "No items yet.",
       "deleteDiseaseInUse": "Cannot delete a disease still linked to people.",
       "deleteDisabilityInUse": "Cannot delete a disability type still linked to people.",
-      "deleteConditionInUse": "Cannot delete a special condition still linked to people."
+      "deleteConditionInUse": "Cannot delete a special condition still linked to people.",
+      "nameRequired": "Name is required.",
+      "duplicateName": "This name already exists. Use the existing item or choose a different name."
     },
     "camps": {
       "title": "Camps",
@@ -886,7 +888,10 @@
       "emptyCities": "No cities yet.",
       "deleteGovernorateHasCities": "Cannot delete a governorate that still has cities. Delete cities first.",
       "deleteGovernorateInUse": "Cannot delete a governorate still referenced by families.",
-      "deleteCityInUse": "Cannot delete a city still referenced by families."
+      "deleteCityInUse": "Cannot delete a city still referenced by families.",
+      "nameRequired": "Name is required.",
+      "duplicateGovernorate": "A governorate with this name already exists (often from server sync). Use the existing one.",
+      "duplicateCity": "A city with this name already exists in this governorate."
     }
   }
 }

@@ -10,6 +10,7 @@ import {
 } from '@/components/forms/field-styles'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
 import type { useLookupMutations } from '@/hooks/useLookups'
+import { translateMessage } from '@/lib/i18n'
 
 type Mutations = ReturnType<typeof useLookupMutations>
 
@@ -36,6 +37,12 @@ export function GovernorateCityManager({
   const [editingCityId, setEditingCityId] = useState<string | null>(null)
   const [editingCityName, setEditingCityName] = useState('')
 
+  function toastLookupError(err: unknown) {
+    const message =
+      err instanceof Error ? err.message : 'common.errors.lookupOperation'
+    toast.error(translateMessage(t, message))
+  }
+
   async function handleDeleteGovernorate(id: string, name: string) {
     const ok = await confirm({
       title: t('common.confirmDeleteNamedTitle'),
@@ -45,8 +52,12 @@ export function GovernorateCityManager({
       icon: 'trash',
     })
     if (!ok) return
-    await mutations.deleteGovernorate(id)
-    toast.success(t('common.toast.deleted'))
+    try {
+      await mutations.deleteGovernorate(id)
+      toast.success(t('common.toast.deleted'))
+    } catch (err) {
+      toastLookupError(err)
+    }
   }
 
   async function handleDeleteCity(id: string, name: string) {
@@ -58,8 +69,12 @@ export function GovernorateCityManager({
       icon: 'trash',
     })
     if (!ok) return
-    await mutations.deleteCity(id)
-    toast.success(t('common.toast.deleted'))
+    try {
+      await mutations.deleteCity(id)
+      toast.success(t('common.toast.deleted'))
+    } catch (err) {
+      toastLookupError(err)
+    }
   }
 
   return (
@@ -85,10 +100,13 @@ export function GovernorateCityManager({
             type="button"
             disabled={mutations.isSaving || !govName.trim()}
             onClick={() => {
-              void mutations.createGovernorate(govName.trim()).then(() => {
-                setGovName('')
-                toast.success(t('common.toast.created'))
-              })
+              void mutations
+                .createGovernorate(govName.trim())
+                .then(() => {
+                  setGovName('')
+                  toast.success(t('common.toast.created'))
+                })
+                .catch(toastLookupError)
             }}
           >
             {t('settings.locations.addGovernorate')}
@@ -123,6 +141,7 @@ export function GovernorateCityManager({
                             setEditingGovName('')
                             toast.success(t('common.toast.updated'))
                           })
+                          .catch(toastLookupError)
                       }}
                     >
                       {t('common.save')}
@@ -230,6 +249,7 @@ export function GovernorateCityManager({
                   setCityName('')
                   toast.success(t('common.toast.created'))
                 })
+                .catch(toastLookupError)
             }}
           >
             {t('settings.locations.addCity')}
@@ -276,6 +296,7 @@ export function GovernorateCityManager({
                             setEditingCityName('')
                             toast.success(t('common.toast.updated'))
                           })
+                          .catch(toastLookupError)
                       }}
                     >
                       {t('common.save')}

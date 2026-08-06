@@ -17,12 +17,45 @@ import {
 import { personHealthRepository } from '@/repositories/person-health.repository'
 import { db } from '@/lib/db'
 
+function normalizeLookupName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ')
+}
+
+function namesEqual(a: string, b: string): boolean {
+  return normalizeLookupName(a) === normalizeLookupName(b)
+}
+
 export const governorateService = {
   list: () => governorateRepository.listActive(),
   getById: (id: string) => governorateRepository.getById(id),
-  create: (input: GovernorateInput) => governorateRepository.create(input),
-  update: (id: string, patch: Partial<GovernorateInput>) =>
-    governorateRepository.update(id, patch),
+
+  async create(input: GovernorateInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.locations.nameRequired')
+    }
+    const existing = await governorateRepository.listActive()
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.locations.duplicateGovernorate')
+    }
+    return governorateRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<GovernorateInput>) {
+    if (patch.name !== undefined) {
+      const name = normalizeLookupName(patch.name)
+      if (!name) {
+        throw new Error('settings.locations.nameRequired')
+      }
+      const existing = await governorateRepository.listActive()
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.locations.duplicateGovernorate')
+      }
+      return governorateRepository.update(id, { ...patch, name })
+    }
+    return governorateRepository.update(id, patch)
+  },
+
   async softDelete(id: string): Promise<void> {
     const cities = await cityRepository.listByGovernorate(id)
     if (cities.length > 0) {
@@ -45,9 +78,39 @@ export const cityService = {
   listByGovernorate: (governorateId: string) =>
     cityRepository.listByGovernorate(governorateId),
   getById: (id: string) => cityRepository.getById(id),
-  create: (input: CityInput) => cityRepository.create(input),
-  update: (id: string, patch: Partial<CityInput>) =>
-    cityRepository.update(id, patch),
+
+  async create(input: CityInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.locations.nameRequired')
+    }
+    const existing = await cityRepository.listByGovernorate(input.governorateId)
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.locations.duplicateCity')
+    }
+    return cityRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<CityInput>) {
+    if (patch.name !== undefined || patch.governorateId !== undefined) {
+      const current = await cityRepository.getById(id)
+      if (!current || current.deletedAt) {
+        throw new Error('City not found')
+      }
+      const name = normalizeLookupName(patch.name ?? current.name)
+      if (!name) {
+        throw new Error('settings.locations.nameRequired')
+      }
+      const governorateId = patch.governorateId ?? current.governorateId
+      const existing = await cityRepository.listByGovernorate(governorateId)
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.locations.duplicateCity')
+      }
+      return cityRepository.update(id, { ...patch, name, governorateId })
+    }
+    return cityRepository.update(id, patch)
+  },
+
   async softDelete(id: string): Promise<void> {
     const linked = await db.families
       .filter((f) => f.deletedAt === null && f.originalCityId === id)
@@ -62,9 +125,34 @@ export const cityService = {
 export const diseaseService = {
   list: () => diseaseRepository.listActive(),
   getById: (id: string) => diseaseRepository.getById(id),
-  create: (input: DiseaseInput) => diseaseRepository.create(input),
-  update: (id: string, patch: Partial<DiseaseInput>) =>
-    diseaseRepository.update(id, patch),
+
+  async create(input: DiseaseInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.lookups.nameRequired')
+    }
+    const existing = await diseaseRepository.listActive()
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.lookups.duplicateName')
+    }
+    return diseaseRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<DiseaseInput>) {
+    if (patch.name !== undefined) {
+      const name = normalizeLookupName(patch.name)
+      if (!name) {
+        throw new Error('settings.lookups.nameRequired')
+      }
+      const existing = await diseaseRepository.listActive()
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.lookups.duplicateName')
+      }
+      return diseaseRepository.update(id, { ...patch, name })
+    }
+    return diseaseRepository.update(id, patch)
+  },
+
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllDiseases()
     if (links.some((row) => row.diseaseId === id)) {
@@ -77,10 +165,34 @@ export const diseaseService = {
 export const disabilityTypeService = {
   list: () => disabilityTypeRepository.listActive(),
   getById: (id: string) => disabilityTypeRepository.getById(id),
-  create: (input: DisabilityTypeInput) =>
-    disabilityTypeRepository.create(input),
-  update: (id: string, patch: Partial<DisabilityTypeInput>) =>
-    disabilityTypeRepository.update(id, patch),
+
+  async create(input: DisabilityTypeInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.lookups.nameRequired')
+    }
+    const existing = await disabilityTypeRepository.listActive()
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.lookups.duplicateName')
+    }
+    return disabilityTypeRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<DisabilityTypeInput>) {
+    if (patch.name !== undefined) {
+      const name = normalizeLookupName(patch.name)
+      if (!name) {
+        throw new Error('settings.lookups.nameRequired')
+      }
+      const existing = await disabilityTypeRepository.listActive()
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.lookups.duplicateName')
+      }
+      return disabilityTypeRepository.update(id, { ...patch, name })
+    }
+    return disabilityTypeRepository.update(id, patch)
+  },
+
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllDisabilities()
     if (links.some((row) => row.disabilityTypeId === id)) {
@@ -93,10 +205,34 @@ export const disabilityTypeService = {
 export const specialConditionService = {
   list: () => specialConditionRepository.listActive(),
   getById: (id: string) => specialConditionRepository.getById(id),
-  create: (input: SpecialConditionInput) =>
-    specialConditionRepository.create(input),
-  update: (id: string, patch: Partial<SpecialConditionInput>) =>
-    specialConditionRepository.update(id, patch),
+
+  async create(input: SpecialConditionInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.lookups.nameRequired')
+    }
+    const existing = await specialConditionRepository.listActive()
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.lookups.duplicateName')
+    }
+    return specialConditionRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<SpecialConditionInput>) {
+    if (patch.name !== undefined) {
+      const name = normalizeLookupName(patch.name)
+      if (!name) {
+        throw new Error('settings.lookups.nameRequired')
+      }
+      const existing = await specialConditionRepository.listActive()
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.lookups.duplicateName')
+      }
+      return specialConditionRepository.update(id, { ...patch, name })
+    }
+    return specialConditionRepository.update(id, patch)
+  },
+
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllSpecialConditions()
     if (links.some((row) => row.specialConditionId === id)) {

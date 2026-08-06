@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/confirm-dialog'
 import { fieldClassName } from '@/components/forms/field-styles'
+import { translateMessage } from '@/lib/i18n'
 
 interface NamedItem {
   id: string
@@ -39,22 +40,36 @@ export function NamedLookupManager({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
 
+  function toastLookupError(err: unknown) {
+    const message =
+      err instanceof Error ? err.message : 'common.errors.lookupOperation'
+    toast.error(translateMessage(t, message))
+  }
+
   async function handleCreate() {
     const trimmed = name.trim()
     if (!trimmed) return
-    await onCreate(trimmed)
-    setName('')
-    toast.success(t('common.toast.created'))
+    try {
+      await onCreate(trimmed)
+      setName('')
+      toast.success(t('common.toast.created'))
+    } catch (err) {
+      toastLookupError(err)
+    }
   }
 
   async function handleSaveEdit() {
     if (!editingId) return
     const trimmed = editingName.trim()
     if (!trimmed) return
-    await onUpdate(editingId, trimmed)
-    setEditingId(null)
-    setEditingName('')
-    toast.success(t('common.toast.updated'))
+    try {
+      await onUpdate(editingId, trimmed)
+      setEditingId(null)
+      setEditingName('')
+      toast.success(t('common.toast.updated'))
+    } catch (err) {
+      toastLookupError(err)
+    }
   }
 
   async function handleDelete(item: NamedItem) {
@@ -68,8 +83,12 @@ export function NamedLookupManager({
       icon: 'trash',
     })
     if (!ok) return
-    await onDelete(item.id)
-    toast.success(t('common.toast.deleted'))
+    try {
+      await onDelete(item.id)
+      toast.success(t('common.toast.deleted'))
+    } catch (err) {
+      toastLookupError(err)
+    }
   }
 
   return (
