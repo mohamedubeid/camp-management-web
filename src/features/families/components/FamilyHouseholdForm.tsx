@@ -211,7 +211,7 @@ export function FamilyHouseholdForm({
               <select
                 className={selectClassName}
                 value={campId}
-                disabled={campSelectDisabled || mode === 'edit'}
+                disabled={campSelectDisabled}
                 onChange={(event) => {
                   setCampOverride(event.target.value)
                   setValue('sectionId', '', { shouldValidate: true })
