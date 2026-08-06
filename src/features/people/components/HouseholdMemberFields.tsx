@@ -563,6 +563,7 @@ export function HouseholdMemberFields({
                 setValue(p('health.diseaseIds'), next, { shouldValidate: true })
               }
               emptyLabel={t('people.healthPanel.noLookups')}
+              columns={2}
             />
             {memberErrors?.health &&
             'diseaseIds' in memberErrors.health &&
@@ -607,6 +608,7 @@ export function HouseholdMemberFields({
                 })
               }
               emptyLabel={t('people.healthPanel.noLookups')}
+              columns={2}
             />
             {memberErrors?.health &&
             'disabilityIds' in memberErrors.health &&

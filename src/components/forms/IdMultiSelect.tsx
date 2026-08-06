@@ -14,6 +14,8 @@ interface IdMultiSelectProps {
   emptyLabel?: string
   className?: string
   disabled?: boolean
+  /** Option layout columns. Default 1. */
+  columns?: 1 | 2
 }
 
 export function IdMultiSelect({
@@ -23,6 +25,7 @@ export function IdMultiSelect({
   emptyLabel,
   className,
   disabled = false,
+  columns = 1,
 }: IdMultiSelectProps) {
   const { t } = useTranslation()
   const selected = new Set(value)
@@ -46,7 +49,10 @@ export function IdMultiSelect({
   return (
     <div
       className={cn(
-        'max-h-40 space-y-1 overflow-y-auto rounded-lg border border-border p-2',
+        'max-h-40 overflow-y-auto rounded-lg border border-border p-2',
+        columns === 2
+          ? 'grid grid-cols-1 gap-1 sm:grid-cols-2'
+          : 'space-y-1',
         disabled && 'opacity-60',
         className,
       )}
@@ -58,12 +64,12 @@ export function IdMultiSelect({
         >
           <input
             type="checkbox"
-            className="size-4"
+            className="size-4 shrink-0"
             checked={selected.has(option.id)}
             disabled={disabled}
             onChange={() => toggle(option.id)}
           />
-          <span>{option.name}</span>
+          <span className="min-w-0 leading-snug">{option.name}</span>
         </label>
       ))}
     </div>
