@@ -1,3 +1,3 @@
 export { cn } from './cn'
 export { createId } from './id'
-export { nowIso } from './dates'
+export { formatDateOnly, nowIso } from './dates'

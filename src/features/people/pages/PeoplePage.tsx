@@ -50,7 +50,23 @@ import {
 } from '@/hooks/useLookups'
 import { usePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import { formatDateOnly } from '@/lib/utils'
 import type { MaritalStatus, Person } from '@/types/entities'
+
+/** Columns hidden by default; still available via the Columns picker. */
+const PEOPLE_TABLE_HIDDEN_BY_DEFAULT = {
+  role: false,
+  isHead: false,
+  camp: false,
+  section: false,
+  gender: false,
+  birthDate: false,
+  student: false,
+  occupation: false,
+  deceased: false,
+  notes: false,
+  healthNotes: false,
+} as const
 
 type PersonRow = {
   person: Person
@@ -106,7 +122,7 @@ function joinLookupNames(
 }
 
 export function PeoplePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { people, isLoading: peopleLoading } = usePeople()
   const { families } = useFamilies()
   const { sections } = useSections()
@@ -198,7 +214,8 @@ export function PeoplePage() {
         maritalLabel,
         maritalValue,
         age,
-        birthDateLabel: person.birthDate?.trim() || t('common.emDash'),
+        birthDateLabel:
+          formatDateOnly(person.birthDate, i18n.language) || t('common.emDash'),
         diseaseIds,
         disabilityIds,
         conditionIds,
@@ -238,6 +255,7 @@ export function PeoplePage() {
     diseases,
     families,
     filters,
+    i18n.language,
     people,
     sections,
     specialConditions,
@@ -632,6 +650,8 @@ export function PeoplePage() {
             exportFileName="people"
             onExportClick={handleRequestExport}
             pageSize={25}
+            initialColumnVisibility={PEOPLE_TABLE_HIDDEN_BY_DEFAULT}
+            columnVisibilityKey="people"
           />
         </>
       )}

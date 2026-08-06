@@ -46,6 +46,23 @@ import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
 import type { Gender, MaritalStatus } from '@/types/entities'
 
+/** Columns hidden by default; still available via the Columns picker. */
+const FAMILIES_TABLE_HIDDEN_BY_DEFAULT = {
+  camp: false,
+  headMaritalStatus: false,
+  city: false,
+  governorate: false,
+  headGender: false,
+  childrenCount: false,
+  maleCount: false,
+  femaleCount: false,
+  hasElderly: false,
+  pregnantOrBreastfeeding: false,
+  hasDisability: false,
+  hasChronicDisease: false,
+  womanHeaded: false,
+} as const
+
 type FamilyRow = FamilyReportContext & {
   rowNo: number
   headName: string
@@ -476,6 +493,8 @@ export function FamiliesPage() {
             exportFileName="families"
             onExportClick={() => setExportOpen(true)}
             pageSize={25}
+            initialColumnVisibility={FAMILIES_TABLE_HIDDEN_BY_DEFAULT}
+            columnVisibilityKey="families"
           />
 
           <FamilyExportSheet
