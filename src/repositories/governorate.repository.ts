@@ -75,21 +75,13 @@ export const governorateRepository = {
     const existing = await db.governorates.get(id)
     if (!existing || existing.deletedAt) return
 
-    const deleted: Governorate = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
-
     await db.transaction('rw', db.governorates, db.sync_queue, async () => {
-      await db.governorates.put(deleted)
+      await db.governorates.delete(id)
       await enqueueSyncOp({
         entityType: 'governorates',
-        entityId: deleted.id,
+        entityId: id,
         operation: 'delete',
-        payload: { id: deleted.id },
+        payload: { id },
       })
     })
   },

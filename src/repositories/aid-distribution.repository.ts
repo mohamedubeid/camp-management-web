@@ -91,18 +91,9 @@ export const aidDistributionRepository = {
     const existing = await db.aid_distributions.get(id)
     if (!existing || existing.deletedAt) return
 
-    const deleted: AidDistribution = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
-
     const entries = await db.aid_distribution_families
       .where('distributionId')
       .equals(id)
-      .filter((entry) => entry.deletedAt === null)
       .toArray()
 
     await db.transaction(
@@ -111,28 +102,21 @@ export const aidDistributionRepository = {
       db.aid_distribution_families,
       db.sync_queue,
       async () => {
-        await db.aid_distributions.put(deleted)
+        await db.aid_distributions.delete(id)
         await enqueueSyncOp({
           entityType: 'aid_distributions',
-          entityId: deleted.id,
+          entityId: id,
           operation: 'delete',
-          payload: { id: deleted.id },
+          payload: { id },
         })
 
         for (const entry of entries) {
-          const soft: AidDistributionFamily = {
-            ...entry,
-            ...touchSyncMeta(entry),
-            deletedAt: new Date().toISOString(),
-            createdAt: entry.createdAt,
-            id: entry.id,
-          }
-          await db.aid_distribution_families.put(soft)
+          await db.aid_distribution_families.delete(entry.id)
           await enqueueSyncOp({
             entityType: 'aid_distribution_families',
-            entityId: soft.id,
+            entityId: entry.id,
             operation: 'delete',
-            payload: { id: soft.id },
+            payload: { id: entry.id },
           })
         }
       },
@@ -201,27 +185,19 @@ export const aidDistributionRepository = {
 
   async removeEntry(entryId: string): Promise<void> {
     const existing = await db.aid_distribution_families.get(entryId)
-    if (!existing || existing.deletedAt) return
-
-    const deleted: AidDistributionFamily = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
+    if (!existing) return
 
     await db.transaction(
       'rw',
       db.aid_distribution_families,
       db.sync_queue,
       async () => {
-        await db.aid_distribution_families.put(deleted)
+        await db.aid_distribution_families.delete(entryId)
         await enqueueSyncOp({
           entityType: 'aid_distribution_families',
-          entityId: deleted.id,
+          entityId: entryId,
           operation: 'delete',
-          payload: { id: deleted.id },
+          payload: { id: entryId },
         })
       },
     )

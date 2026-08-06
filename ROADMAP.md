@@ -188,6 +188,7 @@ Client-side soft 401 + auto-sync + outbox exist; server push/pull apply snake_ca
 ## Notes
 
 - Dexie schema: **v1** core entities + **v2** aid tables; camelCase in JS, snake_case on the Laravel wire.
+- Soft delete / archive is **families only**. Other entities hard-delete (with reference guards). People stay when a family is archived so restore works; removing a household member hard-deletes that person.
 - `syncStatus` + `sync_queue` are frontend-only offline extras.
 - If IndexedDB was created from an older shape, delete the `camp_management` DB in DevTools and reload.
 - Do not call `db.*` from pages or feature components — always go through services.

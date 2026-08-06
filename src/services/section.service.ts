@@ -1,3 +1,4 @@
+import { familyRepository } from '@/repositories/family.repository'
 import {
   sectionRepository,
   type SectionInput,
@@ -10,5 +11,13 @@ export const sectionService = {
   create: (input: SectionInput) => sectionRepository.create(input),
   update: (id: string, patch: Partial<SectionInput>) =>
     sectionRepository.update(id, patch),
-  softDelete: (id: string) => sectionRepository.softDelete(id),
+
+  /** Hard delete. Blocked while the section still has families. */
+  async softDelete(id: string): Promise<void> {
+    const families = await familyRepository.listBySection(id)
+    if (families.length > 0) {
+      throw new Error('settings.sections.deleteHasFamilies')
+    }
+    await sectionRepository.softDelete(id)
+  },
 }

@@ -84,7 +84,12 @@ export const familyService = {
 
     for (const person of existingPeople) {
       if (!keptIds.has(person.id)) {
-        await personRepository.softDelete(person.id)
+        await personHealthService.replaceLinks(person.id, {
+          diseaseIds: [],
+          disabilityIds: [],
+          specialConditions: [],
+        })
+        await personRepository.hardDelete(person.id)
       }
     }
 

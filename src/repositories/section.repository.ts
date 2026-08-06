@@ -75,21 +75,13 @@ export const sectionRepository = {
     const existing = await db.sections.get(id)
     if (!existing || existing.deletedAt) return
 
-    const deleted: Section = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
-
     await db.transaction('rw', db.sections, db.sync_queue, async () => {
-      await db.sections.put(deleted)
+      await db.sections.delete(id)
       await enqueueSyncOp({
         entityType: 'sections',
-        entityId: deleted.id,
+        entityId: id,
         operation: 'delete',
-        payload: { id: deleted.id },
+        payload: { id },
       })
     })
   },

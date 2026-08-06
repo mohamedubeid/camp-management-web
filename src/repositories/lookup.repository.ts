@@ -64,20 +64,13 @@ export const diseaseRepository = {
   async softDelete(id: string): Promise<void> {
     const existing = await db.diseases.get(id)
     if (!existing || existing.deletedAt) return
-    const deleted: Disease = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
     await db.transaction('rw', db.diseases, db.sync_queue, async () => {
-      await db.diseases.put(deleted)
+      await db.diseases.delete(id)
       await enqueueSyncOp({
         entityType: 'diseases',
-        entityId: deleted.id,
+        entityId: id,
         operation: 'delete',
-        payload: { id: deleted.id },
+        payload: { id },
       })
     })
   },
@@ -142,20 +135,13 @@ export const disabilityTypeRepository = {
   async softDelete(id: string): Promise<void> {
     const existing = await db.disability_types.get(id)
     if (!existing || existing.deletedAt) return
-    const deleted: DisabilityType = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
     await db.transaction('rw', db.disability_types, db.sync_queue, async () => {
-      await db.disability_types.put(deleted)
+      await db.disability_types.delete(id)
       await enqueueSyncOp({
         entityType: 'disability_types',
-        entityId: deleted.id,
+        entityId: id,
         operation: 'delete',
-        payload: { id: deleted.id },
+        payload: { id },
       })
     })
   },
@@ -230,24 +216,17 @@ export const specialConditionRepository = {
   async softDelete(id: string): Promise<void> {
     const existing = await db.special_conditions.get(id)
     if (!existing || existing.deletedAt) return
-    const deleted: SpecialCondition = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
     await db.transaction(
       'rw',
       db.special_conditions,
       db.sync_queue,
       async () => {
-        await db.special_conditions.put(deleted)
+        await db.special_conditions.delete(id)
         await enqueueSyncOp({
           entityType: 'special_conditions',
-          entityId: deleted.id,
+          entityId: id,
           operation: 'delete',
-          payload: { id: deleted.id },
+          payload: { id },
         })
       },
     )

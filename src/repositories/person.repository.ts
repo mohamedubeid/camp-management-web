@@ -107,26 +107,8 @@ export const personRepository = {
   },
 
   async softDelete(id: string): Promise<void> {
-    const existing = await db.people.get(id)
-    if (!existing || existing.deletedAt) return
-
-    const deleted: Person = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
-
-    await db.transaction('rw', db.people, db.sync_queue, async () => {
-      await db.people.put(deleted)
-      await enqueueSyncOp({
-        entityType: 'people',
-        entityId: deleted.id,
-        operation: 'delete',
-        payload: { id: deleted.id },
-      })
-    })
+    // People are hard-deleted (no person archive). Prefer personService.remove.
+    await personRepository.hardDelete(id)
   },
 
   async listByFamilyIncludingDeleted(familyId: string): Promise<Person[]> {

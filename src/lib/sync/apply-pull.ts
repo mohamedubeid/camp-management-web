@@ -12,13 +12,15 @@ type SoftEntity = {
   [key: string]: unknown
 }
 
-const UUID_TABLES: SyncEntityType[] = [
-  'users',
+/** Soft-delete / archive entities — upsert including tombstones. */
+const ARCHIVE_TABLES: SyncEntityType[] = ['families', 'users']
+
+/** Hard-delete entities — prune local rows missing from server (unless pending). */
+const HARD_DELETE_TABLES: SyncEntityType[] = [
   'camps',
   'sections',
   'governorates',
   'cities',
-  'families',
   'people',
   'diseases',
   'disability_types',
@@ -59,8 +61,48 @@ async function putUuidEntity(
   table: SyncEntityType,
   row: SoftEntity,
 ): Promise<void> {
-  const dexieTable = db.table(table)
-  await dexieTable.put(row)
+  await db.table(table).put(row)
+}
+
+async function upsertRows(
+  entityType: SyncEntityType,
+  rows: unknown[],
+): Promise<Set<string>> {
+  const serverIds = new Set<string>()
+
+  for (const raw of rows) {
+    const camel = keysToCamel(raw) as Record<string, unknown>
+    const entity = normalizeSoftEntity(camel)
+    serverIds.add(entity.id)
+
+    const existing = (await db.table(entityType).get(entity.id)) as
+      | SoftEntity
+      | undefined
+    if (
+      existing &&
+      existing.syncStatus === 'pending' &&
+      new Date(existing.updatedAt).getTime() >
+        new Date(entity.updatedAt).getTime()
+    ) {
+      continue
+    }
+
+    await putUuidEntity(entityType, entity)
+  }
+
+  return serverIds
+}
+
+async function pruneHardDeleted(
+  entityType: SyncEntityType,
+  serverIds: Set<string>,
+): Promise<void> {
+  const locals = (await db.table(entityType).toArray()) as SoftEntity[]
+  for (const local of locals) {
+    if (serverIds.has(local.id)) continue
+    if (local.syncStatus === 'pending') continue
+    await db.table(entityType).delete(local.id)
+  }
 }
 
 async function replaceJunctions(
@@ -109,8 +151,9 @@ export type SyncPullPayload = {
 
 /**
  * Apply a server pull snapshot into Dexie.
- * Junction tables are replaced wholesale (server is source of truth).
- * UUID entities are upserted; tombstones keep deletedAt set.
+ * - Families/users: upsert (incl. soft-delete tombstones).
+ * - Other UUID tables: upsert + prune rows removed on server (hard delete).
+ * - Junctions: full replace.
  */
 export async function applyPullSnapshot(payload: SyncPullPayload): Promise<void> {
   const data = payload.data ?? {}
@@ -135,29 +178,17 @@ export async function applyPullSnapshot(payload: SyncPullPayload): Promise<void>
       db.aid_distribution_families,
     ],
     async () => {
-      for (const entityType of UUID_TABLES) {
+      for (const entityType of ARCHIVE_TABLES) {
         const rows = data[entityType]
         if (!Array.isArray(rows)) continue
+        await upsertRows(entityType, rows)
+      }
 
-        for (const raw of rows) {
-          const camel = keysToCamel(raw) as Record<string, unknown>
-          const entity = normalizeSoftEntity(camel)
-
-          // LWW: keep local if local is newer and still pending.
-          const existing = (await db.table(entityType).get(entity.id)) as
-            | SoftEntity
-            | undefined
-          if (
-            existing &&
-            existing.syncStatus === 'pending' &&
-            new Date(existing.updatedAt).getTime() >
-              new Date(entity.updatedAt).getTime()
-          ) {
-            continue
-          }
-
-          await putUuidEntity(entityType, entity)
-        }
+      for (const entityType of HARD_DELETE_TABLES) {
+        const rows = data[entityType]
+        if (!Array.isArray(rows)) continue
+        const serverIds = await upsertRows(entityType, rows)
+        await pruneHardDeleted(entityType, serverIds)
       }
 
       for (const entityType of JUNCTION_TABLES) {
@@ -177,7 +208,6 @@ export async function markEntitiesSynced(
   entityId: string,
 ): Promise<void> {
   if (JUNCTION_TABLES.includes(entityType)) return
-  if (!UUID_TABLES.includes(entityType)) return
 
   const existing = (await db.table(entityType).get(entityId)) as
     | SoftEntity

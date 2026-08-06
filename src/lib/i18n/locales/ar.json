@@ -797,7 +797,8 @@
       "inactive": "غير نشط",
       "confirmDelete": "حذف المخيم «{{name}}» حذفًا ناعمًا؟ تبقى القواطع في قاعدة البيانات لكن المخيم سيُخفى.",
       "confirmDeleteTitle": "حذف المخيم؟",
-      "confirmDeleteDescription": "سيُخفى «{{name}}». تبقى القواطع في قاعدة البيانات.",
+      "confirmDeleteDescription": "سيُحذف «{{name}}» نهائيًا. احذف القواطع أولًا إن وُجدت.",
+      "deleteHasSections": "لا يمكن حذف مخيم لا يزال يحتوي على قواطع. احذف القواطع أو انقلها أولاً.",
       "shelterSection": "بيانات مركز الإيواء",
       "gpsHint": "أدخل إحداثيات GPS كخط عرض وخط طول (يلزم إدخالهما معًا).",
       "fields": {
@@ -828,7 +829,8 @@
       "noCode": "بدون رمز",
       "confirmDelete": "حذف القاطع «{{name}}» حذفًا ناعمًا؟",
       "confirmDeleteTitle": "حذف القاطع؟",
-      "confirmDeleteDescription": "سيُخفى «{{name}}» من القائمة النشطة.",
+      "confirmDeleteDescription": "سيُحذف «{{name}}» نهائيًا. انقل أو أرشف العائلات أولًا إن وُجدت.",
+      "deleteHasFamilies": "لا يمكن حذف قاطع لا تزال فيه عائلات. انقل العائلات أو أرشفها أولاً.",
       "fields": {
         "name": "الاسم",
         "code": "الرمز",

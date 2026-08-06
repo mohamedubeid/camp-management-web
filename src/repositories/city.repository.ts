@@ -75,21 +75,13 @@ export const cityRepository = {
     const existing = await db.cities.get(id)
     if (!existing || existing.deletedAt) return
 
-    const deleted: City = {
-      ...existing,
-      ...touchSyncMeta(existing),
-      deletedAt: new Date().toISOString(),
-      createdAt: existing.createdAt,
-      id: existing.id,
-    }
-
     await db.transaction('rw', db.cities, db.sync_queue, async () => {
-      await db.cities.put(deleted)
+      await db.cities.delete(id)
       await enqueueSyncOp({
         entityType: 'cities',
-        entityId: deleted.id,
+        entityId: id,
         operation: 'delete',
-        payload: { id: deleted.id },
+        payload: { id },
       })
     })
   },

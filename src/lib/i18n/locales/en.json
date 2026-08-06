@@ -785,7 +785,8 @@
       "inactive": "Inactive",
       "confirmDelete": "Soft-delete camp “{{name}}”? Sections stay in the database but the camp will be hidden.",
       "confirmDeleteTitle": "Delete camp?",
-      "confirmDeleteDescription": "“{{name}}” will be hidden. Sections stay in the database.",
+      "confirmDeleteDescription": "“{{name}}” will be permanently deleted. Remove sections first if any remain.",
+      "deleteHasSections": "Cannot delete a camp that still has sections. Delete or move sections first.",
       "shelterSection": "Shelter center details",
       "gpsHint": "Enter GPS as latitude and longitude (both required together).",
       "fields": {
@@ -816,7 +817,8 @@
       "noCode": "No code",
       "confirmDelete": "Soft-delete section “{{name}}”?",
       "confirmDeleteTitle": "Delete section?",
-      "confirmDeleteDescription": "“{{name}}” will be hidden from the active list.",
+      "confirmDeleteDescription": "“{{name}}” will be permanently deleted. Move or archive families first if any remain.",
+      "deleteHasFamilies": "Cannot delete a section that still has families. Move or archive families first.",
       "fields": {
         "name": "Name",
         "code": "Code",
