@@ -39,7 +39,7 @@ export const familyService = {
     if (headPersonId) {
       const person = await personRepository.getById(headPersonId)
       if (!person || person.deletedAt || person.familyId !== familyId) {
-        throw new Error('Head of household must be a member of this family')
+        throw new Error('families.errors.headMustBeMember')
       }
     }
 
@@ -48,7 +48,7 @@ export const familyService = {
 
   async saveHousehold(input: HouseholdSaveInput): Promise<Family> {
     if (input.members.length === 0) {
-      throw new Error('At least one household member is required')
+      throw new Error('validation.membersRequired')
     }
 
     const familyFields: FamilyInput = {
@@ -66,7 +66,7 @@ export const familyService = {
     if (input.familyId) {
       const existing = await familyRepository.getById(input.familyId)
       if (!existing || existing.deletedAt) {
-        throw new Error('Family not found or already deleted')
+        throw new Error('families.errors.notFoundOrDeleted')
       }
       family = (await familyRepository.update(input.familyId, familyFields))!
     } else {
@@ -84,7 +84,12 @@ export const familyService = {
 
     for (const person of existingPeople) {
       if (!keptIds.has(person.id)) {
-        await personRepository.softDelete(person.id)
+        await personHealthService.replaceLinks(person.id, {
+          diseaseIds: [],
+          disabilityIds: [],
+          specialConditions: [],
+        })
+        await personRepository.hardDelete(person.id)
       }
     }
 

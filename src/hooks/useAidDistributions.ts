@@ -21,7 +21,7 @@ export function useAidDistributions() {
       return await action()
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Aid distribution operation failed'
+        err instanceof Error ? err.message : 'common.errors.aidOperation'
       setError(message)
       throw err
     } finally {
@@ -69,7 +69,7 @@ export function useAidDistribution(distributionId: string | undefined) {
       return await action()
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Aid distribution operation failed'
+        err instanceof Error ? err.message : 'common.errors.aidOperation'
       setError(message)
       throw err
     } finally {
@@ -84,15 +84,15 @@ export function useAidDistribution(distributionId: string | undefined) {
     error,
     isSaving,
     update: (patch: Partial<AidDistributionInput>) => {
-      if (!distributionId) throw new Error('Missing distribution id')
+      if (!distributionId) throw new Error('aid.notFound')
       return run(() => aidDistributionService.update(distributionId, patch))
     },
     softDelete: () => {
-      if (!distributionId) throw new Error('Missing distribution id')
+      if (!distributionId) throw new Error('aid.notFound')
       return run(() => aidDistributionService.softDelete(distributionId))
     },
     addFamilies: (familyIds: string[]) => {
-      if (!distributionId) throw new Error('Missing distribution id')
+      if (!distributionId) throw new Error('aid.notFound')
       return run(() =>
         aidDistributionService.addFamilies(distributionId, familyIds),
       )

@@ -3,9 +3,11 @@ import axios from 'axios'
 import { apiClient } from '@/lib/api'
 import { API_ENDPOINTS } from '@/lib/api/endpoints'
 import { STORAGE_KEYS } from '@/constants/storage-keys'
+import { applyPullSnapshot, markEntitiesSynced } from '@/lib/sync/apply-pull'
+import { keysToSnake } from '@/lib/sync/case-map'
 import { authService } from '@/services/auth.service'
 import { syncQueueRepository } from '@/repositories/sync-queue.repository'
-import type { SyncEngineStatus } from '@/types/sync'
+import type { SyncEngineStatus, SyncQueueItem } from '@/types/sync'
 
 let isSyncing = false
 let status: SyncEngineStatus = 'idle'
@@ -36,6 +38,26 @@ function canAutoSync(): boolean {
     !pausedForAuth &&
     !isSyncing
   )
+}
+
+function toWireOperation(item: SyncQueueItem): Record<string, unknown> {
+  return {
+    id: item.id,
+    entity_type: item.entityType,
+    entity_id: item.entityId,
+    operation: item.operation,
+    payload: keysToSnake(item.payload),
+    created_at: item.createdAt,
+    attempts: item.attempts,
+    last_error: item.lastError,
+    status: item.status,
+  }
+}
+
+type PushResponse = {
+  accepted?: number
+  accepted_ids?: string[]
+  failed?: Array<{ id: string; error: string }>
 }
 
 /**
@@ -77,8 +99,8 @@ export const syncEngine = {
     pausedForAuth = false
     if (status === 'auth_required' || status === 'paused') {
       status = 'idle'
-      lastError = null
     }
+    lastError = null
     void notifyListeners()
   },
 
@@ -123,17 +145,40 @@ export const syncEngine = {
 
     try {
       if (pending.length > 0) {
-        await apiClient.post(API_ENDPOINTS.syncPush, {
-          operations: pending,
-        })
+        const { data } = await apiClient.post<PushResponse>(
+          API_ENDPOINTS.syncPush,
+          { operations: pending.map(toWireOperation) },
+        )
+
+        const acceptedIds = new Set(data.accepted_ids ?? [])
+        const failedIds = new Set((data.failed ?? []).map((f) => f.id))
 
         for (const item of pending) {
+          if (failedIds.has(item.id)) continue
+          // Prefer accepted_ids; fall back to clearing all when server only returns count.
+          if (acceptedIds.size > 0 && !acceptedIds.has(item.id)) continue
+
           await syncQueueRepository.remove(item.id)
+          await markEntitiesSynced(item.entityType, item.entityId)
+        }
+
+        if ((data.failed?.length ?? 0) > 0 && acceptedIds.size === 0) {
+          const first = data.failed![0]
+          throw new Error(first.error || 'Synchronization failed')
         }
       }
 
-      await apiClient.get(API_ENDPOINTS.syncPull)
-      localStorage.setItem(STORAGE_KEYS.lastSyncAt, new Date().toISOString())
+      const since = localStorage.getItem(STORAGE_KEYS.lastSyncAt)
+      const { data: pullData } = await apiClient.get(API_ENDPOINTS.syncPull, {
+        params: since ? { since } : undefined,
+      })
+
+      await applyPullSnapshot(pullData)
+
+      localStorage.setItem(
+        STORAGE_KEYS.lastSyncAt,
+        pullData.synced_at ?? pullData.syncedAt ?? new Date().toISOString(),
+      )
       pausedForAuth = false
       status = 'idle'
       lastError = null

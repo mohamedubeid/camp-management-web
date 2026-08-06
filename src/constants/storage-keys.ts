@@ -4,4 +4,10 @@ export const STORAGE_KEYS = {
   lastSyncAt: 'cms.sync.lastAt',
   /** UI locale (`ar` | `en`). */
   locale: 'cms.ui.locale',
+  /** Prefix for DataGrid column visibility (`.${tableId}`). */
+  columnVisibility: 'cms.ui.columnVisibility',
 } as const
+
+export function columnVisibilityStorageKey(tableId: string) {
+  return `${STORAGE_KEYS.columnVisibility}.${tableId}`
+}

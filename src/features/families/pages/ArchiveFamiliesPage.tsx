@@ -30,6 +30,7 @@ import { personDisplayName } from '@/constants/demographics'
 import { useArchivedFamilies } from '@/hooks/useFamilies'
 import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
+import { translateMessage } from '@/lib/i18n'
 import type { Family, Person, Section } from '@/types/entities'
 
 type ArchivedFamilyRow = {
@@ -296,7 +297,11 @@ export function ArchiveFamiliesPage() {
         }
       />
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-destructive">
+          {translateMessage(t, error)}
+        </p>
+      ) : null}
 
       {!isLoading && families.length === 0 ? (
         <EmptyState

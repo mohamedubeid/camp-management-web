@@ -38,6 +38,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { filterSelectClassName } from '@/components/forms/field-styles'
+import { columnVisibilityStorageKey } from '@/constants/storage-keys'
 import {
   exportRowsToXlsx,
   type ExportColumn,
@@ -87,6 +88,17 @@ interface DataGridProps<TData> {
   /** Default page size. */
   pageSize?: number
   /**
+   * Initial column visibility. Columns set to `false` start hidden
+   * (still available in the Columns picker).
+   * Overridden by a stored preference when `columnVisibilityKey` is set.
+   */
+  initialColumnVisibility?: VisibilityState
+  /**
+   * Persist column visibility in localStorage under this table id
+   * (survives page reloads).
+   */
+  columnVisibilityKey?: string
+  /**
    * On viewports below `md`, render rows as stacked cards instead of a table.
    * Default true for CRUD grids.
    */
@@ -97,6 +109,34 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 
 function isActionsColumn(columnId: string, meta?: DataGridColumnMeta) {
   return columnId === 'actions' || meta?.excludeFromExport === true
+}
+
+function readStoredColumnVisibility(tableId: string): VisibilityState | null {
+  try {
+    const raw = localStorage.getItem(columnVisibilityStorageKey(tableId))
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null
+    }
+    return parsed as VisibilityState
+  } catch {
+    return null
+  }
+}
+
+function writeStoredColumnVisibility(
+  tableId: string,
+  visibility: VisibilityState,
+) {
+  try {
+    localStorage.setItem(
+      columnVisibilityStorageKey(tableId),
+      JSON.stringify(visibility),
+    )
+  } catch {
+    // Ignore quota / private-mode failures.
+  }
 }
 
 function DataGridMobileCards<TData>({
@@ -230,13 +270,23 @@ export function DataGrid<TData>({
   toolbarExtra,
   className,
   pageSize: initialPageSize = 25,
+  initialColumnVisibility,
+  columnVisibilityKey,
   mobileCards = true,
 }: DataGridProps<TData>) {
   const { t } = useTranslation()
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    () => {
+      if (columnVisibilityKey) {
+        const stored = readStoredColumnVisibility(columnVisibilityKey)
+        if (stored) return stored
+      }
+      return initialColumnVisibility ?? {}
+    },
+  )
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: initialPageSize,
@@ -249,6 +299,11 @@ export function DataGrid<TData>({
         : { pageIndex: 0, pageSize: initialPageSize },
     )
   }, [initialPageSize])
+
+  useEffect(() => {
+    if (!columnVisibilityKey) return
+    writeStoredColumnVisibility(columnVisibilityKey, columnVisibility)
+  }, [columnVisibility, columnVisibilityKey])
 
   const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
     if (!getRowSearchText) return true

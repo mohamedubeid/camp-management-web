@@ -21,7 +21,7 @@ export function useSections(campId?: string) {
       return await sectionService.create(input)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to create section'
+        err instanceof Error ? err.message : 'common.errors.createSection'
       setError(message)
       throw err
     } finally {
@@ -37,7 +37,7 @@ export function useSections(campId?: string) {
         return await sectionService.update(id, patch)
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Unable to update section'
+          err instanceof Error ? err.message : 'common.errors.updateSection'
         setError(message)
         throw err
       } finally {
@@ -54,7 +54,7 @@ export function useSections(campId?: string) {
       await sectionService.softDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to delete section'
+        err instanceof Error ? err.message : 'common.errors.deleteSection'
       setError(message)
       throw err
     } finally {

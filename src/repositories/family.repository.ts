@@ -103,7 +103,7 @@ export const familyRepository = {
   async restore(id: string): Promise<Family> {
     const existing = await db.families.get(id)
     if (!existing) {
-      throw new Error('Family not found')
+      throw new Error('families.notFound')
     }
     if (!existing.deletedAt) {
       return existing

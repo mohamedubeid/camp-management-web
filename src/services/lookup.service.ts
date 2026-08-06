@@ -1,11 +1,11 @@
 import {
-  governorateRepository,
-  type GovernorateInput,
-} from '@/repositories/governorate.repository'
-import {
   cityRepository,
   type CityInput,
 } from '@/repositories/city.repository'
+import {
+  governorateRepository,
+  type GovernorateInput,
+} from '@/repositories/governorate.repository'
 import {
   diseaseRepository,
   disabilityTypeRepository,
@@ -14,7 +14,8 @@ import {
   type DisabilityTypeInput,
   type SpecialConditionInput,
 } from '@/repositories/lookup.repository'
-import { SEED_LOOKUP_DATA } from '@/constants/seed-lookups'
+import { personHealthRepository } from '@/repositories/person-health.repository'
+import { db } from '@/lib/db'
 
 export const governorateService = {
   list: () => governorateRepository.listActive(),
@@ -22,7 +23,21 @@ export const governorateService = {
   create: (input: GovernorateInput) => governorateRepository.create(input),
   update: (id: string, patch: Partial<GovernorateInput>) =>
     governorateRepository.update(id, patch),
-  softDelete: (id: string) => governorateRepository.softDelete(id),
+  async softDelete(id: string): Promise<void> {
+    const cities = await cityRepository.listByGovernorate(id)
+    if (cities.length > 0) {
+      throw new Error('settings.locations.deleteGovernorateHasCities')
+    }
+    const linked = await db.families
+      .filter(
+        (f) => f.deletedAt === null && f.originalGovernorateId === id,
+      )
+      .count()
+    if (linked > 0) {
+      throw new Error('settings.locations.deleteGovernorateInUse')
+    }
+    await governorateRepository.softDelete(id)
+  },
 }
 
 export const cityService = {
@@ -33,7 +48,15 @@ export const cityService = {
   create: (input: CityInput) => cityRepository.create(input),
   update: (id: string, patch: Partial<CityInput>) =>
     cityRepository.update(id, patch),
-  softDelete: (id: string) => cityRepository.softDelete(id),
+  async softDelete(id: string): Promise<void> {
+    const linked = await db.families
+      .filter((f) => f.deletedAt === null && f.originalCityId === id)
+      .count()
+    if (linked > 0) {
+      throw new Error('settings.locations.deleteCityInUse')
+    }
+    await cityRepository.softDelete(id)
+  },
 }
 
 export const diseaseService = {
@@ -42,7 +65,13 @@ export const diseaseService = {
   create: (input: DiseaseInput) => diseaseRepository.create(input),
   update: (id: string, patch: Partial<DiseaseInput>) =>
     diseaseRepository.update(id, patch),
-  softDelete: (id: string) => diseaseRepository.softDelete(id),
+  async softDelete(id: string): Promise<void> {
+    const links = await personHealthRepository.listAllDiseases()
+    if (links.some((row) => row.diseaseId === id)) {
+      throw new Error('settings.lookups.deleteDiseaseInUse')
+    }
+    await diseaseRepository.softDelete(id)
+  },
 }
 
 export const disabilityTypeService = {
@@ -52,7 +81,13 @@ export const disabilityTypeService = {
     disabilityTypeRepository.create(input),
   update: (id: string, patch: Partial<DisabilityTypeInput>) =>
     disabilityTypeRepository.update(id, patch),
-  softDelete: (id: string) => disabilityTypeRepository.softDelete(id),
+  async softDelete(id: string): Promise<void> {
+    const links = await personHealthRepository.listAllDisabilities()
+    if (links.some((row) => row.disabilityTypeId === id)) {
+      throw new Error('settings.lookups.deleteDisabilityInUse')
+    }
+    await disabilityTypeRepository.softDelete(id)
+  },
 }
 
 export const specialConditionService = {
@@ -62,70 +97,11 @@ export const specialConditionService = {
     specialConditionRepository.create(input),
   update: (id: string, patch: Partial<SpecialConditionInput>) =>
     specialConditionRepository.update(id, patch),
-  softDelete: (id: string) => specialConditionRepository.softDelete(id),
-}
-
-export interface SeedLookupsResult {
-  governoratesAdded: number
-  citiesAdded: number
-  diseasesAdded: number
-  disabilityTypesAdded: number
-  specialConditionsAdded: number
-}
-
-/**
- * Seeds empty lookup tables only (idempotent per table).
- * Safe to run offline for demos before the Laravel lookup sync exists.
- */
-export async function seedLocalLookups(): Promise<SeedLookupsResult> {
-  const result: SeedLookupsResult = {
-    governoratesAdded: 0,
-    citiesAdded: 0,
-    diseasesAdded: 0,
-    disabilityTypesAdded: 0,
-    specialConditionsAdded: 0,
-  }
-
-  const existingGovernorates = await governorateRepository.listActive()
-  if (existingGovernorates.length === 0) {
-    for (const item of SEED_LOOKUP_DATA.governorates) {
-      const governorate = await governorateRepository.create({
-        name: item.name,
-      })
-      result.governoratesAdded += 1
-      for (const cityName of item.cities) {
-        await cityRepository.create({
-          governorateId: governorate.id,
-          name: cityName,
-        })
-        result.citiesAdded += 1
-      }
+  async softDelete(id: string): Promise<void> {
+    const links = await personHealthRepository.listAllSpecialConditions()
+    if (links.some((row) => row.specialConditionId === id)) {
+      throw new Error('settings.lookups.deleteConditionInUse')
     }
-  }
-
-  const existingDiseases = await diseaseRepository.listActive()
-  if (existingDiseases.length === 0) {
-    for (const name of SEED_LOOKUP_DATA.diseases) {
-      await diseaseRepository.create({ name })
-      result.diseasesAdded += 1
-    }
-  }
-
-  const existingDisabilities = await disabilityTypeRepository.listActive()
-  if (existingDisabilities.length === 0) {
-    for (const name of SEED_LOOKUP_DATA.disabilityTypes) {
-      await disabilityTypeRepository.create({ name })
-      result.disabilityTypesAdded += 1
-    }
-  }
-
-  const existingConditions = await specialConditionRepository.listActive()
-  if (existingConditions.length === 0) {
-    for (const name of SEED_LOOKUP_DATA.specialConditions) {
-      await specialConditionRepository.create({ name })
-      result.specialConditionsAdded += 1
-    }
-  }
-
-  return result
+    await specialConditionRepository.softDelete(id)
+  },
 }

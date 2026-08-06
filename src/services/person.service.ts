@@ -3,6 +3,7 @@ import {
   personRepository,
   type PersonInput,
 } from '@/repositories/person.repository'
+import { personHealthService } from '@/services/person-health.service'
 
 export const personService = {
   /** Active people in non-archived families (default list for UI). */
@@ -15,11 +16,17 @@ export const personService = {
   update: (id: string, patch: Partial<PersonInput>) =>
     personRepository.update(id, patch),
 
+  /** Hard-delete a person and their health links. Clears head if needed. */
   async softDelete(id: string): Promise<void> {
     const person = await personRepository.getById(id)
     if (!person || person.deletedAt) return
 
-    await personRepository.softDelete(id)
+    await personHealthService.replaceLinks(id, {
+      diseaseIds: [],
+      disabilityIds: [],
+      specialConditions: [],
+    })
+    await personRepository.hardDelete(id)
 
     const family = await familyRepository.getById(person.familyId)
     if (family?.headPersonId === id) {

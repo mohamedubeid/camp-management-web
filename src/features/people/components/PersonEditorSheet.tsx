@@ -152,7 +152,7 @@ export function PersonEditorSheet({
     try {
       if (mode === 'create') {
         if (!familyId) {
-          setError(t('validation.familyRequired'))
+          setError('validation.familyRequired')
           return
         }
         const created = await personService.create({
@@ -181,9 +181,9 @@ export function PersonEditorSheet({
       )
       onSaved?.()
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : t('people.saveFailed')
-      setError(translateMessage(t, message) || t('people.saveFailed'))
+      setError(
+        err instanceof Error ? err.message : 'people.saveFailed',
+      )
     } finally {
       setIsSaving(false)
     }
@@ -207,7 +207,11 @@ export function PersonEditorSheet({
         </SheetHeader>
 
         <div className="space-y-4 p-4">
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, error)}
+            </p>
+          ) : null}
 
           {!ready ? (
             <p className="text-sm text-muted-foreground">{t('common.loading')}</p>

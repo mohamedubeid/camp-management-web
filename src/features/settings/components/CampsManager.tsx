@@ -24,6 +24,7 @@ import { SectionForm } from '@/features/sections/components/SectionForm'
 import type { SectionFormValues } from '@/features/sections/schemas/section.schema'
 import { useCamps } from '@/hooks/useCamps'
 import { useSections } from '@/hooks/useSections'
+import { translateMessage } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { Camp, Section } from '@/types/entities'
 
@@ -170,7 +171,9 @@ export function CampsManager() {
         </div>
 
         {campError ? (
-          <p className="text-sm text-destructive">{campError}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, campError)}
+          </p>
         ) : null}
 
         {campsLoading ? (
@@ -286,7 +289,9 @@ export function CampsManager() {
         </label>
 
         {sectionError ? (
-          <p className="text-sm text-destructive">{sectionError}</p>
+          <p className="text-sm text-destructive">
+            {translateMessage(t, sectionError)}
+          </p>
         ) : null}
 
         {sectionsLoading ? (

@@ -27,7 +27,7 @@ export function usePeople(familyId?: string) {
         return await personService.create(input)
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Unable to create person'
+          err instanceof Error ? err.message : 'common.errors.createPerson'
         setError(message)
         throw err
       } finally {
@@ -45,7 +45,7 @@ export function usePeople(familyId?: string) {
         return await personService.update(id, patch)
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Unable to update person'
+          err instanceof Error ? err.message : 'common.errors.updatePerson'
         setError(message)
         throw err
       } finally {
@@ -62,7 +62,7 @@ export function usePeople(familyId?: string) {
       await personService.softDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to delete person'
+        err instanceof Error ? err.message : 'common.errors.deletePerson'
       setError(message)
       throw err
     } finally {

@@ -35,6 +35,27 @@
       "deleted": "Deleted successfully",
       "saved": "Saved successfully",
       "formInvalid": "Please fix the highlighted fields before saving"
+    },
+    "errors": {
+      "createCamp": "Unable to create camp",
+      "updateCamp": "Unable to update camp",
+      "deleteCamp": "Unable to delete camp",
+      "createSection": "Unable to create section",
+      "updateSection": "Unable to update section",
+      "deleteSection": "Unable to delete section",
+      "createFamily": "Unable to create family",
+      "updateFamily": "Unable to update family",
+      "archiveFamily": "Unable to archive family",
+      "restoreFamily": "Unable to restore family",
+      "hardDeleteFamily": "Unable to permanently delete family",
+      "setHead": "Unable to set head of household",
+      "saveHousehold": "Unable to save household",
+      "createPerson": "Unable to create person",
+      "updatePerson": "Unable to update person",
+      "deletePerson": "Unable to delete person",
+      "updateHealthLinks": "Unable to update health links",
+      "lookupOperation": "Lookup operation failed",
+      "aidOperation": "Aid distribution operation failed"
     }
   },
   "nav": {
@@ -74,7 +95,10 @@
     "password": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
-    "unableToSignIn": "Unable to sign in"
+    "unableToSignIn": "Unable to sign in",
+    "offlineRequired": "Internet is required for the first sign-in. Connect and try again.",
+    "offlineRequiredCheck": "Internet is required for the first sign-in. Check your connection and try again.",
+    "loginFailed": "Login failed. Check your credentials and try again."
   },
   "dashboard": {
     "pageTitle": "Dashboard",
@@ -545,9 +569,6 @@
     "exportConfirm": "Export ({{count}})",
     "toastExported": "Excel file downloaded",
     "toastExportFailed": "Could not export the Excel file",
-    "seedDemo": "Seed demo families",
-    "seedDemoSuccess": "Added {{families}} families ({{people}} people).",
-    "seedDemoFailed": "Unable to seed demo families",
     "allGenders": "All genders",
     "allMaritalStatuses": "All marital statuses",
     "filterSection": "Section",
@@ -569,6 +590,10 @@
     "confirmArchiveShort": "Archive this family?",
     "loading": "Loading family…",
     "notFound": "Family not found.",
+    "errors": {
+      "headMustBeMember": "Head of household must be a member of this family",
+      "notFoundOrDeleted": "Family not found or already deleted"
+    },
     "back": "Back to families",
     "savedLocally": "Family saved locally.",
     "toastCreated": "Family data added successfully",
@@ -757,9 +782,6 @@
     "description": "Manage camps, sections, and reference lists used across the app.",
     "languageTitle": "Language",
     "languageDescription": "Choose the interface language. Layout direction updates automatically.",
-    "seedDemo": "Seed demo data",
-    "seedNothingNew": "Reference tables already had data — nothing new was added.",
-    "seedSuccess": "Seeded {{governorates}} governorates, {{cities}} cities, {{diseases}} diseases, {{disabilityTypes}} disability types, {{specialConditions}} special conditions.",
     "tabs": {
       "camps": "Camps & sections",
       "locations": "Locations",
@@ -775,7 +797,10 @@
       "conditionsTitle": "Special conditions",
       "conditionsDescription": "Vulnerability / special situation tags for people.",
       "newNamePlaceholder": "New name",
-      "empty": "No items yet."
+      "empty": "No items yet.",
+      "deleteDiseaseInUse": "Cannot delete a disease still linked to people.",
+      "deleteDisabilityInUse": "Cannot delete a disability type still linked to people.",
+      "deleteConditionInUse": "Cannot delete a special condition still linked to people."
     },
     "camps": {
       "title": "Camps",
@@ -791,7 +816,8 @@
       "inactive": "Inactive",
       "confirmDelete": "Soft-delete camp “{{name}}”? Sections stay in the database but the camp will be hidden.",
       "confirmDeleteTitle": "Delete camp?",
-      "confirmDeleteDescription": "“{{name}}” will be hidden. Sections stay in the database.",
+      "confirmDeleteDescription": "“{{name}}” will be permanently deleted. Remove sections first if any remain.",
+      "deleteHasSections": "Cannot delete a camp that still has sections. Delete or move sections first.",
       "shelterSection": "Shelter center details",
       "gpsHint": "Enter GPS as latitude and longitude (both required together).",
       "fields": {
@@ -822,7 +848,8 @@
       "noCode": "No code",
       "confirmDelete": "Soft-delete section “{{name}}”?",
       "confirmDeleteTitle": "Delete section?",
-      "confirmDeleteDescription": "“{{name}}” will be hidden from the active list.",
+      "confirmDeleteDescription": "“{{name}}” will be permanently deleted. Move or archive families first if any remain.",
+      "deleteHasFamilies": "Cannot delete a section that still has families. Move or archive families first.",
       "fields": {
         "name": "Name",
         "code": "Code",
@@ -842,7 +869,10 @@
       "addCity": "Add city",
       "loadingCities": "Loading cities…",
       "selectGovernorateHint": "Select a governorate to manage cities.",
-      "emptyCities": "No cities yet."
+      "emptyCities": "No cities yet.",
+      "deleteGovernorateHasCities": "Cannot delete a governorate that still has cities. Delete cities first.",
+      "deleteGovernorateInUse": "Cannot delete a governorate still referenced by families.",
+      "deleteCityInUse": "Cannot delete a city still referenced by families."
     }
   }
 }
