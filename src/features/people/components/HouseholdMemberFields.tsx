@@ -552,10 +552,6 @@ export function HouseholdMemberFields({
         </label>
         {hasDiseases ? (
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">
-              <span className="text-destructive">*</span>{' '}
-              {t('validation.requiredWhenHealthChecked')}
-            </p>
             <IdMultiSelect
               options={diseases}
               value={diseaseIds}
@@ -565,17 +561,6 @@ export function HouseholdMemberFields({
               emptyLabel={t('people.healthPanel.noLookups')}
               columns={2}
             />
-            {memberErrors?.health &&
-            'diseaseIds' in memberErrors.health &&
-            memberErrors.health.diseaseIds ? (
-              <p className="text-sm text-destructive">
-                {translateMessage(
-                  t,
-                  (memberErrors.health.diseaseIds as { message?: string })
-                    .message,
-                )}
-              </p>
-            ) : null}
           </div>
         ) : null}
 
@@ -595,10 +580,6 @@ export function HouseholdMemberFields({
         </label>
         {hasDisabilities ? (
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">
-              <span className="text-destructive">*</span>{' '}
-              {t('validation.requiredWhenHealthChecked')}
-            </p>
             <IdMultiSelect
               options={disabilityTypes}
               value={disabilityIds}
@@ -610,17 +591,6 @@ export function HouseholdMemberFields({
               emptyLabel={t('people.healthPanel.noLookups')}
               columns={2}
             />
-            {memberErrors?.health &&
-            'disabilityIds' in memberErrors.health &&
-            memberErrors.health.disabilityIds ? (
-              <p className="text-sm text-destructive">
-                {translateMessage(
-                  t,
-                  (memberErrors.health.disabilityIds as { message?: string })
-                    .message,
-                )}
-              </p>
-            ) : null}
           </div>
         ) : null}
 
@@ -641,10 +611,6 @@ export function HouseholdMemberFields({
         </label>
         {hasSpecialConditions ? (
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              <span className="text-destructive">*</span>{' '}
-              {t('validation.requiredWhenHealthChecked')}
-            </p>
             <IdMultiSelect
               options={specialConditions}
               value={specialConditionIds}
@@ -669,20 +635,6 @@ export function HouseholdMemberFields({
                   t,
                   (
                     memberErrors.health.specialConditionNotes as {
-                      message?: string
-                    }
-                  ).message,
-                )}
-              </p>
-            ) : null}
-            {memberErrors?.health &&
-            'specialConditionIds' in memberErrors.health &&
-            memberErrors.health.specialConditionIds ? (
-              <p className="text-sm text-destructive">
-                {translateMessage(
-                  t,
-                  (
-                    memberErrors.health.specialConditionIds as {
                       message?: string
                     }
                   ).message,

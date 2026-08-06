@@ -48,16 +48,22 @@ export function healthPayloadFromMember(
 ): MemberHealthPayload {
   const notes = emptyToNull(values.health.specialConditionNotes)
   return {
-    diseaseIds: values.health.hasDiseases ? values.health.diseaseIds : [],
-    disabilityIds: values.health.hasDisabilities
-      ? values.health.disabilityIds
-      : [],
-    specialConditions: values.health.hasSpecialConditions
-      ? values.health.specialConditionIds.map((specialConditionId) => ({
-          specialConditionId,
-          notes,
-        }))
-      : [],
+    diseaseIds:
+      values.health.hasDiseases && values.health.diseaseIds.length > 0
+        ? values.health.diseaseIds
+        : [],
+    disabilityIds:
+      values.health.hasDisabilities && values.health.disabilityIds.length > 0
+        ? values.health.disabilityIds
+        : [],
+    specialConditions:
+      values.health.hasSpecialConditions &&
+      values.health.specialConditionIds.length > 0
+        ? values.health.specialConditionIds.map((specialConditionId) => ({
+            specialConditionId,
+            notes,
+          }))
+        : [],
   }
 }
 

@@ -218,36 +218,6 @@ export const memberFormSchema = z
         message: 'validation.dateOfDeathRequired',
       })
     }
-
-    if (values.health.hasDiseases && values.health.diseaseIds.length === 0) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['health', 'diseaseIds'],
-        message: 'validation.selectDiseases',
-      })
-    }
-
-    if (
-      values.health.hasDisabilities &&
-      values.health.disabilityIds.length === 0
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['health', 'disabilityIds'],
-        message: 'validation.selectDisabilities',
-      })
-    }
-
-    if (
-      values.health.hasSpecialConditions &&
-      values.health.specialConditionIds.length === 0
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['health', 'specialConditionIds'],
-        message: 'validation.selectSpecialConditions',
-      })
-    }
   })
 
 export type MemberFormValues = z.infer<typeof memberFormSchema>
