@@ -35,6 +35,27 @@
       "deleted": "تم الحذف بنجاح",
       "saved": "تم الحفظ بنجاح",
       "formInvalid": "يرجى تصحيح الحقول المظللة قبل الحفظ"
+    },
+    "errors": {
+      "createCamp": "تعذّر إنشاء المخيم",
+      "updateCamp": "تعذّر تحديث المخيم",
+      "deleteCamp": "تعذّر حذف المخيم",
+      "createSection": "تعذّر إنشاء القاطع",
+      "updateSection": "تعذّر تحديث القاطع",
+      "deleteSection": "تعذّر حذف القاطع",
+      "createFamily": "تعذّر إنشاء العائلة",
+      "updateFamily": "تعذّر تحديث العائلة",
+      "archiveFamily": "تعذّرت أرشفة العائلة",
+      "restoreFamily": "تعذّر استرجاع العائلة",
+      "hardDeleteFamily": "تعذّر الحذف النهائي للعائلة",
+      "setHead": "تعذّر تعيين رب الأسرة",
+      "saveHousehold": "تعذّر حفظ بيانات الأسرة",
+      "createPerson": "تعذّر إنشاء الشخص",
+      "updatePerson": "تعذّر تحديث الشخص",
+      "deletePerson": "تعذّر حذف الشخص",
+      "updateHealthLinks": "تعذّر تحديث الروابط الصحية",
+      "lookupOperation": "فشلت عملية القائمة المرجعية",
+      "aidOperation": "فشلت عملية كشف المساعدات"
     }
   },
   "nav": {
@@ -74,7 +95,10 @@
     "password": "كلمة المرور",
     "signIn": "تسجيل الدخول",
     "signingIn": "جاري تسجيل الدخول…",
-    "unableToSignIn": "تعذّر تسجيل الدخول"
+    "unableToSignIn": "تعذّر تسجيل الدخول",
+    "offlineRequired": "يلزم الاتصال بالإنترنت لأول تسجيل دخول. اتصل ثم حاول مجددًا.",
+    "offlineRequiredCheck": "يلزم الاتصال بالإنترنت لأول تسجيل دخول. تحقق من الاتصال وحاول مجددًا.",
+    "loginFailed": "فشل تسجيل الدخول. تحقق من بيانات الاعتماد وحاول مجددًا."
   },
   "dashboard": {
     "pageTitle": "لوحة التحكم",
@@ -578,6 +602,10 @@
     "confirmArchiveShort": "أرشفة هذه العائلة؟",
     "loading": "جاري تحميل العائلة…",
     "notFound": "العائلة غير موجودة.",
+    "errors": {
+      "headMustBeMember": "يجب أن يكون رب الأسرة فردًا من هذه العائلة",
+      "notFoundOrDeleted": "العائلة غير موجودة أو محذوفة مسبقًا"
+    },
     "back": "العودة إلى العائلات",
     "savedLocally": "تم حفظ العائلة محليًا.",
     "toastCreated": "تم إضافة بيانات العائلة بنجاح",
@@ -781,7 +809,10 @@
       "conditionsTitle": "الظروف الخاصة",
       "conditionsDescription": "وسوم الهشاشة / الحالات الخاصة للأشخاص.",
       "newNamePlaceholder": "اسم جديد",
-      "empty": "لا توجد عناصر بعد."
+      "empty": "لا توجد عناصر بعد.",
+      "deleteDiseaseInUse": "لا يمكن حذف مرض ما زال مرتبطًا بأشخاص.",
+      "deleteDisabilityInUse": "لا يمكن حذف نوع إعاقة ما زال مرتبطًا بأشخاص.",
+      "deleteConditionInUse": "لا يمكن حذف ظرف خاص ما زال مرتبطًا بأشخاص."
     },
     "camps": {
       "title": "المخيمات",
@@ -850,7 +881,10 @@
       "addCity": "إضافة مدينة",
       "loadingCities": "جاري تحميل المدن…",
       "selectGovernorateHint": "اختر محافظة لإدارة المدن.",
-      "emptyCities": "لا توجد مدن بعد."
+      "emptyCities": "لا توجد مدن بعد.",
+      "deleteGovernorateHasCities": "لا يمكن حذف محافظة لا تزال تحتوي على مدن. احذف المدن أولاً.",
+      "deleteGovernorateInUse": "لا يمكن حذف محافظة ما زالت مستخدمة في سجلات العائلات.",
+      "deleteCityInUse": "لا يمكن حذف مدينة ما زالت مستخدمة في سجلات العائلات."
     }
   }
 }

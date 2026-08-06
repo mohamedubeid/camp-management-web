@@ -44,6 +44,7 @@ import { useFamilies } from '@/hooks/useFamilies'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
+import { translateMessage } from '@/lib/i18n'
 import type { Gender, MaritalStatus } from '@/types/entities'
 
 /** Columns hidden by default; still available via the Columns picker. */
@@ -446,7 +447,11 @@ export function FamiliesPage() {
         }
       />
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-destructive">
+          {translateMessage(t, error)}
+        </p>
+      ) : null}
 
       {!isLoading && contexts.length === 0 ? (
         <EmptyState

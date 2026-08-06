@@ -67,7 +67,7 @@ export function useLookupMutations() {
       return await action()
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Lookup operation failed'
+        err instanceof Error ? err.message : 'common.errors.lookupOperation'
       setError(message)
       throw err
     } finally {

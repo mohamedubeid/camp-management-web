@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
+import { translateMessage } from '@/lib/i18n'
 
 export function LoginPage() {
   const { t } = useTranslation()
@@ -40,7 +41,9 @@ export function LoginPage() {
           ?.pathname ?? ROUTES.dashboard
       navigate(redirectTo, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.unableToSignIn'))
+      setError(
+        err instanceof Error ? err.message : 'auth.unableToSignIn',
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -85,7 +88,9 @@ export function LoginPage() {
             </label>
 
             {error ? (
-              <p className="text-start text-sm text-destructive">{error}</p>
+              <p className="text-start text-sm text-destructive">
+                {translateMessage(t, error)}
+              </p>
             ) : null}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>

@@ -25,7 +25,7 @@ export function useFamilies(sectionId?: string) {
       return await familyService.create(input)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to create family'
+        err instanceof Error ? err.message : 'common.errors.createFamily'
       setError(message)
       throw err
     } finally {
@@ -41,7 +41,7 @@ export function useFamilies(sectionId?: string) {
         return await familyService.update(id, patch)
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Unable to update family'
+          err instanceof Error ? err.message : 'common.errors.updateFamily'
         setError(message)
         throw err
       } finally {
@@ -58,7 +58,7 @@ export function useFamilies(sectionId?: string) {
       await familyService.softDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to archive family'
+        err instanceof Error ? err.message : 'common.errors.archiveFamily'
       setError(message)
       throw err
     } finally {
@@ -73,7 +73,7 @@ export function useFamilies(sectionId?: string) {
       return await familyService.restore(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to restore family'
+        err instanceof Error ? err.message : 'common.errors.restoreFamily'
       setError(message)
       throw err
     } finally {
@@ -88,7 +88,7 @@ export function useFamilies(sectionId?: string) {
       await familyService.hardDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to permanently delete family'
+        err instanceof Error ? err.message : 'common.errors.hardDeleteFamily'
       setError(message)
       throw err
     } finally {
@@ -104,7 +104,7 @@ export function useFamilies(sectionId?: string) {
         await familyService.setHeadPerson(familyId, headPersonId)
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Unable to set head of household'
+          err instanceof Error ? err.message : 'common.errors.setHead'
         setError(message)
         throw err
       } finally {
@@ -121,7 +121,7 @@ export function useFamilies(sectionId?: string) {
       return await familyService.saveHousehold(input)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to save household'
+        err instanceof Error ? err.message : 'common.errors.saveHousehold'
       setError(message)
       throw err
     } finally {
@@ -157,7 +157,7 @@ export function useArchivedFamilies() {
       return await familyService.restore(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to restore family'
+        err instanceof Error ? err.message : 'common.errors.restoreFamily'
       setError(message)
       throw err
     } finally {
@@ -174,7 +174,7 @@ export function useArchivedFamilies() {
       const message =
         err instanceof Error
           ? err.message
-          : 'Unable to permanently delete family'
+          : 'common.errors.hardDeleteFamily'
       setError(message)
       throw err
     } finally {

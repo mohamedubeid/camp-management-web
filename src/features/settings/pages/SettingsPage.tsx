@@ -22,7 +22,7 @@ import {
   useLookupMutations,
   useSpecialConditions,
 } from '@/hooks/useLookups'
-import { type Locale } from '@/lib/i18n'
+import { type Locale, translateMessage } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export function SettingsPage() {
@@ -88,7 +88,9 @@ export function SettingsPage() {
       </Card>
 
       {mutations.error ? (
-        <p className="text-sm text-destructive">{mutations.error}</p>
+        <p className="text-sm text-destructive">
+          {translateMessage(t, mutations.error)}
+        </p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">

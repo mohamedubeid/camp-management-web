@@ -64,12 +64,13 @@ async function ensureLocalDatabase(): Promise<void> {
 function getLoginErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
-      return 'Internet is required for the first sign-in. Check your connection and try again.'
+      return 'auth.offlineRequiredCheck'
     }
-    const message = (error.response.data as { message?: string } | undefined)?.message
+    const message = (error.response.data as { message?: string } | undefined)
+      ?.message
     if (message) return message
   }
-  return 'Login failed. Check your credentials and try again.'
+  return 'auth.loginFailed'
 }
 
 export const authService = {
@@ -91,9 +92,7 @@ export const authService = {
    */
   async login(credentials: LoginCredentials): Promise<AuthSession> {
     if (!navigator.onLine) {
-      throw new Error(
-        'Internet is required for the first sign-in. Connect and try again.',
-      )
+      throw new Error('auth.offlineRequired')
     }
 
     try {

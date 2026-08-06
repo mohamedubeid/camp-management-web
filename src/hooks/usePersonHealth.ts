@@ -26,7 +26,7 @@ export function usePersonHealth(personId: string | undefined) {
       await action()
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to update health links'
+        err instanceof Error ? err.message : 'common.errors.updateHealthLinks'
       setError(message)
       throw err
     } finally {

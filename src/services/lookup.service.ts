@@ -26,9 +26,7 @@ export const governorateService = {
   async softDelete(id: string): Promise<void> {
     const cities = await cityRepository.listByGovernorate(id)
     if (cities.length > 0) {
-      throw new Error(
-        'Cannot delete a governorate that still has cities. Delete cities first.',
-      )
+      throw new Error('settings.locations.deleteGovernorateHasCities')
     }
     const linked = await db.families
       .filter(
@@ -36,9 +34,7 @@ export const governorateService = {
       )
       .count()
     if (linked > 0) {
-      throw new Error(
-        'Cannot delete a governorate still referenced by families.',
-      )
+      throw new Error('settings.locations.deleteGovernorateInUse')
     }
     await governorateRepository.softDelete(id)
   },
@@ -57,7 +53,7 @@ export const cityService = {
       .filter((f) => f.deletedAt === null && f.originalCityId === id)
       .count()
     if (linked > 0) {
-      throw new Error('Cannot delete a city still referenced by families.')
+      throw new Error('settings.locations.deleteCityInUse')
     }
     await cityRepository.softDelete(id)
   },
@@ -72,7 +68,7 @@ export const diseaseService = {
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllDiseases()
     if (links.some((row) => row.diseaseId === id)) {
-      throw new Error('Cannot delete a disease still linked to people.')
+      throw new Error('settings.lookups.deleteDiseaseInUse')
     }
     await diseaseRepository.softDelete(id)
   },
@@ -88,9 +84,7 @@ export const disabilityTypeService = {
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllDisabilities()
     if (links.some((row) => row.disabilityTypeId === id)) {
-      throw new Error(
-        'Cannot delete a disability type still linked to people.',
-      )
+      throw new Error('settings.lookups.deleteDisabilityInUse')
     }
     await disabilityTypeRepository.softDelete(id)
   },
@@ -106,9 +100,7 @@ export const specialConditionService = {
   async softDelete(id: string): Promise<void> {
     const links = await personHealthRepository.listAllSpecialConditions()
     if (links.some((row) => row.specialConditionId === id)) {
-      throw new Error(
-        'Cannot delete a special condition still linked to people.',
-      )
+      throw new Error('settings.lookups.deleteConditionInUse')
     }
     await specialConditionRepository.softDelete(id)
   },

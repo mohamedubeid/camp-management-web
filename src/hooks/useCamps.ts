@@ -18,7 +18,7 @@ export function useCamps() {
       return await campService.create(input)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to create camp'
+        err instanceof Error ? err.message : 'common.errors.createCamp'
       setError(message)
       throw err
     } finally {
@@ -33,7 +33,7 @@ export function useCamps() {
       return await campService.update(id, patch)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to update camp'
+        err instanceof Error ? err.message : 'common.errors.updateCamp'
       setError(message)
       throw err
     } finally {
@@ -48,7 +48,7 @@ export function useCamps() {
       await campService.softDelete(id)
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Unable to delete camp'
+        err instanceof Error ? err.message : 'common.errors.deleteCamp'
       setError(message)
       throw err
     } finally {
