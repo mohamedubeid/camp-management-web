@@ -866,6 +866,9 @@
       "confirmDeleteTitle": "Delete section?",
       "confirmDeleteDescription": "“{{name}}” will be permanently deleted. Move or archive families first if any remain.",
       "deleteHasFamilies": "Cannot delete a section that still has families. Move or archive families first.",
+      "nameRequired": "Section name is required.",
+      "duplicateName": "A section with this name already exists in this camp.",
+      "duplicateCode": "A section with this code already exists in this camp.",
       "fields": {
         "name": "Name",
         "code": "Code",

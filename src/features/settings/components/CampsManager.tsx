@@ -104,28 +104,40 @@ export function CampsManager() {
   }
 
   async function handleCreateSection(values: SectionFormValues) {
-    await createSection({
-      campId: values.campId,
-      name: values.name,
-      code: emptyToNull(values.code),
-      notes: emptyToNull(values.notes),
-    })
-    setSelectedCampId(values.campId)
-    setSectionSheetMode(null)
-    setEditingSection(null)
-    toast.success(t('common.toast.created'))
+    try {
+      await createSection({
+        campId: values.campId,
+        name: values.name,
+        code: emptyToNull(values.code),
+        notes: emptyToNull(values.notes),
+      })
+      setSelectedCampId(values.campId)
+      setSectionSheetMode(null)
+      setEditingSection(null)
+      toast.success(t('common.toast.created'))
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'common.errors.createSection'
+      toast.error(translateMessage(t, message))
+    }
   }
 
   async function handleUpdateSection(values: SectionFormValues) {
     if (!editingSection) return
-    await updateSection(editingSection.id, {
-      name: values.name,
-      code: emptyToNull(values.code),
-      notes: emptyToNull(values.notes),
-    })
-    setSectionSheetMode(null)
-    setEditingSection(null)
-    toast.success(t('common.toast.updated'))
+    try {
+      await updateSection(editingSection.id, {
+        name: values.name,
+        code: emptyToNull(values.code),
+        notes: emptyToNull(values.notes),
+      })
+      setSectionSheetMode(null)
+      setEditingSection(null)
+      toast.success(t('common.toast.updated'))
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'common.errors.updateSection'
+      toast.error(translateMessage(t, message))
+    }
   }
 
   async function handleDeleteSection(section: Section) {
@@ -139,12 +151,18 @@ export function CampsManager() {
       icon: 'trash',
     })
     if (!confirmed) return
-    await deleteSection(section.id)
-    if (editingSection?.id === section.id) {
-      setEditingSection(null)
-      setSectionSheetMode(null)
+    try {
+      await deleteSection(section.id)
+      if (editingSection?.id === section.id) {
+        setEditingSection(null)
+        setSectionSheetMode(null)
+      }
+      toast.success(t('common.toast.deleted'))
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'common.errors.deleteSection'
+      toast.error(translateMessage(t, message))
     }
-    toast.success(t('common.toast.deleted'))
   }
 
   return (
