@@ -27,6 +27,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { ROUTES } from '@/constants/routes'
+import { formatAgeFromBirthDate } from '@/features/families/schemas/household.schema'
+import { formatDateOnly } from '@/lib/utils'
 import type { Gender, MaritalStatus, Person } from '@/types/entities'
 
 export type PersonDetailsView = {
@@ -87,7 +89,7 @@ export function PersonDetailsDialog({
   person: view,
   onEdit,
 }: PersonDetailsDialogProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dash = t('common.emDash')
   const yes = t('common.yes')
   const no = t('common.no')
@@ -102,7 +104,14 @@ export function PersonDetailsDialog({
         <DialogHeader>
           <DialogTitle>{view.name}</DialogTitle>
           <DialogDescription>
-            {[view.campName !== dash ? view.campName : null, view.sectionName !== dash ? view.sectionName : null]
+            {[
+              view.campName !== dash
+                ? t('families.details.campName', { name: view.campName })
+                : null,
+              view.sectionName !== dash
+                ? t('families.details.sectionName', { name: view.sectionName })
+                : null,
+            ]
               .filter(Boolean)
               .join(' · ') || t('people.detailsTitle')}
           </DialogDescription>
@@ -127,12 +136,14 @@ export function PersonDetailsDialog({
                 {person.nationalId?.trim() || <DetailEmpty label={dash} />}
               </DetailItem>
               <DetailItem label={t('people.columns.birthDate')}>
-                {person.birthDate?.trim() || <DetailEmpty label={dash} />}
+                {view.birthDateLabel !== dash ? (
+                  view.birthDateLabel
+                ) : (
+                  <DetailEmpty label={dash} />
+                )}
               </DetailItem>
               <DetailItem label={t('people.columns.age')}>
-                {view.age != null ? (
-                  t('families.details.ageYears', { age: view.age })
-                ) : (
+                {formatAgeFromBirthDate(person.birthDate ?? undefined, t) || (
                   <DetailEmpty label={dash} />
                 )}
               </DetailItem>
@@ -204,7 +215,7 @@ export function PersonDetailsDialog({
               </DetailItem>
               {person.isDeceased ? (
                 <DetailItem label={t('people.fields.dateOfDeath')}>
-                  {person.dateOfDeath?.trim() || (
+                  {formatDateOnly(person.dateOfDeath, i18n.language) || (
                     <DetailEmpty label={dash} />
                   )}
                 </DetailItem>

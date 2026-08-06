@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import {
+  CheckCheck,
   Download,
   Pencil,
   Printer,
@@ -20,6 +21,16 @@ import {
   TableActions,
 } from '@/components/common/TableActions'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   fieldClassName,
   filterSelectClassName,
@@ -31,6 +42,7 @@ import {
   AID_DISTRIBUTION_STATUSES,
   AID_DISTRIBUTION_TYPES,
   AID_ENTRY_STATUSES,
+  aidTypeLabelKey,
 } from '@/features/aid/constants'
 import { useAuthStore } from '@/app/store/auth-store'
 import { useAidDistribution } from '@/hooks/useAidDistributions'
@@ -46,6 +58,7 @@ import type {
 type EntryRow = {
   entry: AidDistributionFamily
   headName: string
+  headNationalId: string
   phone: string
   sectionName: string
   familySize: number
@@ -72,6 +85,7 @@ export function AidDistributionDetailPage() {
 
   const [editingHeader, setEditingHeader] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [name, setName] = useState('')
   const [type, setType] = useState<AidDistributionType>('FOOD')
   const [status, setStatus] = useState<AidDistributionStatus>('OPEN')
@@ -89,6 +103,7 @@ export function AidDistributionDetailPage() {
       return {
         entry,
         headName: ctx?.head ? personDisplayName(ctx.head) : t('common.emDash'),
+        headNationalId: ctx?.head?.nationalId?.trim() || '',
         phone: ctx?.family.phone ?? t('common.emDash'),
         sectionName: ctx?.section?.name ?? t('common.emDash'),
         familySize: ctx?.familySize ?? 0,
@@ -100,6 +115,25 @@ export function AidDistributionDetailPage() {
     () => new Set(entries.map((entry) => entry.familyId)),
     [entries],
   )
+
+  const entryIds = useMemo(() => entries.map((entry) => entry.id), [entries])
+  const selectedCount = entryIds.filter((id) => selected.has(id)).length
+  const allSelected =
+    entryIds.length > 0 && entryIds.every((id) => selected.has(id))
+  const someSelected = selectedCount > 0 && !allSelected
+
+  function toggleAll(checked: boolean) {
+    setSelected(checked ? new Set(entryIds) : new Set())
+  }
+
+  function toggleOne(entryId: string, checked: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (checked) next.add(entryId)
+      else next.delete(entryId)
+      return next
+    })
+  }
 
   function startEdit() {
     if (!distribution) return
@@ -172,12 +206,28 @@ export function AidDistributionDetailPage() {
     }
   }
 
+  async function handleMarkSelectedReceived() {
+    const ids = entryIds.filter((id) => selected.has(id))
+    if (ids.length === 0) return
+    const receivedBy = session?.name ?? session?.email ?? null
+    try {
+      for (const id of ids) {
+        await setEntryStatus(id, 'RECEIVED', receivedBy)
+      }
+      setSelected(new Set())
+      toast.success(t('aid.toastMarkedReceived', { count: ids.length }))
+    } catch {
+      toast.error(t('aid.saveFailed'))
+    }
+  }
+
   function handleExport() {
     if (!distribution) return
     exportRowsToXlsx(
       rows.map((row, index) => ({
         no: index + 1,
         headName: row.headName,
+        headNationalId: row.headNationalId,
         phone: row.phone,
         section: row.sectionName,
         familySize: row.familySize,
@@ -192,6 +242,7 @@ export function AidDistributionDetailPage() {
       [
         { key: 'no', header: t('aid.columns.no') },
         { key: 'headName', header: t('aid.columns.headName') },
+        { key: 'headNationalId', header: t('aid.columns.headNationalId') },
         { key: 'phone', header: t('aid.columns.phone') },
         { key: 'section', header: t('aid.columns.section') },
         { key: 'familySize', header: t('aid.columns.familySize') },
@@ -212,6 +263,29 @@ export function AidDistributionDetailPage() {
   const columns = useMemo<ColumnDef<EntryRow>[]>(
     () => [
       {
+        id: 'select',
+        header: () => (
+          <Checkbox
+            checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+            onCheckedChange={(value) => toggleAll(value === true)}
+            aria-label={t('aid.selectAll')}
+            disabled={entryIds.length === 0}
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={selected.has(row.original.entry.id)}
+            onCheckedChange={(value) =>
+              toggleOne(row.original.entry.id, value === true)
+            }
+            aria-label={t('aid.selectRow')}
+          />
+        ),
+        enableSorting: false,
+        meta: { excludeFromExport: true },
+        size: 40,
+      },
+      {
         id: 'no',
         header: t('aid.columns.no'),
         cell: ({ row }) => row.index + 1,
@@ -220,6 +294,16 @@ export function AidDistributionDetailPage() {
         id: 'headName',
         header: t('aid.columns.headName'),
         accessorFn: (row) => row.headName,
+      },
+      {
+        id: 'headNationalId',
+        header: t('aid.columns.headNationalId'),
+        accessorFn: (row) => row.headNationalId,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {row.original.headNationalId || t('common.emDash')}
+          </span>
+        ),
       },
       {
         id: 'phone',
@@ -306,7 +390,15 @@ export function AidDistributionDetailPage() {
         ),
       },
     ],
-    [removeEntry, t, updateEntryNotes],
+    [
+      allSelected,
+      entryIds.length,
+      removeEntry,
+      selected,
+      someSelected,
+      t,
+      updateEntryNotes,
+    ],
   )
 
   if (isLoading) {
@@ -322,10 +414,7 @@ export function AidDistributionDetailPage() {
     )
   }
 
-  const typeLabel = t(
-    AID_DISTRIBUTION_TYPES.find((item) => item.value === distribution.type)
-      ?.labelKey ?? distribution.type,
-  )
+  const typeLabel = t(aidTypeLabelKey(distribution.type))
   const statusLabel = t(
     AID_DISTRIBUTION_STATUSES.find(
       (item) => item.value === distribution.status,
@@ -406,51 +495,58 @@ export function AidDistributionDetailPage() {
         </div>
       </div>
 
-      {editingHeader ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4 print:hidden">
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t('aid.fields.name')}</span>
-            <input
-              className={fieldClassName}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <div className="grid gap-3 sm:grid-cols-3">
+      <Dialog open={editingHeader} onOpenChange={setEditingHeader}>
+        <DialogContent size="lg" className="print:hidden">
+          <DialogHeader>
+            <DialogTitle>{t('aid.editTitle')}</DialogTitle>
+            <DialogDescription>{t('aid.editDescription')}</DialogDescription>
+          </DialogHeader>
+          <DialogBody className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium">{t('aid.fields.type')}</span>
-              <select
-                className={filterSelectClassName}
-                value={type}
-                onChange={(event) =>
-                  setType(event.target.value as AidDistributionType)
-                }
-              >
-                {AID_DISTRIBUTION_TYPES.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {t(option.labelKey)}
-                  </option>
-                ))}
-              </select>
+              <span className="text-sm font-medium">{t('aid.fields.name')}</span>
+              <input
+                className={fieldClassName}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoFocus
+              />
             </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">
-                {t('aid.fields.status')}
-              </span>
-              <select
-                className={filterSelectClassName}
-                value={status}
-                onChange={(event) =>
-                  setStatus(event.target.value as AidDistributionStatus)
-                }
-              >
-                {AID_DISTRIBUTION_STATUSES.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {t(option.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">{t('aid.fields.type')}</span>
+                <select
+                  className={filterSelectClassName}
+                  value={type}
+                  onChange={(event) =>
+                    setType(event.target.value as AidDistributionType)
+                  }
+                >
+                  {AID_DISTRIBUTION_TYPES.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">
+                  {t('aid.fields.status')}
+                </span>
+                <select
+                  className={filterSelectClassName}
+                  value={status}
+                  onChange={(event) =>
+                    setStatus(event.target.value as AidDistributionStatus)
+                  }
+                >
+                  {AID_DISTRIBUTION_STATUSES.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t('aid.fields.date')}</span>
               <input
@@ -460,17 +556,17 @@ export function AidDistributionDetailPage() {
                 onChange={(event) => setDistributionDate(event.target.value)}
               />
             </label>
-          </div>
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t('common.notes')}</span>
-            <textarea
-              className={fieldClassName}
-              rows={2}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-            />
-          </label>
-          <div className="flex justify-end gap-2">
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium">{t('common.notes')}</span>
+              <textarea
+                className={fieldClassName}
+                rows={3}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+              />
+            </label>
+          </DialogBody>
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -485,9 +581,9 @@ export function AidDistributionDetailPage() {
             >
               {isSaving ? t('common.saving') : t('common.save')}
             </Button>
-          </div>
-        </div>
-      ) : null}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="hidden print:block print:space-y-4">
         <h1 className="text-2xl font-bold">{distribution.name}</h1>
@@ -504,6 +600,9 @@ export function AidDistributionDetailPage() {
               <th className="border border-black p-1">{t('aid.columns.no')}</th>
               <th className="border border-black p-1">
                 {t('aid.columns.headName')}
+              </th>
+              <th className="border border-black p-1">
+                {t('aid.columns.headNationalId')}
               </th>
               <th className="border border-black p-1">
                 {t('aid.columns.phone')}
@@ -531,6 +630,9 @@ export function AidDistributionDetailPage() {
               <tr key={row.entry.id}>
                 <td className="border border-black p-1">{index + 1}</td>
                 <td className="border border-black p-1">{row.headName}</td>
+                <td className="border border-black p-1">
+                  {row.headNationalId || t('common.emDash')}
+                </td>
                 <td className="border border-black p-1">{row.phone}</td>
                 <td className="border border-black p-1">{row.sectionName}</td>
                 <td className="border border-black p-1">{row.familySize}</td>
@@ -574,9 +676,23 @@ export function AidDistributionDetailPage() {
             emptyMessage={t('aid.emptyEntriesFiltered')}
             searchPlaceholder={t('aid.searchEntriesPlaceholder')}
             exportFileName={distribution.name.replace(/\s+/g, '-') || 'aid'}
+            toolbarExtra={
+              selectedCount > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isSaving}
+                  onClick={() => void handleMarkSelectedReceived()}
+                >
+                  <CheckCheck data-icon="inline-start" />
+                  {t('aid.markSelectedReceived', { count: selectedCount })}
+                </Button>
+              ) : null
+            }
             getRowSearchText={(row) =>
               [
                 row.headName,
+                row.headNationalId,
                 row.phone,
                 row.sectionName,
                 String(row.familySize),

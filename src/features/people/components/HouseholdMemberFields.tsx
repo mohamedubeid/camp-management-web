@@ -23,9 +23,9 @@ import {
 } from '@/constants/demographics'
 import { FIELD_LIMITS } from '@/constants/field-limits'
 import {
-  ageFromBirthDate,
   defaultGenderForRole,
   defaultMaritalForRole,
+  formatAgeFromBirthDate,
   type MemberFormValues,
 } from '@/features/families/schemas/household.schema'
 import {
@@ -36,7 +36,7 @@ import {
   useSpecialConditions,
 } from '@/hooks/useLookups'
 import { translateMessage } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
+import { cn, toDateInputValue } from '@/lib/utils'
 import type { FamilyRole } from '@/types/entities'
 
 function fieldPath(prefix: string, name: string) {
@@ -73,14 +73,23 @@ export function HouseholdMemberFields({
   const p = (name: string) => fieldPath(namePrefix, name)
 
   const familyRole = useWatch({ control, name: p('familyRole') }) as FamilyRole
+  const maritalStatus = useWatch({
+    control,
+    name: p('maritalStatus'),
+  }) as string
   const firstName = useWatch({ control, name: p('firstName') }) as string
   const fatherName = useWatch({ control, name: p('fatherName') }) as string
   const lastName = useWatch({ control, name: p('lastName') }) as string
   const birthDate = useWatch({ control, name: p('birthDate') }) as string
+  const dateOfDeath = useWatch({ control, name: p('dateOfDeath') }) as string
   const student = useWatch({ control, name: p('student') }) as boolean
   const governorateId = useWatch({
     control,
     name: p('originalGovernorateId'),
+  }) as string
+  const cityId = useWatch({
+    control,
+    name: p('originalCityId'),
   }) as string
   const isPregnant = useWatch({ control, name: p('isPregnant') }) as boolean
   const isDeceased = useWatch({ control, name: p('isDeceased') }) as boolean
@@ -113,7 +122,7 @@ export function HouseholdMemberFields({
   const { specialConditions } = useSpecialConditions()
 
   const isWife = familyRole === 'WIFE'
-  const age = ageFromBirthDate(birthDate)
+  const ageLabel = formatAgeFromBirthDate(birthDate, t)
   const liveName = [firstName, fatherName, lastName]
     .map((part) => part?.trim())
     .filter(Boolean)
@@ -345,7 +354,17 @@ export function HouseholdMemberFields({
         </label>
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('people.fields.maritalStatus')}</span>
-          <select className={selectClassName} {...register(p('maritalStatus'))}>
+          <select
+            className={selectClassName}
+            {...register(p('maritalStatus'))}
+            value={maritalStatus || defaultMaritalForRole(familyRole)}
+            onChange={(event) => {
+              setValue(p('maritalStatus'), event.target.value, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }}
+          >
             {maritalOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {t(option.labelKey)}
@@ -367,6 +386,13 @@ export function HouseholdMemberFields({
               return `${y}-${m}-${day}`
             })()}
             {...register(p('birthDate'))}
+            value={toDateInputValue(birthDate)}
+            onChange={(event) => {
+              setValue(p('birthDate'), event.target.value, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }}
           />
           {memberErrors?.birthDate ? (
             <p className="text-sm text-destructive">
@@ -378,7 +404,7 @@ export function HouseholdMemberFields({
           <span className="font-medium">{t('household.age')}</span>
           <input
             className={fieldClassName}
-            value={age == null ? '' : String(age)}
+            value={ageLabel ?? ''}
             readOnly
             placeholder={t('household.ageFromBirthDate')}
           />
@@ -431,11 +457,15 @@ export function HouseholdMemberFields({
               </span>
               <select
                 className={selectClassName}
-                {...register(p('originalGovernorateId'), {
-                  onChange: () => {
-                    setValue(p('originalCityId'), '')
-                  },
-                })}
+                {...register(p('originalGovernorateId'))}
+                value={governorateId || ''}
+                onChange={(event) => {
+                  setValue(p('originalGovernorateId'), event.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                  setValue(p('originalCityId'), '', { shouldDirty: true })
+                }}
               >
                 <option value="">{t('common.notSet')}</option>
                 {governorates.map((row) => (
@@ -453,6 +483,13 @@ export function HouseholdMemberFields({
                 className={selectClassName}
                 disabled={!governorateId}
                 {...register(p('originalCityId'))}
+                value={cityId || ''}
+                onChange={(event) => {
+                  setValue(p('originalCityId'), event.target.value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }}
               >
                 <option value="">{t('common.notSet')}</option>
                 {cities.map((row) => (
@@ -725,6 +762,13 @@ export function HouseholdMemberFields({
             type="date"
             className={fieldClassName}
             {...register(p('dateOfDeath'))}
+            value={toDateInputValue(dateOfDeath)}
+            onChange={(event) => {
+              setValue(p('dateOfDeath'), event.target.value, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }}
           />
           <p className="text-xs text-muted-foreground">
             {t('validation.requiredWhenDeceased')}

@@ -39,7 +39,6 @@ import {
   personFourPartName,
   type FamilyReportContext,
 } from '@/features/reports/lib/family-column-catalog'
-import { useCamps } from '@/hooks/useCamps'
 import { useFamilies } from '@/hooks/useFamilies'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
@@ -49,7 +48,6 @@ import type { Gender, MaritalStatus } from '@/types/entities'
 
 /** Columns hidden by default; still available via the Columns picker. */
 const FAMILIES_TABLE_HIDDEN_BY_DEFAULT = {
-  camp: false,
   headMaritalStatus: false,
   city: false,
   governorate: false,
@@ -73,7 +71,6 @@ type FamilyRow = FamilyReportContext & {
   headMaritalLabel: string
   headMaritalValue: MaritalStatus | null
   sectionName: string
-  campName: string
   governorateName: string
   cityNameLabel: string
 }
@@ -111,7 +108,6 @@ function YesNoBadge({ value, yesLabel, noLabel }: {
 export function FamiliesPage() {
   const { t } = useTranslation()
   const { contexts, isLoading: contextsLoading } = useFamilyReportContexts()
-  const { camps } = useCamps()
   const { sections } = useSections()
   const { governorates } = useGovernorates()
   const { cities } = useCities()
@@ -162,7 +158,6 @@ export function FamiliesPage() {
         headMaritalLabel: maritalLabel(t, ctx.head?.maritalStatus),
         headMaritalValue: ctx.head?.maritalStatus ?? null,
         sectionName: ctx.section?.name ?? t('common.emDash'),
-        campName: ctx.camp?.name ?? t('common.emDash'),
         governorateName: ctx.governorate?.name ?? t('common.emDash'),
         cityNameLabel: ctx.cityName?.trim() || t('common.emDash'),
       }))
@@ -248,13 +243,6 @@ export function FamiliesPage() {
             {row.original.family.alternatePhone?.trim() || t('common.emDash')}
           </span>
         ),
-        size: 130,
-      },
-      {
-        id: 'camp',
-        header: t('reports.columns.campName'),
-        accessorFn: (row) => row.campName,
-        cell: ({ row }) => row.original.campName,
         size: 130,
       },
       {
@@ -429,7 +417,6 @@ export function FamiliesPage() {
     <div className="space-y-6 text-start">
       <PageHeader
         title={t('families.pageTitle')}
-        description={t('families.description')}
         badge={
           !isLoading ? (
             <Badge variant="muted">
@@ -475,7 +462,7 @@ export function FamiliesPage() {
             filters={filters}
             onChange={setFilters}
             onReset={() => setFilters(EMPTY_FAMILY_FILTERS)}
-            camps={camps}
+            showCampFilter={false}
             sections={sections}
             governorates={governorates}
             cities={cities}

@@ -4,7 +4,9 @@ import {
   MARITAL_STATUS_OPTIONS,
   personDisplayName,
 } from '@/constants/demographics'
-import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import { formatAgeFromBirthDate } from '@/features/families/schemas/household.schema'
+import { i18n } from '@/lib/i18n'
+import { formatDateOnly } from '@/lib/utils'
 import type { Person } from '@/types/entities'
 
 export type PersonColumnCategory =
@@ -14,7 +16,10 @@ export type PersonColumnCategory =
   | 'health'
   | 'other'
 
-export type TranslateFn = (key: string) => string
+export type TranslateFn = (
+  key: string,
+  options?: Record<string, unknown>,
+) => string
 
 export type PersonExportCellValue = string | number | boolean | null | undefined
 
@@ -141,13 +146,15 @@ export const PERSON_COLUMN_CATALOG: PersonColumnDefinition[] = [
     key: 'birth_date',
     labelKey: 'people.columns.birthDate',
     category: 'demographics',
-    resolve: (ctx) => ctx.person.birthDate?.trim() || '',
+    resolve: (ctx) =>
+      formatDateOnly(ctx.person.birthDate, i18n.language) || '',
   },
   {
     key: 'age',
     labelKey: 'people.columns.age',
     category: 'demographics',
-    resolve: (ctx) => ageFromBirthDate(ctx.person.birthDate ?? undefined),
+    resolve: (ctx, t) =>
+      formatAgeFromBirthDate(ctx.person.birthDate ?? undefined, t) || '',
   },
   {
     key: 'marital_status',

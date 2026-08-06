@@ -19,7 +19,7 @@ import { ROUTES } from '@/constants/routes'
 import { AidDistributionCreateSheet } from '@/features/aid/components/AidDistributionCreateSheet'
 import {
   AID_DISTRIBUTION_STATUSES,
-  AID_DISTRIBUTION_TYPES,
+  aidTypeLabelKey,
 } from '@/features/aid/constants'
 import { useAidDistributions } from '@/hooks/useAidDistributions'
 import type { AidDistributionSummary } from '@/services/aid-distribution.service'
@@ -78,13 +78,7 @@ export function AidDistributionsPage() {
         id: 'type',
         header: t('aid.columns.type'),
         accessorFn: (row) => row.type,
-        cell: ({ row }) => {
-          const labelKey =
-            AID_DISTRIBUTION_TYPES.find(
-              (item) => item.value === row.original.type,
-            )?.labelKey ?? row.original.type
-          return t(labelKey)
-        },
+        cell: ({ row }) => t(aidTypeLabelKey(row.original.type)),
       },
       {
         id: 'familyCount',
@@ -195,10 +189,7 @@ export function AidDistributionsPage() {
               row.status,
               row.distributionDate,
               row.notes,
-              t(
-                AID_DISTRIBUTION_TYPES.find((item) => item.value === row.type)
-                  ?.labelKey ?? row.type,
-              ),
+              t(aidTypeLabelKey(row.type)),
               t(
                 AID_DISTRIBUTION_STATUSES.find(
                   (item) => item.value === row.status,

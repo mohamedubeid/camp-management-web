@@ -11,7 +11,6 @@ import { selectClassName } from '@/components/forms/field-styles'
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -199,11 +198,6 @@ export function PersonEditorSheet({
           <SheetTitle>
             {mode === 'create' ? t('people.new') : t('people.editTitle')}
           </SheetTitle>
-          <SheetDescription>
-            {mode === 'create'
-              ? t('people.addDescription')
-              : t('people.editDescription')}
-          </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-4 p-4">

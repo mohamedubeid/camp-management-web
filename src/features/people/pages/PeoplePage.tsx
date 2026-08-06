@@ -28,7 +28,10 @@ import {
   personDisplayName,
 } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
-import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import {
+  ageFromBirthDate,
+  formatAgeFromBirthDate,
+} from '@/features/families/schemas/household.schema'
 import { PersonEditorSheet } from '@/features/people/components/PersonEditorSheet'
 import { PersonDetailsDialog } from '@/features/people/components/PersonDetailsDialog'
 import { PersonExportSheet } from '@/features/people/components/PersonExportSheet'
@@ -82,6 +85,7 @@ type PersonRow = {
   maritalLabel: string
   maritalValue: MaritalStatus | null
   age: number | null
+  ageLabel: string
   birthDateLabel: string
   diseaseIds: string[]
   disabilityIds: string[]
@@ -214,6 +218,9 @@ export function PeoplePage() {
         maritalLabel,
         maritalValue,
         age,
+        ageLabel:
+          formatAgeFromBirthDate(person.birthDate ?? undefined, t) ||
+          t('common.emDash'),
         birthDateLabel:
           formatDateOnly(person.birthDate, i18n.language) || t('common.emDash'),
         diseaseIds,
@@ -370,11 +377,9 @@ export function PeoplePage() {
         header: t('people.columns.age'),
         accessorFn: (row) => row.age ?? '',
         cell: ({ row }) => (
-          <span className="tabular-nums">
-            {row.original.age ?? dash}
-          </span>
+          <span className="tabular-nums">{row.original.ageLabel}</span>
         ),
-        size: 70,
+        size: 90,
       },
       {
         id: 'maritalStatus',
@@ -591,7 +596,6 @@ export function PeoplePage() {
     <div className="space-y-6 text-start">
       <PageHeader
         title={t('people.pageTitle')}
-        description={t('people.description')}
         actions={
           <>
             <Button

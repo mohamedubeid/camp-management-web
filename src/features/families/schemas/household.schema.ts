@@ -5,9 +5,14 @@ import {
   isValidGazaMobile,
   isValidPalestinianId,
 } from '@/lib/validation/gaza'
+import { toDateInputValue } from '@/lib/utils'
 import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
 const familyRoleSchema = z.enum(['HUSBAND', 'WIFE', 'CHILD', 'SINGLE_WOMAN'])
+
+/** Minimum age (years) required for the single-woman household role. */
+export const SINGLE_WOMAN_MIN_AGE = 40
+
 const genderSchema = z.enum(['MALE', 'FEMALE'])
 const maritalStatusSchema = z.enum([
   'SINGLE',
@@ -207,6 +212,15 @@ export const memberFormSchema = z
             path: ['birthDate'],
             message: 'validation.birthDateMustBePast',
           })
+        } else if (values.familyRole === 'SINGLE_WOMAN') {
+          const age = ageFromBirthDate(birthDate)
+          if (age != null && age < SINGLE_WOMAN_MIN_AGE) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['birthDate'],
+              message: 'validation.singleWomanMinAge',
+            })
+          }
         }
       }
     }
@@ -353,6 +367,7 @@ export function defaultGenderForRole(role: FamilyRole): Gender {
 
 export function defaultMaritalForRole(role: FamilyRole): MaritalStatus {
   if (role === 'HUSBAND' || role === 'WIFE') return 'MARRIED'
+  // CHILD and SINGLE_WOMAN default to single
   return 'SINGLE'
 }
 
@@ -409,14 +424,56 @@ export function createEmptyHousehold(
 }
 
 export function ageFromBirthDate(birthDate: string | undefined): number | null {
-  if (!birthDate?.trim()) return null
-  const born = new Date(birthDate)
-  if (Number.isNaN(born.getTime())) return null
-  const today = new Date()
-  let age = today.getFullYear() - born.getFullYear()
-  const monthDiff = today.getMonth() - born.getMonth()
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < born.getDate())) {
-    age -= 1
+  const parts = agePartsFromBirthDate(birthDate)
+  return parts ? parts.years : null
+}
+
+/** Completed years and months since birth (local calendar). */
+export function agePartsFromBirthDate(
+  birthDate: string | undefined,
+): { years: number; months: number } | null {
+  const dateOnly = toDateInputValue(birthDate)
+  if (!dateOnly) return null
+  const year = Number(dateOnly.slice(0, 4))
+  const month = Number(dateOnly.slice(5, 7))
+  const day = Number(dateOnly.slice(8, 10))
+  const born = new Date(year, month - 1, day)
+  if (
+    born.getFullYear() !== year ||
+    born.getMonth() !== month - 1 ||
+    born.getDate() !== day
+  ) {
+    return null
   }
-  return age < 0 ? null : age
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  let years = today.getFullYear() - born.getFullYear()
+  let months = today.getMonth() - born.getMonth()
+  if (today.getDate() < born.getDate()) {
+    months -= 1
+  }
+  if (months < 0) {
+    years -= 1
+    months += 12
+  }
+  if (years < 0) return null
+  return { years, months }
+}
+
+/** Human-readable age: years, or months when under 1 year. */
+export function formatAgeFromBirthDate(
+  birthDate: string | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null {
+  const parts = agePartsFromBirthDate(birthDate)
+  if (!parts) return null
+  if (parts.years >= 1) {
+    return t('families.details.ageYears', { age: parts.years })
+  }
+  if (parts.months <= 0) {
+    return t('families.details.ageLessThanMonth')
+  }
+  return t('families.details.ageMonths', { age: parts.months })
 }

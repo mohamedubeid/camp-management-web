@@ -33,7 +33,7 @@ import {
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
-import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import { formatAgeFromBirthDate } from '@/features/families/schemas/household.schema'
 import {
   personFourPartName,
   type FamilyReportContext,
@@ -44,6 +44,7 @@ import {
   useDiseases,
   useSpecialConditions,
 } from '@/hooks/useLookups'
+import { formatDateOnly } from '@/lib/utils'
 import { personService } from '@/services/person.service'
 import type { Gender, MaritalStatus, Person } from '@/types/entities'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -144,11 +145,12 @@ function MemberCard({
   disabilityNames: string
   conditionNames: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dash = t('common.emDash')
   const yes = t('common.yes')
   const no = t('common.no')
-  const age = ageFromBirthDate(member.birthDate ?? undefined)
+  const ageLabel = formatAgeFromBirthDate(member.birthDate ?? undefined, t)
+  const birthDateLabel = formatDateOnly(member.birthDate, i18n.language)
   const gLabel = genderLabel(t, member.gender)
   const mLabel = maritalLabel(t, member.maritalStatus)
 
@@ -188,14 +190,10 @@ function MemberCard({
           {member.nationalId?.trim() || <DetailEmpty label={dash} />}
         </DetailItem>
         <DetailItem label={t('people.columns.birthDate')}>
-          {member.birthDate?.trim() || <DetailEmpty label={dash} />}
+          {birthDateLabel || <DetailEmpty label={dash} />}
         </DetailItem>
         <DetailItem label={t('people.columns.age')}>
-          {age != null ? (
-            t('families.details.ageYears', { age })
-          ) : (
-            <DetailEmpty label={dash} />
-          )}
+          {ageLabel || <DetailEmpty label={dash} />}
         </DetailItem>
         <DetailItem label={t('people.columns.occupation')}>
           {member.occupation?.trim() || <DetailEmpty label={dash} />}
@@ -312,7 +310,16 @@ export function FamilyDetailsDialog({
         <DialogHeader>
           <DialogTitle>{headName}</DialogTitle>
           <DialogDescription>
-            {[context.camp?.name, context.section?.name]
+            {[
+              context.camp?.name
+                ? t('families.details.campName', { name: context.camp.name })
+                : null,
+              context.section?.name
+                ? t('families.details.sectionName', {
+                    name: context.section.name,
+                  })
+                : null,
+            ]
               .filter(Boolean)
               .join(' · ') || t('families.detailsTitle')}
           </DialogDescription>

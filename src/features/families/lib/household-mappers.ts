@@ -4,6 +4,7 @@ import {
   type HouseholdFormValues,
   type MemberFormValues,
 } from '@/features/families/schemas/household.schema'
+import { toDateInputValue } from '@/lib/utils'
 import type { PersonInput } from '@/repositories/person.repository'
 import type {
   Family,
@@ -82,7 +83,7 @@ export function toPersonFieldsFromMember(
     grandfatherName: emptyToNull(values.grandfatherName),
     lastName: values.lastName.trim(),
     gender: values.gender,
-    birthDate: emptyToNull(values.birthDate),
+    birthDate: emptyToNull(toDateInputValue(values.birthDate)),
     maritalStatus: maritalStatus as MaritalStatus | null,
     occupation: emptyToNull(values.occupation),
     student: values.student,
@@ -93,7 +94,9 @@ export function toPersonFieldsFromMember(
         : null,
     isBreastfeeding: values.isBreastfeeding,
     isDeceased,
-    dateOfDeath: isDeceased ? emptyToNull(values.dateOfDeath) : null,
+    dateOfDeath: isDeceased
+      ? emptyToNull(toDateInputValue(values.dateOfDeath))
+      : null,
     healthNotes: emptyToNull(values.healthNotes),
     notes: emptyToNull(values.notes),
   }
@@ -154,7 +157,7 @@ export function memberFormFromPerson(
     grandfatherName: person.grandfatherName ?? '',
     lastName: person.lastName,
     gender: person.gender,
-    birthDate: person.birthDate ?? '',
+    birthDate: toDateInputValue(person.birthDate),
     maritalStatus: person.maritalStatus ?? defaultMaritalForRole(person.familyRole),
     occupation: person.occupation ?? '',
     phone: familyContact?.phone ?? '',
@@ -168,7 +171,7 @@ export function memberFormFromPerson(
       person.pregnancyMonth != null ? String(person.pregnancyMonth) : '',
     isBreastfeeding: person.isBreastfeeding,
     isDeceased: person.isDeceased,
-    dateOfDeath: person.dateOfDeath ?? '',
+    dateOfDeath: toDateInputValue(person.dateOfDeath),
     healthNotes: person.healthNotes ?? '',
     notes: person.notes ?? '',
     health: {

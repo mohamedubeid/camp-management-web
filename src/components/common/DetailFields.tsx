@@ -13,8 +13,14 @@ export function DetailSection({
 }) {
   return (
     <section className={cn('space-y-3', className)}>
-      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
+      <h3 className="border-b border-primary/20 pb-1.5 text-sm font-semibold tracking-tight text-foreground">
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="size-1.5 shrink-0 rounded-full bg-primary"
+            aria-hidden
+          />
+          {title}
+        </span>
       </h3>
       {children}
     </section>

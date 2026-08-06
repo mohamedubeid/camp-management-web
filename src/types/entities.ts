@@ -132,7 +132,15 @@ export interface PersonSpecialCondition {
   notes?: string | null
 }
 
-export type AidDistributionType = 'FOOD' | 'NON_FOOD' | 'CASH' | 'OTHER'
+export type AidDistributionType =
+  | 'FOOD'
+  | 'HEALTH'
+  | 'BREAD'
+  | 'MEALS'
+  | 'CASH'
+  | 'OTHER'
+  /** @deprecated Kept for older local records only */
+  | 'NON_FOOD'
 export type AidDistributionStatus = 'DRAFT' | 'OPEN' | 'COMPLETED'
 export type AidEntryStatus =
   | 'PENDING'

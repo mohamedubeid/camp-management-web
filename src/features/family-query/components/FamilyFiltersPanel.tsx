@@ -51,10 +51,12 @@ type FamilyFiltersPanelProps = {
   filters: FamilyFiltersState
   onChange: (next: FamilyFiltersState) => void
   onReset: () => void
-  camps: Camp[]
+  camps?: Camp[]
   sections: Section[]
   governorates: Governorate[]
   cities?: City[]
+  /** When false, hides the camp filter (e.g. single-camp family list). Default true. */
+  showCampFilter?: boolean
   titleKey?: string
   resetKey?: string
   showMoreKey?: string
@@ -65,10 +67,11 @@ export function FamilyFiltersPanel({
   filters,
   onChange,
   onReset,
-  camps,
+  camps = [],
   sections,
   governorates,
   cities = [],
+  showCampFilter = true,
   titleKey = 'reports.filtersTitle',
   resetKey = 'reports.resetFilters',
   showMoreKey = 'reports.filtersShowMore',
@@ -152,20 +155,22 @@ export function FamilyFiltersPanel({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <FilterField label={t('common.camp')}>
-          <select
-            className={filterSelectClassName}
-            value={filters.campId}
-            onChange={(event) => update('campId', event.target.value)}
-          >
-            <option value="">{t('reports.filters.any')}</option>
-            {camps.map((camp) => (
-              <option key={camp.id} value={camp.id}>
-                {camp.name}
-              </option>
-            ))}
-          </select>
-        </FilterField>
+        {showCampFilter ? (
+          <FilterField label={t('common.camp')}>
+            <select
+              className={filterSelectClassName}
+              value={filters.campId}
+              onChange={(event) => update('campId', event.target.value)}
+            >
+              <option value="">{t('reports.filters.any')}</option>
+              {camps.map((camp) => (
+                <option key={camp.id} value={camp.id}>
+                  {camp.name}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+        ) : null}
 
         <FilterField label={t('common.section')}>
           <select
@@ -233,7 +238,7 @@ export function FamilyFiltersPanel({
 
         {expanded ? (
           <>
-            <FilterField label={t('reports.columns.governorate')}>
+            <FilterField label={t('families.fields.originGovernorate')}>
               <select
                 className={filterSelectClassName}
                 value={filters.governorateId}
@@ -250,7 +255,7 @@ export function FamilyFiltersPanel({
               </select>
             </FilterField>
 
-            <FilterField label={t('reports.columns.city')}>
+            <FilterField label={t('families.fields.originCity')}>
               <select
                 className={filterSelectClassName}
                 value={filters.cityId}
