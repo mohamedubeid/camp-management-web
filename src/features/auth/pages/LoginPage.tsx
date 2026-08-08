@@ -19,8 +19,8 @@ export function LoginPage() {
   const needsReauth = useAuthStore((state) => state.needsReauth)
   const login = useAuthStore((state) => state.login)
 
-  const [nationalId, setNationalId] = useState('1234567890')
-  const [password, setPassword] = useState('password')
+  const [nationalId, setNationalId] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
