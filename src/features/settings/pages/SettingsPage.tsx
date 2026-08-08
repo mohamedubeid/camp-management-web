@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useUiStore } from '@/app/store/ui-store'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
 import { CampsManager } from '@/features/settings/components/CampsManager'
 import { GovernorateCityManager } from '@/features/settings/components/GovernorateCityManager'
@@ -65,9 +65,6 @@ export function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm">{t('settings.languageTitle')}</CardTitle>
-          <CardDescription>
-            {t('settings.languageDescription')}
-          </CardDescription>
         </CardHeader>
         <CardContent>
         <div className="flex flex-wrap gap-2">
@@ -117,7 +114,6 @@ export function SettingsPage() {
       {tab === 'diseases' ? (
         <NamedLookupManager
           title={t('settings.lookups.diseasesTitle')}
-          description={t('settings.lookups.diseasesDescription')}
           items={diseases}
           isLoading={diseasesLoading}
           isSaving={mutations.isSaving}
@@ -130,7 +126,6 @@ export function SettingsPage() {
       {tab === 'disabilities' ? (
         <NamedLookupManager
           title={t('settings.lookups.disabilitiesTitle')}
-          description={t('settings.lookups.disabilitiesDescription')}
           items={disabilityTypes}
           isLoading={disabilitiesLoading}
           isSaving={mutations.isSaving}
@@ -143,7 +138,6 @@ export function SettingsPage() {
       {tab === 'conditions' ? (
         <NamedLookupManager
           title={t('settings.lookups.conditionsTitle')}
-          description={t('settings.lookups.conditionsDescription')}
           items={specialConditions}
           isLoading={conditionsLoading}
           isSaving={mutations.isSaving}

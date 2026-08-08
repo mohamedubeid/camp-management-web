@@ -240,7 +240,7 @@
   },
   "reports": {
     "pageTitle": "Reports",
-    "description": "Choose a built-in report, or build a custom one with the columns you want and export — nothing is saved.",
+    "description": "Choose a built-in report, or build a custom one with the columns you want and export.",
     "preset": "Preset",
     "modeBuiltin": "Built-in report",
     "modeCustom": "Custom report",
@@ -795,7 +795,6 @@
     "pageTitle": "Settings",
     "description": "Manage camps, sections, and reference lists used across the app.",
     "languageTitle": "Language",
-    "languageDescription": "Choose the interface language. Layout direction updates automatically.",
     "tabs": {
       "camps": "Camps & sections",
       "locations": "Locations",
@@ -805,11 +804,8 @@
     },
     "lookups": {
       "diseasesTitle": "Diseases",
-      "diseasesDescription": "Link diseases to people from the family page.",
       "disabilitiesTitle": "Disability types",
-      "disabilitiesDescription": "Standard disability categories for person records.",
       "conditionsTitle": "Special conditions",
-      "conditionsDescription": "Vulnerability / special situation tags for people.",
       "newNamePlaceholder": "New name",
       "empty": "No items yet.",
       "deleteDiseaseInUse": "Cannot delete a disease still linked to people.",

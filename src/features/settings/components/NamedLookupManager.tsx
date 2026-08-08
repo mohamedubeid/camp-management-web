@@ -14,7 +14,7 @@ interface NamedItem {
 
 interface NamedLookupManagerProps {
   title: string
-  description: string
+  description?: string
   namePlaceholder?: string
   items: NamedItem[]
   isLoading?: boolean
@@ -95,7 +95,9 @@ export function NamedLookupManager({
     <section className="space-y-4 rounded-xl border border-border bg-card p-4 text-start shadow-xs">
       <div>
         <h2 className="text-sm font-medium">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        {description ? (
+          <p className="text-sm text-muted-foreground">{description}</p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap gap-2">
