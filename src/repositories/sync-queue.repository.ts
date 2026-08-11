@@ -7,11 +7,13 @@ export const syncQueueRepository = {
   },
 
   async listPending(limit = 50): Promise<SyncQueueItem[]> {
-    return db.sync_queue
+    // Sort all pending by createdAt first, then take the oldest `limit`.
+    // Dexie applies .limit() before .sortBy(), which would scramble order.
+    const pending = await db.sync_queue
       .where('status')
       .equals('pending')
-      .limit(limit)
       .sortBy('createdAt')
+    return pending.slice(0, limit)
   },
 
   async updateStatus(
