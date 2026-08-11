@@ -3,6 +3,7 @@ import {
   type FamilyInput,
 } from '@/repositories/family.repository'
 import { personRepository } from '@/repositories/person.repository'
+import { aidDistributionRepository } from '@/repositories/aid-distribution.repository'
 import { personHealthService } from '@/services/person-health.service'
 import type { HouseholdSaveInput } from '@/features/families/lib/household-mappers'
 import type { Family } from '@/types/entities'
@@ -20,6 +21,14 @@ export const familyService = {
   restore: (id: string) => familyRepository.restore(id),
 
   async hardDelete(id: string): Promise<void> {
+    const aidEntries = (
+      await aidDistributionRepository.listAllActiveEntries()
+    ).filter((entry) => entry.familyId === id)
+
+    for (const entry of aidEntries) {
+      await aidDistributionRepository.removeEntry(entry.id)
+    }
+
     const people = await personRepository.listByFamilyIncludingDeleted(id)
     for (const person of people) {
       await personHealthService.replaceLinks(person.id, {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
+import { useLiveQuery } from 'dexie-react-hooks'
 import {
   CheckCheck,
   Download,
@@ -20,6 +21,7 @@ import {
   TableActionButton,
   TableActions,
 } from '@/components/common/TableActions'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -48,12 +50,14 @@ import { useAuthStore } from '@/app/store/auth-store'
 import { useAidDistribution } from '@/hooks/useAidDistributions'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { exportRowsToXlsx } from '@/lib/export/xlsx'
+import { reportService } from '@/services/report.service'
 import type {
   AidDistributionStatus,
   AidDistributionType,
   AidDistributionFamily,
   AidEntryStatus,
 } from '@/types/entities'
+import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 
 type EntryRow = {
   entry: AidDistributionFamily
@@ -62,6 +66,7 @@ type EntryRow = {
   phone: string
   sectionName: string
   familySize: number
+  isArchived: boolean
 }
 
 export function AidDistributionDetailPage() {
@@ -97,9 +102,34 @@ export function AidDistributionDetailPage() {
     return map
   }, [contexts])
 
+  const entryFamilyIdsKey = entries
+    .map((entry) => entry.familyId)
+    .sort()
+    .join(',')
+
+  const archivedContextByFamilyId = useLiveQuery(async () => {
+    const missingIds = [
+      ...new Set(
+        entries
+          .map((entry) => entry.familyId)
+          .filter((familyId) => !contextByFamilyId.has(familyId)),
+      ),
+    ]
+    const map = new Map<string, FamilyReportContext>()
+    await Promise.all(
+      missingIds.map(async (familyId) => {
+        const ctx = await reportService.buildFamilyContextById(familyId)
+        if (ctx) map.set(familyId, ctx)
+      }),
+    )
+    return map
+  }, [entryFamilyIdsKey, contexts])
+
   const rows = useMemo<EntryRow[]>(() => {
     return entries.map((entry) => {
-      const ctx = contextByFamilyId.get(entry.familyId)
+      const ctx =
+        contextByFamilyId.get(entry.familyId) ??
+        archivedContextByFamilyId?.get(entry.familyId)
       return {
         entry,
         headName: ctx?.head ? personDisplayName(ctx.head) : t('common.emDash'),
@@ -107,9 +137,10 @@ export function AidDistributionDetailPage() {
         phone: ctx?.family.phone ?? t('common.emDash'),
         sectionName: ctx?.section?.name ?? t('common.emDash'),
         familySize: ctx?.familySize ?? 0,
+        isArchived: Boolean(ctx?.family.deletedAt),
       }
     })
-  }, [contextByFamilyId, entries, t])
+  }, [archivedContextByFamilyId, contextByFamilyId, entries, t])
 
   const existingFamilyIds = useMemo(
     () => new Set(entries.map((entry) => entry.familyId)),
@@ -294,6 +325,14 @@ export function AidDistributionDetailPage() {
         id: 'headName',
         header: t('aid.columns.headName'),
         accessorFn: (row) => row.headName,
+        cell: ({ row }) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span>{row.original.headName}</span>
+            {row.original.isArchived ? (
+              <Badge variant="warning">{t('archive.badge')}</Badge>
+            ) : null}
+          </div>
+        ),
       },
       {
         id: 'headNationalId',

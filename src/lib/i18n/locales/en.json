@@ -363,6 +363,9 @@
     "saveFailed": "Could not save distribution",
     "deleteFailed": "Could not delete distribution",
     "addFamiliesFailed": "Could not add families",
+    "errors": {
+      "archivedFamilyNotAllowed": "Archived families cannot be added to aid distributions"
+    },
     "confirmDeleteTitle": "Delete distribution?",
     "confirmDeleteDescription": "“{{name}}” and all linked families will be removed.",
     "fields": {
@@ -441,9 +444,11 @@
     "confirmRestoreDescription": "The family will return to the active families list.",
     "confirmHardDelete": "Permanently delete this family and its members? This cannot be undone.",
     "confirmHardDeleteTitle": "Delete permanently?",
-    "confirmHardDeleteDescription": "This family and all of its members will be deleted forever. This cannot be undone.",
+    "confirmHardDeleteDescription": "This family, all of its members, and its aid distribution links will be deleted forever. This cannot be undone.",
     "toastRestored": "Family restored successfully",
     "toastHardDeleted": "Family permanently deleted",
+    "badge": "Archived",
+    "detailsNotFound": "Archived family not found",
     "familyCount_one": "{{count}} archived family",
     "familyCount_other": "{{count}} archived families",
     "columns": {

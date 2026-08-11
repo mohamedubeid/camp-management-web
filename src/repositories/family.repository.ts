@@ -140,7 +140,8 @@ export const familyRepository = {
         entityType: 'families',
         entityId: id,
         operation: 'delete',
-        payload: { id },
+        // force: permanent purge on server (not soft-delete / archive).
+        payload: { id, force: true },
       })
     })
   },

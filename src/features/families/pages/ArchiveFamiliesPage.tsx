@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
-import { ArchiveRestore, Filter, RotateCcw, Trash2 } from 'lucide-react'
+import { ArchiveRestore, Eye, Filter, RotateCcw, Trash2 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -27,10 +28,14 @@ import {
   filterSelectClassName,
 } from '@/components/forms/field-styles'
 import { personDisplayName } from '@/constants/demographics'
+import { ROUTES } from '@/constants/routes'
+import { FamilyDetailsDialog } from '@/features/families/components/FamilyDetailsDialog'
+import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 import { useArchivedFamilies } from '@/hooks/useFamilies'
 import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import { translateMessage } from '@/lib/i18n'
+import { reportService } from '@/services/report.service'
 import type { Family, Person, Section } from '@/types/entities'
 
 type ArchivedFamilyRow = {
@@ -85,6 +90,8 @@ function formatArchivedAt(value: string, locale: string) {
 
 export function ArchiveFamiliesPage() {
   const { t, i18n } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
   const { sections } = useSections()
   const { people } = useAllActivePeople()
   const {
@@ -96,6 +103,27 @@ export function ArchiveFamiliesPage() {
     hardDeleteFamily,
   } = useArchivedFamilies()
   const [filters, setFilters] = useState<ArchiveFilters>(EMPTY_FILTERS)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [detailsContext, setDetailsContext] =
+    useState<FamilyReportContext | null>(null)
+
+  const openDetails = useCallback(async (familyId: string) => {
+    const context = await reportService.buildFamilyContextById(familyId)
+    if (!context || !context.family.deletedAt) {
+      toast.error(t('archive.detailsNotFound'))
+      return
+    }
+    setDetailsContext(context)
+    setDetailsOpen(true)
+  }, [t])
+
+  useEffect(() => {
+    const state = location.state as { openArchivedFamilyId?: string } | null
+    const familyId = state?.openArchivedFamilyId
+    if (!familyId || isLoading) return
+    void openDetails(familyId)
+    navigate(ROUTES.archive, { replace: true, state: null })
+  }, [isLoading, location.state, navigate, openDetails])
 
   const personById = useMemo(
     () => new Map(people.map((person) => [person.id, person])),
@@ -135,6 +163,8 @@ export function ArchiveFamiliesPage() {
       try {
         await restoreFamily(id)
         toast.success(t('archive.toastRestored'))
+        setDetailsOpen(false)
+        setDetailsContext(null)
       } catch {
         // Error surfaced via hook.
       }
@@ -155,6 +185,8 @@ export function ArchiveFamiliesPage() {
       try {
         await hardDeleteFamily(id)
         toast.success(t('archive.toastHardDeleted'))
+        setDetailsOpen(false)
+        setDetailsContext(null)
       } catch {
         // Error surfaced via hook.
       }
@@ -260,6 +292,15 @@ export function ArchiveFamiliesPage() {
           <TableActions>
             <TableActionButton
               type="button"
+              tone="primary"
+              disabled={isSaving}
+              onClick={() => void openDetails(row.original.family.id)}
+            >
+              <Eye className="size-3.5" />
+              {t('families.open')}
+            </TableActionButton>
+            <TableActionButton
+              type="button"
               tone="success"
               disabled={isSaving}
               onClick={() => void handleRestore(row.original.family.id)}
@@ -278,10 +319,10 @@ export function ArchiveFamiliesPage() {
             </TableActionButton>
           </TableActions>
         ),
-        size: 240,
+        size: 320,
       },
     ]
-  }, [handleHardDelete, handleRestore, i18n.language, isSaving, t])
+  }, [handleHardDelete, handleRestore, i18n.language, isSaving, openDetails, t])
 
   return (
     <div className="space-y-6 text-start">
@@ -386,6 +427,25 @@ export function ArchiveFamiliesPage() {
             emptyMessage={t('archive.emptyFiltered')}
             enableSearch={false}
             exportFileName="archived-families"
+          />
+
+          <FamilyDetailsDialog
+            open={detailsOpen}
+            onOpenChange={(open) => {
+              setDetailsOpen(open)
+              if (!open) setDetailsContext(null)
+            }}
+            context={detailsContext}
+            variant="archived"
+            isBusy={isSaving}
+            onRestore={() => {
+              if (!detailsContext) return
+              void handleRestore(detailsContext.family.id)
+            }}
+            onPermanentDelete={() => {
+              if (!detailsContext) return
+              void handleHardDelete(detailsContext.family.id)
+            }}
           />
         </>
       )}

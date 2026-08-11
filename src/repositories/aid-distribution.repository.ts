@@ -148,7 +148,16 @@ export const aidDistributionRepository = {
 
     const existing = await this.listEntries(distributionId)
     const existingFamilyIds = new Set(existing.map((entry) => entry.familyId))
-    const toAdd = familyIds.filter((familyId) => !existingFamilyIds.has(familyId))
+    const toAdd: string[] = []
+
+    for (const familyId of familyIds) {
+      if (existingFamilyIds.has(familyId)) continue
+      const family = await db.families.get(familyId)
+      if (!family || family.deletedAt) {
+        throw new Error('aid.errors.archivedFamilyNotAllowed')
+      }
+      toAdd.push(familyId)
+    }
 
     const created: AidDistributionFamily[] = toAdd.map((familyId) => ({
       id: createId(),

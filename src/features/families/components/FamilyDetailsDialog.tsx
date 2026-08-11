@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Pencil } from 'lucide-react'
+import { ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -53,6 +53,11 @@ type FamilyDetailsDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   context: FamilyReportContext | null
+  /** Active families can edit; archived are read-only with restore/purge. */
+  variant?: 'active' | 'archived'
+  onRestore?: () => void
+  onPermanentDelete?: () => void
+  isBusy?: boolean
 }
 
 function FlagBadge({
@@ -252,11 +257,16 @@ export function FamilyDetailsDialog({
   open,
   onOpenChange,
   context,
+  variant = 'active',
+  onRestore,
+  onPermanentDelete,
+  isBusy = false,
 }: FamilyDetailsDialogProps) {
   const { t } = useTranslation()
   const dash = t('common.emDash')
   const yes = t('common.yes')
   const no = t('common.no')
+  const isArchived = variant === 'archived'
   const { diseases } = useDiseases()
   const { disabilityTypes } = useDisabilityTypes()
   const { specialConditions } = useSpecialConditions()
@@ -324,6 +334,9 @@ export function FamilyDetailsDialog({
               .join(' · ') || t('families.detailsTitle')}
           </DialogDescription>
           <div className="flex flex-wrap gap-1.5 pt-1">
+            {isArchived ? (
+              <Badge variant="warning">{t('archive.badge')}</Badge>
+            ) : null}
             {context.section ? (
               <SectionBadge sectionId={context.section.id}>
                 {context.section.name}
@@ -515,12 +528,35 @@ export function FamilyDetailsDialog({
           >
             {t('common.close')}
           </Button>
-          <Button asChild type="button">
-            <Link to={ROUTES.familyDetail(context.family.id)}>
-              <Pencil data-icon="inline-start" />
-              {t('common.edit')}
-            </Link>
-          </Button>
+          {isArchived ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isBusy}
+                onClick={() => onRestore?.()}
+              >
+                <ArchiveRestore data-icon="inline-start" />
+                {t('archive.restore')}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={isBusy}
+                onClick={() => onPermanentDelete?.()}
+              >
+                <Trash2 data-icon="inline-start" />
+                {t('archive.deletePermanently')}
+              </Button>
+            </>
+          ) : (
+            <Button asChild type="button">
+              <Link to={ROUTES.familyDetail(context.family.id)}>
+                <Pencil data-icon="inline-start" />
+                {t('common.edit')}
+              </Link>
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

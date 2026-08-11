@@ -367,6 +367,9 @@
     "saveFailed": "تعذّر حفظ الكشف",
     "deleteFailed": "تعذّر حذف الكشف",
     "addFamiliesFailed": "تعذّر إضافة العائلات",
+    "errors": {
+      "archivedFamilyNotAllowed": "لا يمكن إضافة العائلات المؤرشفة إلى كشوف المساعدات"
+    },
     "confirmDeleteTitle": "حذف الكشف؟",
     "confirmDeleteDescription": "سيتم حذف «{{name}}» وجميع العائلات المرتبطة به.",
     "fields": {
@@ -445,9 +448,11 @@
     "confirmRestoreDescription": "ستعود العائلة إلى قائمة العائلات النشطة.",
     "confirmHardDelete": "حذف هذه العائلة وأفرادها نهائيًا؟ لا يمكن التراجع عن ذلك.",
     "confirmHardDeleteTitle": "حذف نهائي؟",
-    "confirmHardDeleteDescription": "ستُحذف هذه العائلة وجميع أفرادها نهائيًا. لا يمكن التراجع عن ذلك.",
+    "confirmHardDeleteDescription": "ستُحذف هذه العائلة وجميع أفرادها وروابطها في كشوف المساعدات نهائيًا. لا يمكن التراجع عن ذلك.",
     "toastRestored": "تم استرجاع العائلة بنجاح",
     "toastHardDeleted": "تم حذف العائلة نهائيًا",
+    "badge": "مؤرشفة",
+    "detailsNotFound": "العائلة المؤرشفة غير موجودة",
     "familyCount_zero": "لا عائلات مؤرشفة",
     "familyCount_one": "عائلة مؤرشفة واحدة",
     "familyCount_two": "عائلتان مؤرشفتان",

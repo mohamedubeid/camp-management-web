@@ -63,6 +63,16 @@ export function FamilyDetailPage() {
     )
   }
 
+  if (family.deletedAt) {
+    return (
+      <Navigate
+        to={ROUTES.archive}
+        replace
+        state={{ openArchivedFamilyId: family.id }}
+      />
+    )
+  }
+
   if (!initial) {
     return <p className="text-sm text-muted-foreground">{t('families.loading')}</p>
   }
