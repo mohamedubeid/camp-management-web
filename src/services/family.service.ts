@@ -60,7 +60,8 @@ export const familyService = {
       throw new Error('validation.membersRequired')
     }
 
-    const familyFields: FamilyInput = {
+    // Never clear head here — that used to enqueue a syncable null head.
+    const familyFields = {
       sectionId: input.sectionId,
       phone: input.phone,
       alternatePhone: input.alternatePhone,
@@ -68,18 +69,24 @@ export const familyService = {
       originalCityId: input.originalCityId,
       originalAddressDetails: input.originalAddressDetails,
       notes: input.notes,
-      headPersonId: null,
     }
 
+    const isCreate = !input.familyId
     let family: Family
+
     if (input.familyId) {
       const existing = await familyRepository.getById(input.familyId)
       if (!existing || existing.deletedAt) {
         throw new Error('families.errors.notFoundOrDeleted')
       }
+      // Edit: update contact/section only; keep existing headPersonId.
       family = (await familyRepository.update(input.familyId, familyFields))!
     } else {
-      family = await familyRepository.create(familyFields)
+      // Create: head is unknown until members exist.
+      family = await familyRepository.create({
+        ...familyFields,
+        headPersonId: null,
+      })
     }
 
     const existingPeople = input.familyId
@@ -102,7 +109,7 @@ export const familyService = {
       }
     }
 
-    let headPersonId: string | null = null
+    let firstMemberId: string | null = null
 
     for (let index = 0; index < input.members.length; index += 1) {
       const member = input.members[index]!
@@ -123,13 +130,24 @@ export const familyService = {
       }
 
       if (index === 0) {
-        headPersonId = personId
+        firstMemberId = personId
       }
 
       await personHealthService.replaceLinks(personId, member.health)
     }
 
-    family = (await familyRepository.update(family.id, { headPersonId }))!
+    if (!firstMemberId) {
+      throw new Error('validation.membersRequired')
+    }
+
+    // Create: set head once. Edit: only repair if head is missing.
+    const shouldSetHead = isCreate || !family.headPersonId
+    if (shouldSetHead) {
+      family = (await familyRepository.update(family.id, {
+        headPersonId: firstMemberId,
+      }))!
+    }
+
     return family
   },
 }
