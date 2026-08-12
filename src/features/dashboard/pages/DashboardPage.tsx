@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import {
   Accessibility,
   Baby,
   ClipboardList,
+  HandHelping,
   Heart,
   HeartPulse,
   Home,
@@ -21,6 +22,7 @@ import { Link } from 'react-router-dom'
 import { useAppStore } from '@/app/store/app-store'
 import { useAuthStore } from '@/app/store/auth-store'
 import { EmptyState } from '@/components/common/EmptyState'
+import { filterSelectClassName } from '@/components/forms/field-styles'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants/routes'
@@ -63,6 +65,7 @@ export function DashboardPage() {
 
   const { contexts, isLoading: contextsLoading } = useFamilyReportContexts()
   const { sections, isLoading: sectionsLoading } = useSections()
+  const [sectionId, setSectionId] = useState('')
   const { camps, isLoading: campsLoading } = useCamps()
   const { summaries: aidSummaries, isLoading: aidLoading } =
     useAidDistributions()
@@ -93,6 +96,44 @@ export function DashboardPage() {
   const canSync =
     isOnline && isAuthenticated && hasToken && !needsReauth && !syncPausedForAuth
 
+  const sectionOptions = useMemo(
+    () =>
+      [...sections].sort((a, b) =>
+        a.name.localeCompare(b.name, i18n.language),
+      ),
+    [sections, i18n.language],
+  )
+
+  const statsLabels = useMemo(
+    () => ({
+      unknownSection: t('dashboard.unknownSection'),
+      unknownGovernorate: t('dashboard.unknownGovernorate'),
+      male: t('demographics.genders.male'),
+      female: t('demographics.genders.female'),
+      ageBands: {
+        '0_2': t('dashboard.ageBands.0_2'),
+        '3_5': t('dashboard.ageBands.3_5'),
+        '6_12': t('dashboard.ageBands.6_12'),
+        '13_17': t('dashboard.ageBands.13_17'),
+        '18_59': t('dashboard.ageBands.18_59'),
+        '60_plus': t('dashboard.ageBands.60_plus'),
+      },
+      aidReceived: t('aid.entryStatuses.RECEIVED'),
+      aidPending: t('aid.entryStatuses.PENDING'),
+      aidNotReceived: t('aid.entryStatuses.NOT_RECEIVED'),
+      activityFamilyAdded: t('dashboard.activity.familyAdded'),
+      activityFamilyUpdated: t('dashboard.activity.familyUpdated'),
+      activityAidCreated: t('dashboard.activity.aidCreated'),
+      activityAidReceived: t('dashboard.activity.aidReceived'),
+      activitySync: t('dashboard.activity.sync'),
+      activitySyncPending: t('dashboard.pendingChanges', {
+        count: pendingSyncCount,
+      }),
+      unnamedFamily: t('dashboard.unnamedFamily'),
+    }),
+    [pendingSyncCount, t],
+  )
+
   const stats = useMemo(
     () =>
       computeDashboardStats({
@@ -107,32 +148,7 @@ export function DashboardPage() {
         pendingSyncCount,
         lastSyncAt,
         locale: i18n.language,
-        labels: {
-          unknownSection: t('dashboard.unknownSection'),
-          unknownGovernorate: t('dashboard.unknownGovernorate'),
-          male: t('demographics.genders.male'),
-          female: t('demographics.genders.female'),
-          ageBands: {
-            '0_2': t('dashboard.ageBands.0_2'),
-            '3_5': t('dashboard.ageBands.3_5'),
-            '6_12': t('dashboard.ageBands.6_12'),
-            '13_17': t('dashboard.ageBands.13_17'),
-            '18_59': t('dashboard.ageBands.18_59'),
-            '60_plus': t('dashboard.ageBands.60_plus'),
-          },
-          aidReceived: t('aid.entryStatuses.RECEIVED'),
-          aidPending: t('aid.entryStatuses.PENDING'),
-          aidNotReceived: t('aid.entryStatuses.NOT_RECEIVED'),
-          activityFamilyAdded: t('dashboard.activity.familyAdded'),
-          activityFamilyUpdated: t('dashboard.activity.familyUpdated'),
-          activityAidCreated: t('dashboard.activity.aidCreated'),
-          activityAidReceived: t('dashboard.activity.aidReceived'),
-          activitySync: t('dashboard.activity.sync'),
-          activitySyncPending: t('dashboard.pendingChanges', {
-            count: pendingSyncCount,
-          }),
-          unnamedFamily: t('dashboard.unnamedFamily'),
-        },
+        labels: statsLabels,
       }),
     [
       contexts,
@@ -146,9 +162,42 @@ export function DashboardPage() {
       pendingSyncCount,
       lastSyncAt,
       i18n.language,
-      t,
+      statsLabels,
     ],
   )
+
+  const quickStats = useMemo(() => {
+    if (!sectionId) return stats
+    return computeDashboardStats({
+      contexts: contexts.filter((ctx) => ctx.family.sectionId === sectionId),
+      sections: sections.filter((section) => section.id === sectionId),
+      camps,
+      aidSummaries,
+      diseases,
+      disabilityTypes,
+      diseaseIdsByPerson,
+      disabilityIdsByPerson,
+      pendingSyncCount,
+      lastSyncAt,
+      locale: i18n.language,
+      labels: statsLabels,
+    })
+  }, [
+    sectionId,
+    stats,
+    contexts,
+    sections,
+    camps,
+    aidSummaries,
+    diseases,
+    disabilityTypes,
+    diseaseIdsByPerson,
+    disabilityIdsByPerson,
+    pendingSyncCount,
+    lastSyncAt,
+    i18n.language,
+    statsLabels,
+  ])
 
   const isEmpty = !isLoading && stats.totalFamilies === 0
 
@@ -196,18 +245,33 @@ export function DashboardPage() {
           <DashboardSection
             title={t('dashboard.sections.quickStats')}
             description={t('dashboard.sections.quickStatsHint')}
+            action={
+              <select
+                className={cn(filterSelectClassName, 'min-w-44 max-w-56')}
+                value={sectionId}
+                aria-label={t('dashboard.filterSection')}
+                onChange={(event) => setSectionId(event.target.value)}
+              >
+                <option value="">{t('families.allSections')}</option>
+                {sectionOptions.map((section) => (
+                  <option key={section.id} value={section.id}>
+                    {section.name}
+                  </option>
+                ))}
+              </select>
+            }
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <StatisticCard
                 title={t('dashboard.statFamilies')}
-                value={stats.totalFamilies}
+                value={quickStats.totalFamilies}
                 icon={Home}
                 description={t('dashboard.statFamiliesHint')}
                 style={{ animationDelay: '40ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statPeople')}
-                value={stats.totalPeople}
+                value={quickStats.totalPeople}
                 icon={Users}
                 description={t('dashboard.statPeopleHint')}
                 iconClassName="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
@@ -215,7 +279,7 @@ export function DashboardPage() {
               />
               <StatisticCard
                 title={t('dashboard.statSections')}
-                value={stats.totalSections}
+                value={quickStats.totalSections}
                 icon={MapPin}
                 description={t('dashboard.statSectionsHint')}
                 iconClassName="bg-sky-500/10 text-sky-700 dark:text-sky-300"
@@ -223,7 +287,7 @@ export function DashboardPage() {
               />
               <StatisticCard
                 title={t('dashboard.statAid')}
-                value={stats.totalAidDistributions}
+                value={quickStats.totalAidDistributions}
                 icon={Package}
                 description={t('dashboard.statAidHint')}
                 iconClassName="bg-amber-500/10 text-amber-800 dark:text-amber-300"
@@ -234,36 +298,36 @@ export function DashboardPage() {
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <StatisticCard
                 title={t('dashboard.statMales')}
-                value={stats.males}
+                value={quickStats.males}
                 icon={UserRound}
-                percentage={stats.percentages.males}
+                percentage={quickStats.percentages.males}
                 description={t('dashboard.ofPopulation')}
                 iconClassName="bg-primary/10 text-primary"
                 style={{ animationDelay: '200ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statFemales')}
-                value={stats.females}
+                value={quickStats.females}
                 icon={Venus}
-                percentage={stats.percentages.females}
+                percentage={quickStats.percentages.females}
                 description={t('dashboard.ofPopulation')}
                 iconClassName="bg-rose-500/10 text-rose-700 dark:text-rose-300"
                 style={{ animationDelay: '240ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statChildren')}
-                value={stats.children}
+                value={quickStats.children}
                 icon={Baby}
-                percentage={stats.percentages.children}
+                percentage={quickStats.percentages.children}
                 description={t('dashboard.statChildrenHint')}
                 iconClassName="bg-sky-500/10 text-sky-700 dark:text-sky-300"
                 style={{ animationDelay: '280ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statElderly')}
-                value={stats.elderly}
+                value={quickStats.elderly}
                 icon={Heart}
-                percentage={stats.percentages.elderly}
+                percentage={quickStats.percentages.elderly}
                 description={t('dashboard.statElderlyHint')}
                 iconClassName="bg-violet-500/10 text-violet-700 dark:text-violet-300"
                 style={{ animationDelay: '320ms' }}
@@ -272,37 +336,46 @@ export function DashboardPage() {
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <StatisticCard
+                title={t('dashboard.statSingleFamilyProvider')}
+                value={quickStats.singleFamilyProviders}
+                icon={HandHelping}
+                percentage={quickStats.percentages.singleFamilyProviders}
+                description={t('dashboard.ofFamilies')}
+                iconClassName="bg-cyan-500/10 text-cyan-700 dark:text-cyan-300"
+                style={{ animationDelay: '340ms' }}
+              />
+              <StatisticCard
                 title={t('dashboard.statPregnant')}
-                value={stats.pregnant}
+                value={quickStats.pregnant}
                 icon={Baby}
-                percentage={stats.percentages.pregnant}
+                percentage={quickStats.percentages.pregnant}
                 description={t('dashboard.ofFemales')}
                 iconClassName="bg-rose-500/10 text-rose-700 dark:text-rose-300"
                 style={{ animationDelay: '360ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statBreastfeeding')}
-                value={stats.breastfeeding}
+                value={quickStats.breastfeeding}
                 icon={Heart}
-                percentage={stats.percentages.breastfeeding}
+                percentage={quickStats.percentages.breastfeeding}
                 description={t('dashboard.ofFemales')}
                 iconClassName="bg-pink-500/10 text-pink-700 dark:text-pink-300"
                 style={{ animationDelay: '400ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statDisability')}
-                value={stats.withDisability}
+                value={quickStats.withDisability}
                 icon={Accessibility}
-                percentage={stats.percentages.withDisability}
+                percentage={quickStats.percentages.withDisability}
                 description={t('dashboard.ofPopulation')}
                 iconClassName="bg-amber-500/10 text-amber-800 dark:text-amber-300"
                 style={{ animationDelay: '440ms' }}
               />
               <StatisticCard
                 title={t('dashboard.statChronic')}
-                value={stats.withChronicDisease}
+                value={quickStats.withChronicDisease}
                 icon={HeartPulse}
-                percentage={stats.percentages.withChronicDisease}
+                percentage={quickStats.percentages.withChronicDisease}
                 description={t('dashboard.ofPopulation')}
                 iconClassName="bg-red-500/10 text-red-700 dark:text-red-300"
                 style={{ animationDelay: '480ms' }}

@@ -49,6 +49,7 @@ export type DashboardStats = {
   elderly: number
   pregnant: number
   breastfeeding: number
+  singleFamilyProviders: number
   withDisability: number
   withChronicDisease: number
   campName: string | null
@@ -80,6 +81,7 @@ export type DashboardStats = {
     elderly: number
     pregnant: number
     breastfeeding: number
+    singleFamilyProviders: number
     withDisability: number
     withChronicDisease: number
   }
@@ -194,6 +196,7 @@ export function computeDashboardStats(
   let elderly = 0
   let pregnant = 0
   let breastfeeding = 0
+  let singleFamilyProviders = 0
   let withDisability = 0
   let withChronicDisease = 0
   let childrenUnder5 = 0
@@ -273,6 +276,9 @@ export function computeDashboardStats(
 
       if (person.isPregnant) pregnant += 1
       if (person.isBreastfeeding) breastfeeding += 1
+      if (person.familyRole === 'SINGLE_FAMILY_PROVIDER') {
+        singleFamilyProviders += 1
+      }
       if (person.maritalStatus === 'WIDOWED') widows += 1
 
       const diseaseIds = diseaseIdsByPerson.get(person.id)
@@ -443,6 +449,7 @@ export function computeDashboardStats(
     elderly,
     pregnant,
     breastfeeding,
+    singleFamilyProviders,
     withDisability,
     withChronicDisease,
     campName,
@@ -501,6 +508,7 @@ export function computeDashboardStats(
       elderly: pct(elderly, totalPeople),
       pregnant: pct(pregnant, females),
       breastfeeding: pct(breastfeeding, females),
+      singleFamilyProviders: pct(singleFamilyProviders, contexts.length),
       withDisability: pct(withDisability, totalPeople),
       withChronicDisease: pct(withChronicDisease, totalPeople),
     },
