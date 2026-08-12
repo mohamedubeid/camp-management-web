@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/common/EmptyState'
 import { Card, CardContent } from '@/components/ui/card'
 import type { ActivityItem } from '@/features/dashboard/lib/compute-dashboard-stats'
-import { cn } from '@/lib/utils'
+import { cn, formatDateTime } from '@/lib/utils'
 
 const ICONS: Record<ActivityItem['type'], LucideIcon> = {
   family_added: Home,
@@ -35,14 +35,7 @@ interface ActivityTimelineProps {
 }
 
 function formatActivityTime(iso: string, locale: string): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleString(locale, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatDateTime(iso, locale)
 }
 
 export function ActivityTimeline({ items, className }: ActivityTimelineProps) {

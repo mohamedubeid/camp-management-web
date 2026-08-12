@@ -202,7 +202,8 @@ export const PERSON_COLUMN_CATALOG: PersonColumnDefinition[] = [
     key: 'date_of_death',
     labelKey: 'people.fields.dateOfDeath',
     category: 'health',
-    resolve: (ctx) => ctx.person.dateOfDeath?.trim() || '',
+    resolve: (ctx) =>
+      formatDateOnly(ctx.person.dateOfDeath, i18n.language) || '',
   },
   {
     key: 'diseases',

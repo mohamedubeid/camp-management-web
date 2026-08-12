@@ -226,7 +226,9 @@ function MemberCard({
         </DetailItem>
         {member.isDeceased ? (
           <DetailItem label={t('people.fields.dateOfDeath')}>
-            {member.dateOfDeath?.trim() || <DetailEmpty label={dash} />}
+          {formatDateOnly(member.dateOfDeath, i18n.language) || (
+            <DetailEmpty label={dash} />
+          )}
           </DetailItem>
         ) : null}
         <DetailItem label={t('people.columns.diseases')} fullWidth>

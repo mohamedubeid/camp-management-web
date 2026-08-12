@@ -19,7 +19,8 @@ export function isRtl(locale: Locale): boolean {
 
 export function applyDocumentLocale(locale: Locale): void {
   const root = document.documentElement
-  root.lang = locale
+  // `-u-ca-gregory` keeps native date pickers and Intl off Hijri/Islamic.
+  root.lang = locale === 'ar' ? 'ar-u-ca-gregory' : 'en-u-ca-gregory'
   root.dir = isRtl(locale) ? 'rtl' : 'ltr'
 }
 

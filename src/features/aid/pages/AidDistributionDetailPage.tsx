@@ -33,6 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { DateInput } from '@/components/forms/DateInput'
 import {
   fieldClassName,
   filterSelectClassName,
@@ -50,6 +51,7 @@ import { useAuthStore } from '@/app/store/auth-store'
 import { useAidDistribution } from '@/hooks/useAidDistributions'
 import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { exportRowsToXlsx } from '@/lib/export/xlsx'
+import { formatDateOnly, formatDateTime } from '@/lib/utils'
 import { reportService } from '@/services/report.service'
 import type {
   AidDistributionStatus,
@@ -70,7 +72,7 @@ type EntryRow = {
 }
 
 export function AidDistributionDetailPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { distributionId } = useParams<{ distributionId: string }>()
   const session = useAuthStore((state) => state.session)
@@ -385,9 +387,8 @@ export function AidDistributionDetailPage() {
         id: 'receivedAt',
         header: t('aid.columns.receivedAt'),
         cell: ({ row }) =>
-          row.original.entry.receivedAt
-            ?.slice(0, 16)
-            .replace('T', ' ') || t('common.emDash'),
+          formatDateTime(row.original.entry.receivedAt, i18n.language) ||
+          t('common.emDash'),
       },
       {
         id: 'notes',
@@ -436,6 +437,7 @@ export function AidDistributionDetailPage() {
       selected,
       someSelected,
       t,
+      i18n.language,
       updateEntryNotes,
     ],
   )
@@ -501,7 +503,12 @@ export function AidDistributionDetailPage() {
             {distribution.distributionDate ? (
               <>
                 <span aria-hidden>·</span>
-                <span>{distribution.distributionDate.slice(0, 10)}</span>
+                <span>
+                  {formatDateOnly(
+                    distribution.distributionDate,
+                    i18n.language,
+                  )}
+                </span>
               </>
             ) : null}
           </div>
@@ -588,9 +595,7 @@ export function AidDistributionDetailPage() {
             </div>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t('aid.fields.date')}</span>
-              <input
-                type="date"
-                className={fieldClassName}
+              <DateInput
                 value={distributionDate}
                 onChange={(event) => setDistributionDate(event.target.value)}
               />
@@ -629,7 +634,7 @@ export function AidDistributionDetailPage() {
         <p>
           {typeLabel} · {statusLabel}
           {distribution.distributionDate
-            ? ` · ${distribution.distributionDate.slice(0, 10)}`
+            ? ` · ${formatDateOnly(distribution.distributionDate, i18n.language)}`
             : ''}
         </p>
         {distribution.notes ? <p>{distribution.notes}</p> : null}
@@ -683,7 +688,7 @@ export function AidDistributionDetailPage() {
                   )}
                 </td>
                 <td className="border border-black p-1">
-                  {row.entry.receivedAt?.slice(0, 10) ?? ''}
+                  {formatDateTime(row.entry.receivedAt, i18n.language)}
                 </td>
                 <td className="border border-black p-1">&nbsp;</td>
                 <td className="border border-black p-1">

@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
+import { cn, formatGregorianDate } from '@/lib/utils'
 
 interface DashboardWelcomeProps {
   campName: string | null
@@ -34,12 +34,7 @@ export function DashboardWelcome({
     const now = new Date()
     return {
       greeting: t(greetingKey(now.getHours())),
-      dateLabel: now.toLocaleDateString(i18n.language, {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      }),
+      dateLabel: formatGregorianDate(now, i18n.language, { weekday: 'long' }),
     }
   }, [t, i18n.language])
 

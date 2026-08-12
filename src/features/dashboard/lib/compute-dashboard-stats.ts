@@ -3,6 +3,7 @@ import {
   personFourPartName,
   type FamilyReportContext,
 } from '@/features/reports/lib/family-column-catalog'
+import { formatMonthYear } from '@/lib/utils/dates'
 import type { AidDistributionSummary } from '@/services/aid-distribution.service'
 import type {
   Camp,
@@ -111,12 +112,7 @@ function monthKey(iso: string): string | null {
 }
 
 function formatMonthLabel(key: string, locale: string): string {
-  const [y, m] = key.split('-').map(Number)
-  if (!y || !m) return key
-  return new Date(y, m - 1, 1).toLocaleDateString(locale, {
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatMonthYear(key, locale) || key
 }
 
 function topN(map: Map<string, { label: string; value: number }>, n: number) {

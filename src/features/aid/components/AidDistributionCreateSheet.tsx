@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { useUiStore } from '@/app/store/ui-store'
 import { Button } from '@/components/ui/button'
+import { DateInput } from '@/components/forms/DateInput'
 import {
   fieldClassName,
   filterSelectClassName,
@@ -47,14 +48,18 @@ export function AidDistributionCreateSheet({
   const [distributionDate, setDistributionDate] = useState('')
   const [notes, setNotes] = useState('')
 
-  useEffect(() => {
-    if (!open) return
+  function resetForm() {
     setName('')
     setType('FOOD')
     setStatus('OPEN')
     setDistributionDate('')
     setNotes('')
-  }, [open])
+  }
+
+  function handleOpenChange(next: boolean) {
+    if (!next) resetForm()
+    onOpenChange(next)
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -72,7 +77,7 @@ export function AidDistributionCreateSheet({
         notes: notes.trim() || null,
       })
       toast.success(t('common.toast.created'))
-      onOpenChange(false)
+      handleOpenChange(false)
       navigate(ROUTES.aidDetail(row.id))
     } catch {
       toast.error(t('aid.saveFailed'))
@@ -80,7 +85,7 @@ export function AidDistributionCreateSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side={locale === 'ar' ? 'left' : 'right'}
         className="flex w-full flex-col gap-0 p-0 sm:max-w-md"
@@ -150,9 +155,7 @@ export function AidDistributionCreateSheet({
 
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t('aid.fields.date')}</span>
-              <input
-                type="date"
-                className={fieldClassName}
+              <DateInput
                 value={distributionDate}
                 onChange={(event) => setDistributionDate(event.target.value)}
               />
@@ -173,7 +176,7 @@ export function AidDistributionCreateSheet({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
             >
               {t('common.cancel')}
             </Button>

@@ -22,6 +22,7 @@ import {
   aidTypeLabelKey,
 } from '@/features/aid/constants'
 import { useAidDistributions } from '@/hooks/useAidDistributions'
+import { formatDateOnly } from '@/lib/utils'
 import type { AidDistributionSummary } from '@/services/aid-distribution.service'
 
 function statusBadgeVariant(
@@ -38,7 +39,7 @@ function statusBadgeVariant(
 }
 
 export function AidDistributionsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { summaries, isLoading, softDelete } = useAidDistributions()
   const [createOpen, setCreateOpen] = useState(false)
 
@@ -111,7 +112,8 @@ export function AidDistributionsPage() {
         header: t('aid.columns.date'),
         accessorFn: (row) => row.distributionDate ?? '',
         cell: ({ row }) =>
-          row.original.distributionDate?.slice(0, 10) || t('common.emDash'),
+          formatDateOnly(row.original.distributionDate, i18n.language) ||
+          t('common.emDash'),
       },
       {
         id: 'actions',
@@ -138,7 +140,7 @@ export function AidDistributionsPage() {
         ),
       },
     ],
-    [t],
+    [t, i18n.language],
   )
 
   return (

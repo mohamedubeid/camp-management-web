@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 
 import { IdMultiSelect } from '@/components/forms/IdMultiSelect'
 import { FieldLabel, RequiredFieldsNote } from '@/components/forms/FieldLabel'
+import { DateInput } from '@/components/forms/DateInput'
 import { Button } from '@/components/ui/button'
 import {
   fieldClassName,
@@ -37,7 +38,7 @@ import {
   useSpecialConditions,
 } from '@/hooks/useLookups'
 import { translateMessage } from '@/lib/i18n'
-import { cn, toDateInputValue } from '@/lib/utils'
+import { cn, toDateInputValue, todayDateInputValue } from '@/lib/utils'
 import type { FamilyRole, Gender } from '@/types/entities'
 
 function fieldPath(prefix: string, name: string) {
@@ -391,17 +392,8 @@ export function HouseholdMemberFields({
         </label>
         <label className="block space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.birthDate')}</FieldLabel>
-          <input
-            type="date"
-            className={fieldClassName}
-            max={(() => {
-              const d = new Date()
-              d.setDate(d.getDate() - 1)
-              const y = d.getFullYear()
-              const m = String(d.getMonth() + 1).padStart(2, '0')
-              const day = String(d.getDate()).padStart(2, '0')
-              return `${y}-${m}-${day}`
-            })()}
+          <DateInput
+            max={todayDateInputValue(-1)}
             {...register(p('birthDate'))}
             value={toDateInputValue(birthDate)}
             onChange={(event) => {
@@ -775,9 +767,7 @@ export function HouseholdMemberFields({
       {!isHead && isDeceased ? (
         <label className="block max-w-xs space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.dateOfDeath')}</FieldLabel>
-          <input
-            type="date"
-            className={fieldClassName}
+          <DateInput
             {...register(p('dateOfDeath'))}
             value={toDateInputValue(dateOfDeath)}
             onChange={(event) => {

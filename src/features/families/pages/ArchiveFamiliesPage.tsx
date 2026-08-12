@@ -35,6 +35,7 @@ import { useArchivedFamilies } from '@/hooks/useFamilies'
 import { useAllActivePeople } from '@/hooks/usePeople'
 import { useSections } from '@/hooks/useSections'
 import { translateMessage } from '@/lib/i18n'
+import { formatDateTime } from '@/lib/utils'
 import { reportService } from '@/services/report.service'
 import type { Family, Person, Section } from '@/types/entities'
 
@@ -77,15 +78,6 @@ function FilterField({
 function includesText(value: string | null | undefined, query: string) {
   if (!query.trim()) return true
   return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
-}
-
-function formatArchivedAt(value: string, locale: string) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
 }
 
 export function ArchiveFamiliesPage() {
@@ -278,7 +270,7 @@ export function ArchiveFamiliesPage() {
         accessorFn: (row) => row.archivedAt,
         cell: ({ row }) =>
           row.original.archivedAt
-            ? formatArchivedAt(row.original.archivedAt, i18n.language)
+            ? formatDateTime(row.original.archivedAt, i18n.language)
             : t('common.emDash'),
         size: 170,
       },

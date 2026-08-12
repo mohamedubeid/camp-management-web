@@ -503,7 +503,7 @@ export function ageFromBirthDate(birthDate: string | undefined): number | null {
   return parts ? parts.years : null
 }
 
-/** Completed years and months since birth (local calendar). */
+/** Completed years and months since birth (Gregorian). */
 export function agePartsFromBirthDate(
   birthDate: string | undefined,
 ): { years: number; months: number } | null {
