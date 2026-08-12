@@ -8,6 +8,10 @@ export const FAMILY_ROLE_OPTIONS: {
   { value: 'WIFE', labelKey: 'demographics.roles.wife' },
   { value: 'CHILD', labelKey: 'demographics.roles.child' },
   { value: 'SINGLE_WOMAN', labelKey: 'demographics.roles.singleWoman' },
+  {
+    value: 'SINGLE_FAMILY_PROVIDER',
+    labelKey: 'demographics.roles.singleFamilyProvider',
+  },
 ]
 
 export const GENDER_OPTIONS: { value: Gender; labelKey: string }[] = [

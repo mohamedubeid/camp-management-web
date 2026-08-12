@@ -23,6 +23,7 @@ import {
 } from '@/constants/demographics'
 import { FIELD_LIMITS } from '@/constants/field-limits'
 import {
+  canHavePregnancy,
   defaultGenderForRole,
   defaultMaritalForRole,
   formatAgeFromBirthDate,
@@ -37,7 +38,7 @@ import {
 } from '@/hooks/useLookups'
 import { translateMessage } from '@/lib/i18n'
 import { cn, toDateInputValue } from '@/lib/utils'
-import type { FamilyRole } from '@/types/entities'
+import type { FamilyRole, Gender } from '@/types/entities'
 
 function fieldPath(prefix: string, name: string) {
   return prefix ? `${prefix}.${name}` : name
@@ -73,6 +74,8 @@ export function HouseholdMemberFields({
   const p = (name: string) => fieldPath(namePrefix, name)
 
   const familyRole = useWatch({ control, name: p('familyRole') }) as FamilyRole
+  const gender = useWatch({ control, name: p('gender') }) as Gender
+  const isPregnant = useWatch({ control, name: p('isPregnant') }) as boolean
   const maritalStatus = useWatch({
     control,
     name: p('maritalStatus'),
@@ -91,7 +94,6 @@ export function HouseholdMemberFields({
     control,
     name: p('originalCityId'),
   }) as string
-  const isPregnant = useWatch({ control, name: p('isPregnant') }) as boolean
   const isDeceased = useWatch({ control, name: p('isDeceased') }) as boolean
   const hasDiseases = useWatch({
     control,
@@ -121,7 +123,7 @@ export function HouseholdMemberFields({
   const { disabilityTypes } = useDisabilityTypes()
   const { specialConditions } = useSpecialConditions()
 
-  const isWife = familyRole === 'WIFE'
+  const showPregnancy = canHavePregnancy(familyRole, gender)
   const ageLabel = formatAgeFromBirthDate(birthDate, t)
   const liveName = [firstName, fatherName, lastName]
     .map((part) => part?.trim())
@@ -156,11 +158,15 @@ export function HouseholdMemberFields({
   }
 
   function applyRoleDefaults(role: FamilyRole) {
-    setValue(p('gender'), defaultGenderForRole(role), { shouldValidate: true })
+    const nextGender = defaultGenderForRole(role)
+    if (nextGender) {
+      setValue(p('gender'), nextGender, { shouldValidate: true })
+    }
     setValue(p('maritalStatus'), defaultMaritalForRole(role), {
       shouldValidate: true,
     })
-    if (role !== 'WIFE') {
+    const effectiveGender = nextGender ?? gender
+    if (!canHavePregnancy(role, effectiveGender)) {
       clearPregnancyFields()
     }
   }
@@ -250,6 +256,11 @@ export function HouseholdMemberFields({
               </option>
             ))}
           </select>
+          {memberErrors?.familyRole ? (
+            <p className="text-sm text-destructive">
+              {translateMessage(t, memberErrors.familyRole.message)}
+            </p>
+          ) : null}
         </label>
 
         <label className="block space-y-1.5 text-sm">
@@ -258,7 +269,12 @@ export function HouseholdMemberFields({
             className={selectClassName}
             {...register(p('gender'), {
               onChange: (event) => {
-                if (event.target.value !== 'FEMALE' || familyRole !== 'WIFE') {
+                if (
+                  !canHavePregnancy(
+                    familyRole,
+                    event.target.value as Gender,
+                  )
+                ) {
                   clearPregnancyFields()
                 }
               },
@@ -697,9 +713,9 @@ export function HouseholdMemberFields({
         </label>
       </div>
 
-      {(isWife || !isHead) ? (
+      {(showPregnancy || !isHead) ? (
         <div className="flex flex-wrap gap-4 text-sm">
-          {isWife ? (
+          {showPregnancy ? (
             <>
               <label className="flex items-center gap-2">
                 <input
@@ -732,7 +748,7 @@ export function HouseholdMemberFields({
         </div>
       ) : null}
 
-      {isPregnant && isWife ? (
+      {isPregnant && showPregnancy ? (
         <label className="block max-w-xs space-y-1.5 text-sm">
           <FieldLabel required>{t('people.fields.pregnancyMonth')}</FieldLabel>
           <input

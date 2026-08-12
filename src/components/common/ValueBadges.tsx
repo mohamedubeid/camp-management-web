@@ -22,6 +22,8 @@ export const ROLE_BADGE_CLASS: Record<FamilyRole, string> = {
     'border-transparent bg-teal-500/12 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
   SINGLE_WOMAN:
     'border-transparent bg-violet-500/12 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300',
+  SINGLE_FAMILY_PROVIDER:
+    'border-transparent bg-cyan-500/12 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300',
 }
 
 export const MARITAL_BADGE_CLASS: Record<MaritalStatus, string> = {

@@ -480,7 +480,8 @@
       "husband": "زوج",
       "wife": "زوجة",
       "child": "ابن",
-      "singleWoman": "امرأة عزباء"
+      "singleWoman": "امرأة عزباء",
+      "singleFamilyProvider": "أعزب معيل لأسرته"
     },
     "genders": {
       "male": "ذكر",
@@ -510,8 +511,9 @@
     "nationalIdUnique": "رقم الهوية مستخدم لشخص آخر",
     "pregnancyFemaleOnly": "الحمل ينطبق على الإناث فقط",
     "breastfeedingFemaleOnly": "الرضاعة تنطبق على الإناث فقط",
-    "pregnancyWifeOnly": "الحمل ينطبق على دور الزوجة فقط",
-    "breastfeedingWifeOnly": "الرضاعة تنطبق على دور الزوجة فقط",
+    "pregnancyWifeOnly": "الحمل ينطبق على دور الزوجة أو الأعزب المعيل لأسرته فقط",
+    "breastfeedingWifeOnly": "الرضاعة تنطبق على دور الزوجة أو الأعزب المعيل لأسرته فقط",
+    "singleFamilyProviderUnique": "لا يمكن أن يكون في الأسرة أكثر من أعزب معيل لأسرته واحد",
     "pregnancyMonth": "أدخل شهر الحمل بين 1 و 9",
     "dateOfDeathRequired": "تاريخ الوفاة مطلوب عند تحديد متوفى",
     "campNameRequired": "اسم المخيم مطلوب",

@@ -13,7 +13,12 @@ export type EntityInput<T extends SyncMeta & { id: string }> = Omit<
   'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'syncStatus'
 >
 
-export type FamilyRole = 'HUSBAND' | 'WIFE' | 'CHILD' | 'SINGLE_WOMAN'
+export type FamilyRole =
+  | 'HUSBAND'
+  | 'WIFE'
+  | 'CHILD'
+  | 'SINGLE_WOMAN'
+  | 'SINGLE_FAMILY_PROVIDER'
 export type Gender = 'MALE' | 'FEMALE'
 export type MaritalStatus =
   | 'SINGLE'

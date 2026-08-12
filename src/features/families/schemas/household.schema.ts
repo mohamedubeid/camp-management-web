@@ -8,7 +8,13 @@ import {
 import { toDateInputValue } from '@/lib/utils'
 import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
-const familyRoleSchema = z.enum(['HUSBAND', 'WIFE', 'CHILD', 'SINGLE_WOMAN'])
+const familyRoleSchema = z.enum([
+  'HUSBAND',
+  'WIFE',
+  'CHILD',
+  'SINGLE_WOMAN',
+  'SINGLE_FAMILY_PROVIDER',
+])
 
 /** Minimum age (years) required for the single-woman household role. */
 export const SINGLE_WOMAN_MIN_AGE = 40
@@ -153,23 +159,39 @@ export const memberFormSchema = z
       })
     }
 
-    if (values.isPregnant && values.familyRole !== 'WIFE') {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['isPregnant'],
-        message: 'validation.pregnancyWifeOnly',
-      })
+    if (values.isPregnant) {
+      if (values.gender !== 'FEMALE') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isPregnant'],
+          message: 'validation.pregnancyFemaleOnly',
+        })
+      } else if (!canHavePregnancy(values.familyRole, values.gender)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isPregnant'],
+          message: 'validation.pregnancyWifeOnly',
+        })
+      }
     }
 
-    if (values.isBreastfeeding && values.familyRole !== 'WIFE') {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['isBreastfeeding'],
-        message: 'validation.breastfeedingWifeOnly',
-      })
+    if (values.isBreastfeeding) {
+      if (values.gender !== 'FEMALE') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isBreastfeeding'],
+          message: 'validation.breastfeedingFemaleOnly',
+        })
+      } else if (!canHavePregnancy(values.familyRole, values.gender)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['isBreastfeeding'],
+          message: 'validation.breastfeedingWifeOnly',
+        })
+      }
     }
 
-    if (values.isPregnant && values.familyRole === 'WIFE') {
+    if (values.isPregnant && canHavePregnancy(values.familyRole, values.gender)) {
       const month = Number(values.pregnancyMonth)
       if (
         !values.pregnancyMonth ||
@@ -321,6 +343,21 @@ export function createHouseholdFormSchema(
   return householdFormObjectSchema.superRefine((values, ctx) => {
     refineHouseholdHead(values, ctx)
 
+    const providerIndexes = values.members
+      .map((member, index) =>
+        member.familyRole === 'SINGLE_FAMILY_PROVIDER' ? index : -1,
+      )
+      .filter((index) => index >= 0)
+    if (providerIndexes.length > 1) {
+      for (const index of providerIndexes.slice(1)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['members', index, 'familyRole'],
+          message: 'validation.singleFamilyProviderUnique',
+        })
+      }
+    }
+
     const ownedIds =
       typeof existingByNationalId === 'function'
         ? existingByNationalId()
@@ -359,16 +396,43 @@ export const householdFormSchema = createHouseholdFormSchema()
 
 export type HouseholdFormValues = z.infer<typeof householdFormObjectSchema>
 
-export function defaultGenderForRole(role: FamilyRole): Gender {
+export function canHavePregnancy(
+  role: FamilyRole,
+  gender: Gender | undefined,
+): boolean {
+  if (gender !== 'FEMALE') return false
+  return role === 'WIFE' || role === 'SINGLE_FAMILY_PROVIDER'
+}
+
+export function defaultGenderForRole(role: FamilyRole): Gender | null {
   if (role === 'HUSBAND') return 'MALE'
   if (role === 'WIFE' || role === 'SINGLE_WOMAN') return 'FEMALE'
+  if (role === 'SINGLE_FAMILY_PROVIDER') return null
   return 'MALE'
 }
 
 export function defaultMaritalForRole(role: FamilyRole): MaritalStatus {
   if (role === 'HUSBAND' || role === 'WIFE') return 'MARRIED'
-  // CHILD and SINGLE_WOMAN default to single
   return 'SINGLE'
+}
+
+/** When repairing a missing head: provider first, then typical adults. */
+export const NULL_HEAD_ROLE_PRIORITY: FamilyRole[] = [
+  'SINGLE_FAMILY_PROVIDER',
+  'HUSBAND',
+  'WIFE',
+  'SINGLE_WOMAN',
+]
+
+export function pickHeadPersonId<T extends { id: string; familyRole: FamilyRole }>(
+  members: T[],
+  fallbackId: string,
+): string {
+  for (const role of NULL_HEAD_ROLE_PRIORITY) {
+    const match = members.find((member) => member.familyRole === role)
+    if (match) return match.id
+  }
+  return fallbackId
 }
 
 export function createEmptyMember(
@@ -383,7 +447,7 @@ export function createEmptyMember(
     fatherName: '',
     grandfatherName: '',
     lastName: '',
-    gender: defaultGenderForRole(familyRole),
+    gender: defaultGenderForRole(familyRole) ?? 'MALE',
     birthDate: '',
     maritalStatus: defaultMaritalForRole(familyRole),
     occupation: '',

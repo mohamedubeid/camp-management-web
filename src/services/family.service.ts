@@ -6,7 +6,8 @@ import { personRepository } from '@/repositories/person.repository'
 import { aidDistributionRepository } from '@/repositories/aid-distribution.repository'
 import { personHealthService } from '@/services/person-health.service'
 import type { HouseholdSaveInput } from '@/features/families/lib/household-mappers'
-import type { Family } from '@/types/entities'
+import { pickHeadPersonId } from '@/features/families/schemas/household.schema'
+import type { Family, FamilyRole } from '@/types/entities'
 
 export const familyService = {
   list: () => familyRepository.listActive(),
@@ -109,9 +110,28 @@ export const familyService = {
       }
     }
 
-    let firstMemberId: string | null = null
+    const savedByIndex: ({ id: string; familyRole: FamilyRole } | undefined)[] =
+      []
 
-    for (let index = 0; index < input.members.length; index += 1) {
+    // Demote existing providers before assigning a new one in the same save.
+    const saveIndexes = [
+      ...input.members
+        .map((_, index) => index)
+        .filter(
+          (index) =>
+            input.members[index]!.person.familyRole !==
+            'SINGLE_FAMILY_PROVIDER',
+        ),
+      ...input.members
+        .map((_, index) => index)
+        .filter(
+          (index) =>
+            input.members[index]!.person.familyRole ===
+            'SINGLE_FAMILY_PROVIDER',
+        ),
+    ]
+
+    for (const index of saveIndexes) {
       const member = input.members[index]!
       const personInput = { ...member.person, familyId: family.id }
 
@@ -129,22 +149,29 @@ export const familyService = {
         personId = created.id
       }
 
-      if (index === 0) {
-        firstMemberId = personId
+      savedByIndex[index] = {
+        id: personId,
+        familyRole: member.person.familyRole,
       }
 
       await personHealthService.replaceLinks(personId, member.health)
     }
 
+    const savedMembers = input.members.map((_, index) => savedByIndex[index]!)
+    const firstMemberId = savedMembers[0]?.id
+
     if (!firstMemberId) {
       throw new Error('validation.membersRequired')
     }
 
-    // Create: set head once. Edit: only repair if head is missing.
-    const shouldSetHead = isCreate || !family.headPersonId
-    if (shouldSetHead) {
+    // Create: first form member is head. Edit: only repair a missing head.
+    if (isCreate) {
       family = (await familyRepository.update(family.id, {
         headPersonId: firstMemberId,
+      }))!
+    } else if (!family.headPersonId) {
+      family = (await familyRepository.update(family.id, {
+        headPersonId: pickHeadPersonId(savedMembers, firstMemberId),
       }))!
     }
 

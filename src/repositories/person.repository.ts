@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { createId } from '@/lib/utils'
 import { assertNationalIdAvailable } from '@/lib/validation/national-id'
-import type { EntityInput, Person } from '@/types/entities'
+import type { EntityInput, FamilyRole, Person } from '@/types/entities'
 import {
   assertActiveEntity,
   createSyncMeta,
@@ -17,6 +17,24 @@ export type PersonInput = Omit<
   isPregnant?: boolean
   isBreastfeeding?: boolean
   isDeceased?: boolean
+}
+
+async function assertSingleFamilyProviderUnique(
+  familyId: string,
+  familyRole: FamilyRole | undefined,
+  exceptPersonId?: string,
+): Promise<void> {
+  if (familyRole !== 'SINGLE_FAMILY_PROVIDER') return
+
+  const members = await personRepository.listByFamily(familyId)
+  const other = members.find(
+    (person) =>
+      person.familyRole === 'SINGLE_FAMILY_PROVIDER' &&
+      person.id !== exceptPersonId,
+  )
+  if (other) {
+    throw new Error('validation.singleFamilyProviderUnique')
+  }
 }
 
 export const personRepository = {
@@ -56,6 +74,7 @@ export const personRepository = {
 
   async create(input: PersonInput): Promise<Person> {
     await assertNationalIdAvailable(input.nationalId)
+    await assertSingleFamilyProviderUnique(input.familyId, input.familyRole)
 
     const person: Person = {
       id: createId(),
@@ -92,6 +111,11 @@ export const personRepository = {
     }
 
     await assertNationalIdAvailable(updated.nationalId, id)
+    await assertSingleFamilyProviderUnique(
+      updated.familyId,
+      updated.familyRole,
+      id,
+    )
 
     await db.transaction('rw', db.people, db.sync_queue, async () => {
       await db.people.put(updated)
