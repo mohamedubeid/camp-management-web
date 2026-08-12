@@ -659,6 +659,8 @@
       "alternatePhone": "Alt. phone",
       "headName": "Head name",
       "headNationalId": "Head national ID",
+      "wifeName": "Wife name",
+      "wifeNationalId": "Wife national ID",
       "headGender": "Gender",
       "headMaritalStatus": "Marital status",
       "memberCount": "Members",

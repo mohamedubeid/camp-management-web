@@ -66,6 +66,8 @@ type FamilyRow = FamilyReportContext & {
   rowNo: number
   headName: string
   headNationalId: string
+  wifeName: string
+  wifeNationalId: string
   headGenderLabel: string
   headGenderValue: Gender | null
   headMaritalLabel: string
@@ -153,6 +155,10 @@ export function FamiliesPage() {
           ? personFourPartName(ctx.head)
           : t('common.emDash'),
         headNationalId: ctx.head?.nationalId?.trim() || t('common.emDash'),
+        wifeName: ctx.wife
+          ? personFourPartName(ctx.wife)
+          : t('common.emDash'),
+        wifeNationalId: ctx.wife?.nationalId?.trim() || t('common.emDash'),
         headGenderLabel: genderLabel(t, ctx.head?.gender),
         headGenderValue: ctx.head?.gender ?? null,
         headMaritalLabel: maritalLabel(t, ctx.head?.maritalStatus),
@@ -197,6 +203,24 @@ export function FamiliesPage() {
         cell: ({ row }) => (
           <span className="font-mono text-xs tabular-nums text-muted-foreground">
             {row.original.headNationalId}
+          </span>
+        ),
+        size: 150,
+      },
+      {
+        id: 'wifeName',
+        header: t('families.columns.wifeName'),
+        accessorFn: (row) => row.wifeName,
+        cell: ({ row }) => row.original.wifeName,
+        size: 180,
+      },
+      {
+        id: 'wifeNationalId',
+        header: t('families.columns.wifeNationalId'),
+        accessorFn: (row) => row.wifeNationalId,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {row.original.wifeNationalId}
           </span>
         ),
         size: 150,

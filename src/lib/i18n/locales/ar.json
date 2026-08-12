@@ -671,6 +671,8 @@
       "alternatePhone": "رقم الجوال البديل",
       "headName": "اسم رب الأسرة",
       "headNationalId": "رقم هوية رب الأسرة",
+      "wifeName": "اسم الزوجة",
+      "wifeNationalId": "رقم هوية الزوجة",
       "headGender": "الجنس",
       "headMaritalStatus": "الحالة الاجتماعية",
       "memberCount": "عدد الأفراد",
