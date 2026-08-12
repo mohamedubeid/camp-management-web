@@ -517,6 +517,7 @@
     "pregnancyWifeOnly": "الحمل ينطبق على دور الزوجة أو الأعزب المعيل لأسرته فقط",
     "breastfeedingWifeOnly": "الرضاعة تنطبق على دور الزوجة أو الأعزب المعيل لأسرته فقط",
     "singleFamilyProviderUnique": "لا يمكن أن يكون في الأسرة أكثر من أعزب معيل لأسرته واحد",
+    "singleFamilyProviderHeadOnly": "دور أعزب معيل لأسرته ينطبق على رب الأسرة فقط",
     "pregnancyMonth": "أدخل شهر الحمل بين 1 و 9",
     "dateOfDeathRequired": "تاريخ الوفاة مطلوب عند تحديد متوفى",
     "campNameRequired": "اسم المخيم مطلوب",

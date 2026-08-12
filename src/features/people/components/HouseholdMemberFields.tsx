@@ -247,9 +247,10 @@ export function HouseholdMemberFields({
           >
             {FAMILY_ROLE_OPTIONS.filter(
               (option) =>
-                option.value !== 'SINGLE_WOMAN' ||
+                (option.value !== 'SINGLE_WOMAN' &&
+                  option.value !== 'SINGLE_FAMILY_PROVIDER') ||
                 isHead ||
-                familyRole === 'SINGLE_WOMAN',
+                familyRole === option.value,
             ).map((option) => (
               <option key={option.value} value={option.value}>
                 {t(option.labelKey)}

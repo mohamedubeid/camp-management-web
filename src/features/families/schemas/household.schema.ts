@@ -358,6 +358,17 @@ export function createHouseholdFormSchema(
       }
     }
 
+    values.members.forEach((member, index) => {
+      if (index === 0) return
+      if (member.familyRole === 'SINGLE_FAMILY_PROVIDER') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['members', index, 'familyRole'],
+          message: 'validation.singleFamilyProviderHeadOnly',
+        })
+      }
+    })
+
     const ownedIds =
       typeof existingByNationalId === 'function'
         ? existingByNationalId()

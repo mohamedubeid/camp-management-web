@@ -509,6 +509,7 @@
     "pregnancyWifeOnly": "Pregnancy applies to the wife or single family provider roles only",
     "breastfeedingWifeOnly": "Breastfeeding applies to the wife or single family provider roles only",
     "singleFamilyProviderUnique": "A family can have only one single family provider",
+    "singleFamilyProviderHeadOnly": "Single family provider can only be assigned to the household head",
     "pregnancyMonth": "Enter pregnancy month between 1 and 9",
     "dateOfDeathRequired": "Date of death is required when marked deceased",
     "campNameRequired": "Camp name is required",
