@@ -1,4 +1,5 @@
 import {
+  ELDERLY_MIN_AGE,
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
@@ -117,7 +118,7 @@ function ageBandForAge(age: number): AgeBandKey | null {
   if (age <= 2) return '0_2'
   if (age <= 5) return '3_5'
   if (age <= 18) return '6_18'
-  if (age <= 60) return '19_60'
+  if (age < ELDERLY_MIN_AGE) return '19_60'
   return '60_plus'
 }
 

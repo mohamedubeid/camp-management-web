@@ -1,5 +1,8 @@
 import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
+/** Completed years at which a living person counts as elderly (كبار السن). */
+export const ELDERLY_MIN_AGE = 60
+
 export const FAMILY_ROLE_OPTIONS: {
   value: FamilyRole
   labelKey: string

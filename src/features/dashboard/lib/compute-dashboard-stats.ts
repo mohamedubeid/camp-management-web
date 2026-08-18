@@ -1,3 +1,4 @@
+import { ELDERLY_MIN_AGE } from '@/constants/demographics'
 import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import {
   personFourPartName,
@@ -311,7 +312,7 @@ export function computeDashboardStats(
       if (age == null) continue
 
       if (age < 18) children += 1
-      if (age >= 65) elderly += 1
+      if (age >= ELDERLY_MIN_AGE) elderly += 1
       if (age < 5) childrenUnder5 += 1
 
       if (age < 18 && livingParents.length === 0) orphans += 1
