@@ -43,12 +43,53 @@ export const BLDA_COLUMN_KEYS = [
 
 export const BLDA_PRESET_ID = 'builtin:blda'
 
+export const MINISTRY_COLUMN_KEYS = [
+  'row_no',
+  'head_name',
+  'head_national_id',
+  'phone',
+  'wife_name',
+  'wife_national_id',
+  'family_size',
+  'head_marital_status',
+  'head_occupation',
+  'age_0_6',
+  'age_6_12',
+  'age_12_18',
+  'age_over_18',
+  'elderly_count',
+  'original_residence',
+  'governorate',
+  'current_address',
+  'current_governorate',
+  'displacement_status',
+  'housing_type',
+  'housing_condition',
+  'chronic_disease_count',
+  'disability_count',
+  'injury_count',
+] as const
+
+export const MINISTRY_PRESET_ID = 'builtin:ministry-inspection'
+
 export function createBldaPreset(title = 'BLDA كشف ترشيحات'): ReportDefinition {
   return {
     id: BLDA_PRESET_ID,
     title,
     entity: 'families',
     columns: [...BLDA_COLUMN_KEYS],
+    filters: [],
+  }
+}
+
+export function createMinistryInspectionPreset(
+  title = 'كشف تفتيش المخيمات',
+): ReportDefinition {
+  return {
+    id: MINISTRY_PRESET_ID,
+    title,
+    entity: 'families',
+    columns: [...MINISTRY_COLUMN_KEYS],
     filters: [],
   }
 }
@@ -106,7 +147,7 @@ function writeUserPresets(presets: ReportDefinition[]) {
 }
 
 export function listBuiltinReportPresets(): ReportDefinition[] {
-  return [createBldaPreset()]
+  return [createBldaPreset(), createMinistryInspectionPreset()]
 }
 
 /** @deprecated Prefer listBuiltinReportPresets — custom user templates are no longer used. */

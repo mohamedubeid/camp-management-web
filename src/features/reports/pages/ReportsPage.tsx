@@ -10,9 +10,10 @@ import { filterSelectClassName } from '@/components/forms/field-styles'
 import { ReportColumnPicker } from '@/features/reports/components/ReportColumnPicker'
 import { ReportFiltersPanel } from '@/features/reports/components/ReportFiltersPanel'
 import { ReportPreviewTable } from '@/features/reports/components/ReportPreviewTable'
-import { runFamilyReport } from '@/features/reports/lib/report-engine'
+import { matchesFamilyFilters, runFamilyReport } from '@/features/reports/lib/report-engine'
 import {
   BLDA_PRESET_ID,
+  MINISTRY_PRESET_ID,
   cloneDefinition,
   createBlankFamilyPreset,
   createBldaPreset,
@@ -30,6 +31,7 @@ import { useFamilyReportContexts } from '@/hooks/useFamilyReportContexts'
 import { useCities, useGovernorates } from '@/hooks/useLookups'
 import { useSections } from '@/hooks/useSections'
 import { exportBldaFromTemplate } from '@/lib/export/blda-template'
+import { exportMinistryInspectionFromTemplate } from '@/lib/export/ministry-template'
 import { exportGroupedRowsToXlsx } from '@/lib/export/xlsx'
 
 const CUSTOM_REPORT_ID = 'session:custom'
@@ -47,6 +49,8 @@ function presetLabel(
   t: (key: string) => string,
 ): string {
   if (preset.id === BLDA_PRESET_ID) return t('reports.presets.blda')
+  if (preset.id === MINISTRY_PRESET_ID)
+    return t('reports.presets.ministryInspection')
   return preset.title
 }
 
@@ -144,6 +148,15 @@ export function ReportsPage() {
     try {
       if (mode === 'builtin' && definition.id === BLDA_PRESET_ID) {
         await exportBldaFromTemplate(result.rows, fileName)
+      } else if (mode === 'builtin' && definition.id === MINISTRY_PRESET_ID) {
+        const filteredContexts = contexts.filter((ctx) =>
+          matchesFamilyFilters(ctx, reportFilters),
+        )
+        await exportMinistryInspectionFromTemplate(
+          result.rows,
+          filteredContexts,
+          fileName,
+        )
       } else {
         exportGroupedRowsToXlsx(
           result.rows,

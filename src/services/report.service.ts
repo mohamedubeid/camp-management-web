@@ -5,11 +5,19 @@ import {
 } from '@/features/reports/lib/family-column-catalog'
 import { campService } from '@/services/camp.service'
 import { familyService } from '@/services/family.service'
-import { cityService, governorateService } from '@/services/lookup.service'
+import { cityService, governorateService, specialConditionService } from '@/services/lookup.service'
 import { personHealthService } from '@/services/person-health.service'
 import { personService } from '@/services/person.service'
 import { sectionService } from '@/services/section.service'
-import type { Camp, City, Family, Governorate, Person, Section } from '@/types/entities'
+import type {
+  Camp,
+  City,
+  Family,
+  Governorate,
+  Person,
+  Section,
+  SpecialCondition,
+} from '@/types/entities'
 
 function groupPeopleByFamilyId(people: Person[]) {
   const map = new Map<string, Person[]>()
@@ -28,6 +36,7 @@ type Lookups = {
   cityById: Map<string, City>
   diseasePersonIds: Set<string>
   disabilityPersonIds: Set<string>
+  injuryPersonIds: Set<string>
 }
 
 function toContext(
@@ -58,12 +67,17 @@ function toContext(
     ? (lookups.cityById.get(family.originalCityId) ?? null)
     : null
 
-  const hasDisability = living.some((person) =>
+  const disabilityCount = living.filter((person) =>
     lookups.disabilityPersonIds.has(person.id),
-  )
-  const hasChronicDisease = living.some((person) =>
+  ).length
+  const chronicDiseaseCount = living.filter((person) =>
     lookups.diseasePersonIds.has(person.id),
-  )
+  ).length
+  const injuryCount = living.filter((person) =>
+    lookups.injuryPersonIds.has(person.id),
+  ).length
+  const hasDisability = disabilityCount > 0
+  const hasChronicDisease = chronicDiseaseCount > 0
   const hasPregnantOrBreastfeeding = living.some(
     (person) => person.isPregnant || person.isBreastfeeding,
   )
@@ -101,22 +115,50 @@ function toContext(
     ageBands,
     hasDisability,
     hasChronicDisease,
+    chronicDiseaseCount,
+    disabilityCount,
+    injuryCount,
     hasPregnantOrBreastfeeding,
     isWomanHeaded: isWomanHeadedHousehold(head, living),
     rowIndex: 0,
   }
 }
 
+function injuryConditionIds(conditions: SpecialCondition[]): Set<string> {
+  return new Set(
+    conditions
+      .filter((row) => row.name.includes('إصاب'))
+      .map((row) => row.id),
+  )
+}
+
 async function loadLookups(): Promise<Lookups> {
-  const [sections, camps, governorates, cities, diseases, disabilities] =
-    await Promise.all([
-      sectionService.list(),
-      campService.list(),
-      governorateService.list(),
-      cityService.list(),
-      personHealthService.listAllDiseases(),
-      personHealthService.listAllDisabilities(),
-    ])
+  const [
+    sections,
+    camps,
+    governorates,
+    cities,
+    diseases,
+    disabilities,
+    specialConditions,
+    specialConditionLinks,
+  ] = await Promise.all([
+    sectionService.list(),
+    campService.list(),
+    governorateService.list(),
+    cityService.list(),
+    personHealthService.listAllDiseases(),
+    personHealthService.listAllDisabilities(),
+    specialConditionService.list(),
+    personHealthService.listAllSpecialConditions(),
+  ])
+
+  const injuryIds = injuryConditionIds(specialConditions)
+  const injuryPersonIds = new Set(
+    specialConditionLinks
+      .filter((row) => injuryIds.has(row.specialConditionId))
+      .map((row) => row.personId),
+  )
 
   return {
     sectionById: new Map(sections.map((section) => [section.id, section])),
@@ -127,6 +169,7 @@ async function loadLookups(): Promise<Lookups> {
     cityById: new Map(cities.map((city) => [city.id, city])),
     diseasePersonIds: new Set(diseases.map((row) => row.personId)),
     disabilityPersonIds: new Set(disabilities.map((row) => row.personId)),
+    injuryPersonIds,
   }
 }
 

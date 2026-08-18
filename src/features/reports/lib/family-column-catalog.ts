@@ -42,6 +42,12 @@ export type FamilyReportContext = {
   ageBands: Record<AgeBandKey, AgeBandCounts>
   hasDisability: boolean
   hasChronicDisease: boolean
+  /** Living members with at least one chronic disease */
+  chronicDiseaseCount: number
+  /** Living members with at least one disability */
+  disabilityCount: number
+  /** Living members tagged with a war-injury special condition */
+  injuryCount: number
   hasPregnantOrBreastfeeding: boolean
   isWomanHeaded: boolean
   /** 1-based row index after filtering/sorting */
@@ -111,6 +117,27 @@ function maritalLabel(
 
 function flag01(value: boolean): number {
   return value ? 1 : 0
+}
+
+function countByAge(
+  members: Person[],
+  predicate: (age: number) => boolean,
+): number {
+  let count = 0
+  for (const person of members) {
+    const age = ageFromBirthDate(person.birthDate ?? undefined)
+    if (age == null) continue
+    if (predicate(age)) count += 1
+  }
+  return count
+}
+
+function isDisplacedFamily(family: Family): boolean {
+  return Boolean(
+    family.originalGovernorateId ||
+      family.originalCityId ||
+      family.originalAddressDetails?.trim(),
+  )
 }
 
 function ageBandForAge(age: number): AgeBandKey | null {
@@ -274,6 +301,96 @@ export const FAMILY_COLUMN_CATALOG: FamilyColumnDefinition[] = [
     labelKey: 'reports.columns.womanHeaded',
     category: 'health',
     resolve: (ctx) => flag01(ctx.isWomanHeaded),
+  },
+  {
+    key: 'head_occupation',
+    labelKey: 'reports.columns.headOccupation',
+    category: 'identity',
+    resolve: (ctx) => ctx.head?.occupation?.trim() || '',
+  },
+  {
+    key: 'age_0_6',
+    labelKey: 'reports.columns.age0to6',
+    category: 'counts',
+    resolve: (ctx) => countByAge(ctx.members, (age) => age <= 6),
+  },
+  {
+    key: 'age_6_12',
+    labelKey: 'reports.columns.age6to12',
+    category: 'counts',
+    resolve: (ctx) => countByAge(ctx.members, (age) => age > 6 && age <= 12),
+  },
+  {
+    key: 'age_12_18',
+    labelKey: 'reports.columns.age12to18',
+    category: 'counts',
+    resolve: (ctx) => countByAge(ctx.members, (age) => age > 12 && age <= 18),
+  },
+  {
+    key: 'age_over_18',
+    labelKey: 'reports.columns.ageOver18',
+    category: 'counts',
+    resolve: (ctx) => countByAge(ctx.members, (age) => age > 18),
+  },
+  {
+    key: 'elderly_count',
+    labelKey: 'reports.columns.elderlyCount',
+    category: 'counts',
+    resolve: (ctx) => ctx.elderlyCount,
+  },
+  {
+    key: 'original_residence',
+    labelKey: 'reports.columns.originalResidence',
+    category: 'location',
+    resolve: (ctx) =>
+      [ctx.cityName, ctx.family.originalAddressDetails?.trim()]
+        .filter(Boolean)
+        .join(' — '),
+  },
+  {
+    key: 'current_governorate',
+    labelKey: 'reports.columns.currentGovernorate',
+    category: 'location',
+    hidden: true,
+    resolve: () => '',
+  },
+  {
+    key: 'displacement_status',
+    labelKey: 'reports.columns.displacementStatus',
+    category: 'location',
+    resolve: (ctx) => (isDisplacedFamily(ctx.family) ? 'نازح' : ''),
+  },
+  {
+    key: 'housing_type',
+    labelKey: 'reports.columns.housingType',
+    category: 'location',
+    hidden: true,
+    resolve: () => '',
+  },
+  {
+    key: 'housing_condition',
+    labelKey: 'reports.columns.housingCondition',
+    category: 'location',
+    hidden: true,
+    resolve: () => '',
+  },
+  {
+    key: 'chronic_disease_count',
+    labelKey: 'reports.columns.chronicDiseaseCount',
+    category: 'health',
+    resolve: (ctx) => ctx.chronicDiseaseCount,
+  },
+  {
+    key: 'disability_count',
+    labelKey: 'reports.columns.disabilityCount',
+    category: 'health',
+    resolve: (ctx) => ctx.disabilityCount,
+  },
+  {
+    key: 'injury_count',
+    labelKey: 'reports.columns.injuryCount',
+    category: 'health',
+    resolve: (ctx) => ctx.injuryCount,
   },
   {
     key: 'current_address',
