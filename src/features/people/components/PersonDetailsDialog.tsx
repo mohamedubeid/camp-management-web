@@ -36,6 +36,10 @@ export type PersonDetailsView = {
   name: string
   roleLabel: string
   isHead: boolean
+  headName: string
+  headNationalId: string
+  phone: string
+  alternatePhone: string
   sectionId: string | null
   sectionName: string
   campName: string
@@ -188,6 +192,34 @@ export function PersonDetailsDialog({
                   <HeadBadge>{yes}</HeadBadge>
                 ) : (
                   <DetailEmpty label={no} />
+                )}
+              </DetailItem>
+              <DetailItem label={t('people.columns.headName')}>
+                {view.headName !== dash ? (
+                  view.headName
+                ) : (
+                  <DetailEmpty label={dash} />
+                )}
+              </DetailItem>
+              <DetailItem label={t('people.columns.headNationalId')}>
+                {view.headNationalId !== dash ? (
+                  view.headNationalId
+                ) : (
+                  <DetailEmpty label={dash} />
+                )}
+              </DetailItem>
+              <DetailItem label={t('people.columns.phone')}>
+                {view.phone !== dash ? (
+                  view.phone
+                ) : (
+                  <DetailEmpty label={dash} />
+                )}
+              </DetailItem>
+              <DetailItem label={t('people.columns.alternatePhone')}>
+                {view.alternatePhone !== dash ? (
+                  view.alternatePhone
+                ) : (
+                  <DetailEmpty label={dash} />
                 )}
               </DetailItem>
             </DetailGrid>

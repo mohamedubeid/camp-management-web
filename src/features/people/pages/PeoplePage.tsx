@@ -32,6 +32,7 @@ import {
   ageFromBirthDate,
   formatAgeFromBirthDate,
 } from '@/features/families/schemas/household.schema'
+import { personFourPartName } from '@/features/reports/lib/family-column-catalog'
 import { PersonEditorSheet } from '@/features/people/components/PersonEditorSheet'
 import { PersonDetailsDialog } from '@/features/people/components/PersonDetailsDialog'
 import { PersonExportSheet } from '@/features/people/components/PersonExportSheet'
@@ -77,6 +78,10 @@ type PersonRow = {
   name: string
   roleLabel: string
   isHead: boolean
+  headName: string
+  headNationalId: string
+  phone: string
+  alternatePhone: string
   campId: string | null
   sectionId: string | null
   sectionName: string
@@ -158,6 +163,7 @@ export function PeoplePage() {
     const sectionById = new Map(sections.map((section) => [section.id, section]))
     const campById = new Map(camps.map((camp) => [camp.id, camp]))
     const familyById = new Map(families.map((family) => [family.id, family]))
+    const personById = new Map(people.map((person) => [person.id, person]))
     const diseaseNameById = new Map(diseases.map((row) => [row.id, row.name]))
     const disabilityNameById = new Map(
       disabilityTypes.map((row) => [row.id, row.name]),
@@ -201,6 +207,9 @@ export function PeoplePage() {
       const age = ageFromBirthDate(person.birthDate ?? undefined)
       const name = personDisplayName(person)
       const isHead = family?.headPersonId === person.id
+      const head = family?.headPersonId
+        ? personById.get(family.headPersonId)
+        : undefined
       const sectionId = section?.id ?? family?.sectionId ?? null
       const campId = camp?.id ?? section?.campId ?? null
 
@@ -210,6 +219,10 @@ export function PeoplePage() {
         name,
         roleLabel,
         isHead,
+        headName: head ? personFourPartName(head) : t('common.emDash'),
+        headNationalId: head?.nationalId?.trim() || t('common.emDash'),
+        phone: family?.phone?.trim() || t('common.emDash'),
+        alternatePhone: family?.alternatePhone?.trim() || t('common.emDash'),
         campId,
         sectionId,
         sectionName: section?.name ?? t('common.emDash'),
@@ -320,6 +333,44 @@ export function PeoplePage() {
             <span className="text-muted-foreground">{no}</span>
           ),
         size: 80,
+      },
+      {
+        id: 'headName',
+        header: t('people.columns.headName'),
+        accessorFn: (row) => row.headName,
+        cell: ({ row }) => row.original.headName,
+        size: 180,
+      },
+      {
+        id: 'headNationalId',
+        header: t('people.columns.headNationalId'),
+        accessorFn: (row) => row.headNationalId,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {row.original.headNationalId}
+          </span>
+        ),
+        size: 150,
+      },
+      {
+        id: 'phone',
+        header: t('people.columns.phone'),
+        accessorFn: (row) => row.phone,
+        cell: ({ row }) => (
+          <span className="tabular-nums">{row.original.phone}</span>
+        ),
+        size: 130,
+      },
+      {
+        id: 'alternatePhone',
+        header: t('people.columns.alternatePhone'),
+        accessorFn: (row) => row.alternatePhone,
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {row.original.alternatePhone}
+          </span>
+        ),
+        size: 130,
       },
       {
         id: 'camp',
@@ -579,6 +630,12 @@ export function PeoplePage() {
       person: row.person,
       rowIndex: index + 1,
       isHead: row.isHead,
+      headName: row.headName === t('common.emDash') ? '' : row.headName,
+      headNationalId:
+        row.headNationalId === t('common.emDash') ? '' : row.headNationalId,
+      phone: row.phone === t('common.emDash') ? '' : row.phone,
+      alternatePhone:
+        row.alternatePhone === t('common.emDash') ? '' : row.alternatePhone,
       campName: row.campName === t('common.emDash') ? '' : row.campName,
       sectionName: row.sectionName === t('common.emDash') ? '' : row.sectionName,
       diseaseNames: row.diseaseNames,

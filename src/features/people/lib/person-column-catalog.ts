@@ -28,6 +28,10 @@ export type PersonExportContext = {
   /** 1-based row index for export */
   rowIndex: number
   isHead: boolean
+  headName: string
+  headNationalId: string
+  phone: string
+  alternatePhone: string
   campName: string
   sectionName: string
   diseaseNames: string
@@ -123,6 +127,30 @@ export const PERSON_COLUMN_CATALOG: PersonColumnDefinition[] = [
     labelKey: 'people.columns.head',
     category: 'household',
     resolve: (ctx, t) => yesNo(t, ctx.isHead),
+  },
+  {
+    key: 'head_name',
+    labelKey: 'people.columns.headName',
+    category: 'household',
+    resolve: (ctx) => ctx.headName,
+  },
+  {
+    key: 'head_national_id',
+    labelKey: 'people.columns.headNationalId',
+    category: 'household',
+    resolve: (ctx) => ctx.headNationalId,
+  },
+  {
+    key: 'phone',
+    labelKey: 'people.columns.phone',
+    category: 'household',
+    resolve: (ctx) => ctx.phone,
+  },
+  {
+    key: 'alternate_phone',
+    labelKey: 'people.columns.alternatePhone',
+    category: 'household',
+    resolve: (ctx) => ctx.alternatePhone,
   },
   {
     key: 'camp',
@@ -255,6 +283,10 @@ export const DEFAULT_PERSON_EXPORT_COLUMNS = [
   'national_id',
   'role',
   'is_head',
+  'head_name',
+  'head_national_id',
+  'phone',
+  'alternate_phone',
   'camp',
   'section',
   'gender',
