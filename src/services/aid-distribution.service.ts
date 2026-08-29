@@ -14,6 +14,11 @@ export type AidDistributionSummary = AidDistribution & {
   pendingCount: number
 }
 
+export type FamilyReceivedAid = {
+  entry: AidDistributionFamily
+  distribution: AidDistribution
+}
+
 export const aidDistributionService = {
   async list(): Promise<AidDistribution[]> {
     const rows = await aidDistributionRepository.listActive()
@@ -71,6 +76,37 @@ export const aidDistributionService = {
 
   async listEntries(distributionId: string): Promise<AidDistributionFamily[]> {
     return aidDistributionRepository.listEntries(distributionId)
+  },
+
+  async listReceivedForFamily(
+    familyId: string,
+  ): Promise<FamilyReceivedAid[]> {
+    const entries = await aidDistributionRepository.listEntriesByFamily(
+      familyId,
+    )
+    const received = entries.filter((entry) => entry.status === 'RECEIVED')
+    if (received.length === 0) return []
+
+    const results: FamilyReceivedAid[] = []
+    for (const entry of received) {
+      const distribution = await aidDistributionRepository.getById(
+        entry.distributionId,
+      )
+      if (!distribution || distribution.deletedAt) continue
+      results.push({ entry, distribution })
+    }
+
+    return results.sort((a, b) => {
+      const aKey =
+        a.entry.receivedAt ||
+        a.distribution.distributionDate ||
+        a.entry.updatedAt
+      const bKey =
+        b.entry.receivedAt ||
+        b.distribution.distributionDate ||
+        b.entry.updatedAt
+      return bKey.localeCompare(aKey)
+    })
   },
 
   async addFamilies(

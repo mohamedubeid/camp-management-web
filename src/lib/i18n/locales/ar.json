@@ -630,6 +630,8 @@
       "composition": "تكوين الأسرة",
       "flags": "الحالة الصحية",
       "members": "الأفراد",
+      "receivedAids": "المساعدات المستلمة",
+      "noReceivedAids": "لم تستلم أي مساعدات بعد.",
       "ageYears": "{{age}} سنة",
       "ageMonths": "{{age}} شهر",
       "ageLessThanMonth": "أقل من شهر",

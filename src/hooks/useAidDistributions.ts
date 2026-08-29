@@ -107,3 +107,18 @@ export function useAidDistribution(distributionId: string | undefined) {
       run(() => aidDistributionService.updateEntryNotes(entryId, notes)),
   }
 }
+
+export function useFamilyReceivedAids(familyId: string | undefined) {
+  const query = useLiveQuery(
+    () =>
+      familyId
+        ? aidDistributionService.listReceivedForFamily(familyId)
+        : Promise.resolve([]),
+    [familyId],
+  )
+
+  return {
+    items: query ?? [],
+    isLoading: query === undefined,
+  }
+}

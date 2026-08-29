@@ -38,13 +38,15 @@ import {
   personFourPartName,
   type FamilyReportContext,
 } from '@/features/reports/lib/family-column-catalog'
+import { useFamilyReceivedAids } from '@/hooks/useAidDistributions'
 import { useAllPersonHealthLinks } from '@/hooks/useAllPersonHealthLinks'
 import {
   useDisabilityTypes,
   useDiseases,
   useSpecialConditions,
 } from '@/hooks/useLookups'
-import { formatDateOnly } from '@/lib/utils'
+import { formatDateOnly, formatDateTime } from '@/lib/utils'
+import type { FamilyReceivedAid } from '@/services/aid-distribution.service'
 import { personService } from '@/services/person.service'
 import type { Gender, MaritalStatus, Person } from '@/types/entities'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -255,6 +257,31 @@ function MemberCard({
   )
 }
 
+function ReceivedAidCard({ item }: { item: FamilyReceivedAid }) {
+  const { t, i18n } = useTranslation()
+  const dash = t('common.emDash')
+  const { entry, distribution } = item
+  const receivedAt = formatDateTime(entry.receivedAt, i18n.language)
+
+  return (
+    <li className="space-y-2 px-3 py-3 sm:px-4">
+      <p className="font-semibold text-foreground">
+        <Link
+          to={ROUTES.aidDetail(distribution.id)}
+          className="text-primary underline-offset-2 hover:underline"
+        >
+          {distribution.name}
+        </Link>
+      </p>
+      <DetailGrid>
+        <DetailItem label={t('aid.columns.receivedAt')}>
+          {receivedAt || <DetailEmpty label={dash} />}
+        </DetailItem>
+      </DetailGrid>
+    </li>
+  )
+}
+
 export function FamilyDetailsDialog({
   open,
   onOpenChange,
@@ -278,6 +305,7 @@ export function FamilyDetailsDialog({
     conditionIdsByPerson,
   } = useAllPersonHealthLinks()
   const familyId = context?.family.id
+  const { items: receivedAids } = useFamilyReceivedAids(familyId)
   const familyPeopleQuery = useLiveQuery(
     () =>
       familyId
@@ -508,6 +536,20 @@ export function FamilyDetailsDialog({
                       conditionNameById,
                     )}
                   />
+                ))}
+              </ul>
+            )}
+          </DetailSection>
+
+          <DetailSection title={t('families.details.receivedAids')}>
+            {receivedAids.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('families.details.noReceivedAids')}
+              </p>
+            ) : (
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {receivedAids.map((item) => (
+                  <ReceivedAidCard key={item.entry.id} item={item} />
                 ))}
               </ul>
             )}

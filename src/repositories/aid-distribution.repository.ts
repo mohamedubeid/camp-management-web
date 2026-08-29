@@ -131,6 +131,14 @@ export const aidDistributionRepository = {
       .toArray()
   },
 
+  async listEntriesByFamily(familyId: string): Promise<AidDistributionFamily[]> {
+    return db.aid_distribution_families
+      .where('familyId')
+      .equals(familyId)
+      .filter((entry) => entry.deletedAt === null)
+      .toArray()
+  },
+
   async listAllActiveEntries(): Promise<AidDistributionFamily[]> {
     return db.aid_distribution_families
       .filter((entry) => entry.deletedAt === null)

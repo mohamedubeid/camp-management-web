@@ -618,6 +618,8 @@
       "composition": "Household composition",
       "flags": "Health status",
       "members": "Members",
+      "receivedAids": "Received aids",
+      "noReceivedAids": "No aids received yet.",
       "ageYears": "{{age}} yrs",
       "ageMonths": "{{age}} mo",
       "ageLessThanMonth": "Less than 1 month",
