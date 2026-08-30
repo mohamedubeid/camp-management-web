@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Filter, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { IdMultiSelectDropdown } from '@/components/forms/IdMultiSelectDropdown'
 import {
   filterFieldClassName,
   filterSelectClassName,
@@ -52,8 +53,8 @@ const ADVANCED_KEYS = [
   'hasDiseases',
   'hasDisabilities',
   'hasSpecialConditions',
-  'diseaseId',
-  'disabilityTypeId',
+  'diseaseIds',
+  'disabilityTypeIds',
   'specialConditionId',
 ] as const satisfies readonly (keyof PersonFiltersState)[]
 
@@ -81,9 +82,14 @@ export function PeopleFiltersPanel({
   const { t } = useTranslation()
   const activeAdvancedCount = useMemo(
     () =>
-      ADVANCED_KEYS.filter(
-        (key) => filters[key] !== EMPTY_PERSON_FILTERS[key],
-      ).length,
+      ADVANCED_KEYS.filter((key) => {
+        const current = filters[key]
+        const empty = EMPTY_PERSON_FILTERS[key]
+        if (Array.isArray(current) && Array.isArray(empty)) {
+          return current.length > 0
+        }
+        return current !== empty
+      }).length,
     [filters],
   )
   const [expanded, setExpanded] = useState(activeAdvancedCount > 0)
@@ -361,35 +367,19 @@ export function PeopleFiltersPanel({
             ))}
 
             <FilterField label={t('people.filters.specificDisease')}>
-              <select
-                className={filterSelectClassName}
-                value={filters.diseaseId}
-                onChange={(event) => update('diseaseId', event.target.value)}
-              >
-                <option value="">{t('reports.filters.any')}</option>
-                {diseases.map((disease) => (
-                  <option key={disease.id} value={disease.id}>
-                    {disease.name}
-                  </option>
-                ))}
-              </select>
+              <IdMultiSelectDropdown
+                options={diseases}
+                value={filters.diseaseIds}
+                onChange={(next) => update('diseaseIds', next)}
+              />
             </FilterField>
 
             <FilterField label={t('people.filters.specificDisability')}>
-              <select
-                className={filterSelectClassName}
-                value={filters.disabilityTypeId}
-                onChange={(event) =>
-                  update('disabilityTypeId', event.target.value)
-                }
-              >
-                <option value="">{t('reports.filters.any')}</option>
-                {disabilityTypes.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+              <IdMultiSelectDropdown
+                options={disabilityTypes}
+                value={filters.disabilityTypeIds}
+                onChange={(next) => update('disabilityTypeIds', next)}
+              />
             </FilterField>
 
             <FilterField label={t('people.filters.specificCondition')}>

@@ -714,9 +714,10 @@
       "orphanNoFather": "No father",
       "orphanNoMother": "No mother",
       "orphanNoParents": "No father and mother",
-      "specificDisease": "Specific disease",
-      "specificDisability": "Specific disability",
-      "specificCondition": "Specific special condition"
+      "specificDisease": "Specific diseases",
+      "specificDisability": "Specific disabilities",
+      "specificCondition": "Specific special condition",
+      "selectedCount": "{{count}} selected"
     },
     "exportTitle": "Export people",
     "exportDescription": "Choose columns and drag to set their order, then download Excel.",

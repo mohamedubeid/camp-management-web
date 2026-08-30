@@ -726,9 +726,10 @@
       "orphanNoFather": "بلا أب",
       "orphanNoMother": "بلا أم",
       "orphanNoParents": "بلا أب وأم",
-      "specificDisease": "مرض محدد",
-      "specificDisability": "إعاقة محددة",
-      "specificCondition": "ظرف خاص محدد"
+      "specificDisease": "أمراض محددة",
+      "specificDisability": "إعاقات محددة",
+      "specificCondition": "ظرف خاص محدد",
+      "selectedCount": "{{count}} محدد"
     },
     "exportTitle": "تصدير الأشخاص",
     "exportDescription": "اختر الأعمدة واسحبها لترتيبها، ثم نزّل ملف Excel.",

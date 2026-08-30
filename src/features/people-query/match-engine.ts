@@ -127,12 +127,15 @@ export function matchesPersonFilters(
   if (!matchesYesNo(hasDisabilities, filters.hasDisabilities)) return false
   if (!matchesYesNo(hasConditions, filters.hasSpecialConditions)) return false
 
-  if (filters.diseaseId && !ctx.diseaseIds.includes(filters.diseaseId)) {
+  if (
+    filters.diseaseIds.length > 0 &&
+    !filters.diseaseIds.some((id) => ctx.diseaseIds.includes(id))
+  ) {
     return false
   }
   if (
-    filters.disabilityTypeId &&
-    !ctx.disabilityIds.includes(filters.disabilityTypeId)
+    filters.disabilityTypeIds.length > 0 &&
+    !filters.disabilityTypeIds.some((id) => ctx.disabilityIds.includes(id))
   ) {
     return false
   }

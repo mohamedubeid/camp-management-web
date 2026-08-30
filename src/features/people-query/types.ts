@@ -29,8 +29,8 @@ export type PersonFiltersState = {
   hasDiseases: YesNoAny
   hasDisabilities: YesNoAny
   hasSpecialConditions: YesNoAny
-  diseaseId: string
-  disabilityTypeId: string
+  diseaseIds: string[]
+  disabilityTypeIds: string[]
   specialConditionId: string
 }
 
@@ -54,13 +54,20 @@ export const EMPTY_PERSON_FILTERS: PersonFiltersState = {
   hasDiseases: '',
   hasDisabilities: '',
   hasSpecialConditions: '',
-  diseaseId: '',
-  disabilityTypeId: '',
+  diseaseIds: [],
+  disabilityTypeIds: [],
   specialConditionId: '',
 }
 
 export function personFiltersActive(state: PersonFiltersState): boolean {
   return (Object.keys(EMPTY_PERSON_FILTERS) as (keyof PersonFiltersState)[]).some(
-    (key) => state[key] !== EMPTY_PERSON_FILTERS[key],
+    (key) => {
+      const current = state[key]
+      const empty = EMPTY_PERSON_FILTERS[key]
+      if (Array.isArray(current) && Array.isArray(empty)) {
+        return current.length > 0
+      }
+      return current !== empty
+    },
   )
 }
