@@ -2,6 +2,13 @@ import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 
 export type YesNoAny = '' | 'yes' | 'no'
 
+/** Orphan status relative to living parents in the household (under 18). */
+export type OrphanStatusFilter =
+  | ''
+  | 'no_father'
+  | 'no_mother'
+  | 'no_parents'
+
 export type PersonFiltersState = {
   name: string
   nationalId: string
@@ -11,6 +18,7 @@ export type PersonFiltersState = {
   isHead: YesNoAny
   gender: '' | Gender
   maritalStatus: '' | MaritalStatus
+  orphanStatus: OrphanStatusFilter
   minAge: string
   maxAge: string
   occupation: string
@@ -35,6 +43,7 @@ export const EMPTY_PERSON_FILTERS: PersonFiltersState = {
   isHead: '',
   gender: '',
   maritalStatus: '',
+  orphanStatus: '',
   minAge: '',
   maxAge: '',
   occupation: '',

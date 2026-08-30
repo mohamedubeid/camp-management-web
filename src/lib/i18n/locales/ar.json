@@ -722,6 +722,10 @@
     "filters": {
       "minAge": "العمر من",
       "maxAge": "العمر إلى",
+      "orphans": "الأيتام",
+      "orphanNoFather": "بلا أب",
+      "orphanNoMother": "بلا أم",
+      "orphanNoParents": "بلا أب وأم",
       "specificDisease": "مرض محدد",
       "specificDisability": "إعاقة محددة",
       "specificCondition": "ظرف خاص محدد"

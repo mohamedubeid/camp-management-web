@@ -92,6 +92,8 @@ type PersonRow = {
   age: number | null
   ageLabel: string
   birthDateLabel: string
+  hasLivingFather: boolean
+  hasLivingMother: boolean
   diseaseIds: string[]
   disabilityIds: string[]
   conditionIds: string[]
@@ -172,6 +174,21 @@ export function PeoplePage() {
       specialConditions.map((row) => [row.id, row.name]),
     )
 
+    const parentsByFamilyId = new Map<
+      string,
+      { hasLivingFather: boolean; hasLivingMother: boolean }
+    >()
+    for (const member of people) {
+      let parents = parentsByFamilyId.get(member.familyId)
+      if (!parents) {
+        parents = { hasLivingFather: false, hasLivingMother: false }
+        parentsByFamilyId.set(member.familyId, parents)
+      }
+      if (member.isDeceased) continue
+      if (member.familyRole === 'HUSBAND') parents.hasLivingFather = true
+      if (member.familyRole === 'WIFE') parents.hasLivingMother = true
+    }
+
     const built = people.map((person) => {
       const family = familyById.get(person.familyId)
       const section = family
@@ -212,6 +229,10 @@ export function PeoplePage() {
         : undefined
       const sectionId = section?.id ?? family?.sectionId ?? null
       const campId = camp?.id ?? section?.campId ?? null
+      const parents = parentsByFamilyId.get(person.familyId) ?? {
+        hasLivingFather: false,
+        hasLivingMother: false,
+      }
 
       return {
         person,
@@ -236,6 +257,8 @@ export function PeoplePage() {
           t('common.emDash'),
         birthDateLabel:
           formatDateOnly(person.birthDate, i18n.language) || t('common.emDash'),
+        hasLivingFather: parents.hasLivingFather,
+        hasLivingMother: parents.hasLivingMother,
         diseaseIds,
         disabilityIds,
         conditionIds,
@@ -258,6 +281,8 @@ export function PeoplePage() {
             campId: row.campId,
             sectionId: row.sectionId,
             age: row.age,
+            hasLivingFather: row.hasLivingFather,
+            hasLivingMother: row.hasLivingMother,
             diseaseIds: row.diseaseIds,
             disabilityIds: row.disabilityIds,
             conditionIds: row.conditionIds,

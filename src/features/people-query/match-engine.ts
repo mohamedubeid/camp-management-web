@@ -1,6 +1,12 @@
 import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
-import type { PersonFiltersState } from '@/features/people-query/types'
+import type {
+  OrphanStatusFilter,
+  PersonFiltersState,
+} from '@/features/people-query/types'
 import type { Person } from '@/types/entities'
+
+/** Matches dashboard orphan definition: under 18 years. */
+export const ORPHAN_MAX_AGE = 17
 
 export type PersonFilterContext = {
   person: Person
@@ -9,9 +15,37 @@ export type PersonFilterContext = {
   campId: string | null
   sectionId: string | null
   age: number | null
+  /** Living non-deceased husband in the same household. */
+  hasLivingFather: boolean
+  /** Living non-deceased wife in the same household. */
+  hasLivingMother: boolean
   diseaseIds: string[]
   disabilityIds: string[]
   conditionIds: string[]
+}
+
+export function matchesOrphanStatus(
+  age: number | null,
+  hasLivingFather: boolean,
+  hasLivingMother: boolean,
+  filter: OrphanStatusFilter,
+): boolean {
+  if (!filter) return true
+  if (age == null || age > ORPHAN_MAX_AGE) return false
+
+  switch (filter) {
+    case 'no_father':
+      // Paternal orphan: father absent, mother present
+      return !hasLivingFather && hasLivingMother
+    case 'no_mother':
+      // Maternal orphan: mother absent, father present
+      return hasLivingFather && !hasLivingMother
+    case 'no_parents':
+      // Both parents absent
+      return !hasLivingFather && !hasLivingMother
+    default:
+      return true
+  }
 }
 
 function includesText(value: string | null | undefined, query: string) {
@@ -65,6 +99,17 @@ export function matchesPersonFilters(
   }
   if (maxAge != null) {
     if (age == null || age > maxAge) return false
+  }
+
+  if (
+    !matchesOrphanStatus(
+      age,
+      ctx.hasLivingFather,
+      ctx.hasLivingMother,
+      filters.orphanStatus,
+    )
+  ) {
+    return false
   }
 
   if (!matchesYesNo(ctx.person.student, filters.student)) return false

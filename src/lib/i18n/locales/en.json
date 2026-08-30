@@ -710,6 +710,10 @@
     "filters": {
       "minAge": "Min age",
       "maxAge": "Max age",
+      "orphans": "Orphans",
+      "orphanNoFather": "No father",
+      "orphanNoMother": "No mother",
+      "orphanNoParents": "No father and mother",
       "specificDisease": "Specific disease",
       "specificDisability": "Specific disability",
       "specificCondition": "Specific special condition"

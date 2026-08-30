@@ -233,6 +233,30 @@ export function PeopleFiltersPanel({
           </select>
         </FilterField>
 
+        <FilterField label={t('people.filters.orphans')}>
+          <select
+            className={filterSelectClassName}
+            value={filters.orphanStatus}
+            onChange={(event) =>
+              update(
+                'orphanStatus',
+                event.target.value as PersonFiltersState['orphanStatus'],
+              )
+            }
+          >
+            <option value="">{t('reports.filters.any')}</option>
+            <option value="no_father">
+              {t('people.filters.orphanNoFather')}
+            </option>
+            <option value="no_mother">
+              {t('people.filters.orphanNoMother')}
+            </option>
+            <option value="no_parents">
+              {t('people.filters.orphanNoParents')}
+            </option>
+          </select>
+        </FilterField>
+
         {expanded ? (
           <>
             <FilterField label={t('people.columns.head')}>
