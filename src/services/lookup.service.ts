@@ -14,6 +14,10 @@ import {
   type DisabilityTypeInput,
   type SpecialConditionInput,
 } from '@/repositories/lookup.repository'
+import {
+  needRepository,
+  type NeedInput,
+} from '@/repositories/need.repository'
 import { personHealthRepository } from '@/repositories/person-health.repository'
 import { db } from '@/lib/db'
 
@@ -198,7 +202,60 @@ export const disabilityTypeService = {
     if (links.some((row) => row.disabilityTypeId === id)) {
       throw new Error('settings.lookups.deleteDisabilityInUse')
     }
+    const needs = await needRepository.listByDisabilityType(id)
+    if (needs.length > 0) {
+      throw new Error('settings.lookups.deleteDisabilityHasNeeds')
+    }
     await disabilityTypeRepository.softDelete(id)
+  },
+}
+
+export const needService = {
+  list: () => needRepository.listActive(),
+  listByDisabilityType: (disabilityTypeId: string) =>
+    needRepository.listByDisabilityType(disabilityTypeId),
+  getById: (id: string) => needRepository.getById(id),
+
+  async create(input: NeedInput) {
+    const name = normalizeLookupName(input.name)
+    if (!name) {
+      throw new Error('settings.lookups.nameRequired')
+    }
+    const existing = await needRepository.listByDisabilityType(
+      input.disabilityTypeId,
+    )
+    if (existing.some((row) => namesEqual(row.name, name))) {
+      throw new Error('settings.lookups.duplicateName')
+    }
+    return needRepository.create({ ...input, name })
+  },
+
+  async update(id: string, patch: Partial<NeedInput>) {
+    if (patch.name !== undefined || patch.disabilityTypeId !== undefined) {
+      const current = await needRepository.getById(id)
+      if (!current || current.deletedAt) {
+        throw new Error('Need not found')
+      }
+      const name = normalizeLookupName(patch.name ?? current.name)
+      if (!name) {
+        throw new Error('settings.lookups.nameRequired')
+      }
+      const disabilityTypeId = patch.disabilityTypeId ?? current.disabilityTypeId
+      const existing = await needRepository.listByDisabilityType(disabilityTypeId)
+      if (existing.some((row) => row.id !== id && namesEqual(row.name, name))) {
+        throw new Error('settings.lookups.duplicateName')
+      }
+      return needRepository.update(id, { ...patch, name, disabilityTypeId })
+    }
+    return needRepository.update(id, patch)
+  },
+
+  async softDelete(id: string): Promise<void> {
+    const links = await personHealthRepository.listAllNeeds()
+    if (links.some((row) => row.needId === id)) {
+      throw new Error('settings.lookups.deleteNeedInUse')
+    }
+    await needRepository.softDelete(id)
   },
 }
 

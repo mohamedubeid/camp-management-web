@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import type {
   PersonDisability,
   PersonDisease,
+  PersonNeed,
   PersonSpecialCondition,
 } from '@/types/entities'
 import { enqueueSyncOp } from '@/repositories/base.repository'
@@ -21,6 +22,10 @@ export const personHealthRepository = {
 
   async listAllSpecialConditions(): Promise<PersonSpecialCondition[]> {
     return db.person_special_conditions.toArray()
+  },
+
+  async listAllNeeds(): Promise<PersonNeed[]> {
+    return db.person_needs.toArray()
   },
 
   async listDiseases(personId: string): Promise<PersonDisease[]> {
@@ -144,5 +149,34 @@ export const personHealthRepository = {
         })
       },
     )
+  },
+
+  async listNeeds(personId: string): Promise<PersonNeed[]> {
+    return db.person_needs.where('personId').equals(personId).toArray()
+  },
+
+  async addNeed(row: PersonNeed): Promise<PersonNeed> {
+    await db.transaction('rw', db.person_needs, db.sync_queue, async () => {
+      await db.person_needs.put(row)
+      await enqueueSyncOp({
+        entityType: 'person_needs',
+        entityId: junctionId([row.personId, row.needId]),
+        operation: 'create',
+        payload: row,
+      })
+    })
+    return row
+  },
+
+  async removeNeed(personId: string, needId: string): Promise<void> {
+    await db.transaction('rw', db.person_needs, db.sync_queue, async () => {
+      await db.person_needs.delete([personId, needId])
+      await enqueueSyncOp({
+        entityType: 'person_needs',
+        entityId: junctionId([personId, needId]),
+        operation: 'delete',
+        payload: { personId, needId },
+      })
+    })
   },
 }

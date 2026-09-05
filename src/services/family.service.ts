@@ -36,6 +36,7 @@ export const familyService = {
         diseaseIds: [],
         disabilityIds: [],
         specialConditions: [],
+        needIds: [],
       })
       await personRepository.hardDelete(person.id)
     }
@@ -105,6 +106,7 @@ export const familyService = {
           diseaseIds: [],
           disabilityIds: [],
           specialConditions: [],
+          needIds: [],
         })
         await personRepository.hardDelete(person.id)
       }

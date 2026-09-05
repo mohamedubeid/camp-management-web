@@ -12,6 +12,7 @@ import type {
   Person,
   PersonDisability,
   PersonDisease,
+  PersonNeed,
   PersonSpecialCondition,
 } from '@/types/entities'
 
@@ -24,6 +25,7 @@ export type MemberHealthPayload = {
   diseaseIds: string[]
   disabilityIds: string[]
   specialConditions: { specialConditionId: string; notes: string | null }[]
+  needIds: string[]
 }
 
 export type HouseholdMemberSave = {
@@ -56,6 +58,10 @@ export function healthPayloadFromMember(
     disabilityIds:
       values.health.hasDisabilities && values.health.disabilityIds.length > 0
         ? values.health.disabilityIds
+        : [],
+    needIds:
+      values.health.hasDisabilities && values.health.needIds.length > 0
+        ? values.health.needIds
         : [],
     specialConditions:
       values.health.hasSpecialConditions &&
@@ -130,6 +136,7 @@ export function memberFormFromPerson(
     diseases: PersonDisease[]
     disabilities: PersonDisability[]
     specialConditions: PersonSpecialCondition[]
+    needs?: PersonNeed[]
   },
   familyContact?: Pick<
     Family,
@@ -143,6 +150,7 @@ export function memberFormFromPerson(
   const diseaseIds = health?.diseases.map((row) => row.diseaseId) ?? []
   const disabilityIds =
     health?.disabilities.map((row) => row.disabilityTypeId) ?? []
+  const needIds = health?.needs?.map((row) => row.needId) ?? []
   const specialConditionIds =
     health?.specialConditions.map((row) => row.specialConditionId) ?? []
   const specialConditionNotes =
@@ -179,6 +187,7 @@ export function memberFormFromPerson(
       diseaseIds,
       hasDisabilities: disabilityIds.length > 0,
       disabilityIds,
+      needIds,
       hasSpecialConditions: specialConditionIds.length > 0,
       specialConditionIds,
       specialConditionNotes,
@@ -195,6 +204,7 @@ export function householdFormFromExisting(
       diseases: PersonDisease[]
       disabilities: PersonDisability[]
       specialConditions: PersonSpecialCondition[]
+      needs?: PersonNeed[]
     }
   >,
 ): HouseholdFormValues {

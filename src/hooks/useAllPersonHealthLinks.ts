@@ -7,10 +7,11 @@ import { personHealthService } from '@/services/person-health.service'
  */
 export function useAllPersonHealthLinks() {
   const query = useLiveQuery(async () => {
-    const [diseases, disabilities, specialConditions] = await Promise.all([
+    const [diseases, disabilities, specialConditions, needs] = await Promise.all([
       personHealthService.listAllDiseases(),
       personHealthService.listAllDisabilities(),
       personHealthService.listAllSpecialConditions(),
+      personHealthService.listAllNeeds(),
     ])
 
     const diseaseIdsByPerson = new Map<string, string[]>()
@@ -34,10 +35,18 @@ export function useAllPersonHealthLinks() {
       conditionIdsByPerson.set(row.personId, list)
     }
 
+    const needIdsByPerson = new Map<string, string[]>()
+    for (const row of needs) {
+      const list = needIdsByPerson.get(row.personId) ?? []
+      list.push(row.needId)
+      needIdsByPerson.set(row.personId, list)
+    }
+
     return {
       diseaseIdsByPerson,
       disabilityIdsByPerson,
       conditionIdsByPerson,
+      needIdsByPerson,
     }
   }, [])
 
@@ -47,6 +56,7 @@ export function useAllPersonHealthLinks() {
       query?.disabilityIdsByPerson ?? new Map<string, string[]>(),
     conditionIdsByPerson:
       query?.conditionIdsByPerson ?? new Map<string, string[]>(),
+    needIdsByPerson: query?.needIdsByPerson ?? new Map<string, string[]>(),
     isLoading: query === undefined,
   }
 }

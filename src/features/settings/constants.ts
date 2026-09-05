@@ -3,6 +3,7 @@ export const SETTINGS_TABS = [
   'locations',
   'diseases',
   'disabilities',
+  'needs',
   'conditions',
 ] as const
 
@@ -13,6 +14,7 @@ export const SETTINGS_TAB_LABEL_KEYS: Record<SettingsTabId, string> = {
   locations: 'settings.tabs.locations',
   diseases: 'settings.tabs.diseases',
   disabilities: 'settings.tabs.disabilities',
+  needs: 'settings.tabs.needs',
   conditions: 'settings.tabs.conditions',
 }
 

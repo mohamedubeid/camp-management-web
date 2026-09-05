@@ -33,6 +33,7 @@ export const memberHealthSchema = z.object({
   diseaseIds: z.array(z.string()),
   hasDisabilities: z.boolean(),
   disabilityIds: z.array(z.string()),
+  needIds: z.array(z.string()),
   hasSpecialConditions: z.boolean(),
   specialConditionIds: z.array(z.string()),
   specialConditionNotes: z
@@ -480,6 +481,7 @@ export function createEmptyMember(
       diseaseIds: [],
       hasDisabilities: false,
       disabilityIds: [],
+      needIds: [],
       hasSpecialConditions: false,
       specialConditionIds: [],
       specialConditionNotes: '',

@@ -6,6 +6,7 @@ import {
   disabilityTypeService,
   diseaseService,
   governorateService,
+  needService,
   specialConditionService,
 } from '@/services/lookup.service'
 
@@ -56,6 +57,21 @@ export function useSpecialConditions() {
   }
 }
 
+export function useNeeds(disabilityTypeId?: string) {
+  const query = useLiveQuery(
+    () =>
+      disabilityTypeId
+        ? needService.listByDisabilityType(disabilityTypeId)
+        : needService.list(),
+    [disabilityTypeId],
+  )
+
+  return {
+    needs: query ?? [],
+    isLoading: query === undefined,
+  }
+}
+
 export function useLookupMutations() {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,6 +115,11 @@ export function useLookupMutations() {
       run(() => disabilityTypeService.update(id, { name })),
     deleteDisabilityType: (id: string) =>
       run(() => disabilityTypeService.softDelete(id)),
+    createNeed: (disabilityTypeId: string, name: string) =>
+      run(() => needService.create({ disabilityTypeId, name })),
+    updateNeed: (id: string, name: string) =>
+      run(() => needService.update(id, { name })),
+    deleteNeed: (id: string) => run(() => needService.softDelete(id)),
     createSpecialCondition: (name: string) =>
       run(() => specialConditionService.create({ name })),
     updateSpecialCondition: (id: string, name: string) =>

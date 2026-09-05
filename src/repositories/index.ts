@@ -4,6 +4,7 @@ export { familyRepository } from './family.repository'
 export { personRepository } from './person.repository'
 export { governorateRepository } from './governorate.repository'
 export { cityRepository } from './city.repository'
+export { needRepository } from './need.repository'
 export {
   diseaseRepository,
   disabilityTypeRepository,

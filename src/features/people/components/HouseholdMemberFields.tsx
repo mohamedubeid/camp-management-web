@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react'
 import {
   type Control,
   type FieldErrors,
@@ -35,6 +36,7 @@ import {
   useDisabilityTypes,
   useDiseases,
   useGovernorates,
+  useNeeds,
   useSpecialConditions,
 } from '@/hooks/useLookups'
 import { translateMessage } from '@/lib/i18n'
@@ -108,6 +110,8 @@ export function HouseholdMemberFields({
   }) as boolean
   const disabilityIds =
     (useWatch({ control, name: p('health.disabilityIds') }) as string[]) ?? []
+  const needIds =
+    (useWatch({ control, name: p('health.needIds') }) as string[]) ?? []
   const hasSpecialConditions = useWatch({
     control,
     name: p('health.hasSpecialConditions'),
@@ -122,7 +126,38 @@ export function HouseholdMemberFields({
   const { cities } = useCities(governorateId || undefined)
   const { diseases } = useDiseases()
   const { disabilityTypes } = useDisabilityTypes()
+  const { needs } = useNeeds()
   const { specialConditions } = useSpecialConditions()
+
+  const selectedDisabilityIds = useMemo(
+    () => new Set(hasDisabilities ? disabilityIds : []),
+    [disabilityIds, hasDisabilities],
+  )
+  const needsByDisability = useMemo(() => {
+    return disabilityTypes
+      .filter((type) => selectedDisabilityIds.has(type.id))
+      .map((type) => ({
+        type,
+        options: needs.filter((need) => need.disabilityTypeId === type.id),
+      }))
+      .filter((group) => group.options.length > 0)
+  }, [disabilityTypes, needs, selectedDisabilityIds])
+  const allowedNeedIds = useMemo(
+    () =>
+      new Set(
+        needsByDisability.flatMap((group) =>
+          group.options.map((need) => need.id),
+        ),
+      ),
+    [needsByDisability],
+  )
+
+  useEffect(() => {
+    const pruned = needIds.filter((id) => allowedNeedIds.has(id))
+    if (pruned.length !== needIds.length) {
+      setValue(p('health.needIds'), pruned, { shouldValidate: true })
+    }
+  }, [allowedNeedIds, needIds, p, setValue])
 
   const showPregnancy = canHavePregnancy(familyRole, gender)
   const ageLabel = formatAgeFromBirthDate(birthDate, t)
@@ -618,6 +653,7 @@ export function HouseholdMemberFields({
               onChange: (event) => {
                 if (!event.target.checked) {
                   setValue(p('health.disabilityIds'), [])
+                  setValue(p('health.needIds'), [])
                 }
               },
             })}
@@ -637,6 +673,42 @@ export function HouseholdMemberFields({
               emptyLabel={t('people.healthPanel.noLookups')}
               columns={2}
             />
+          </div>
+        ) : null}
+
+        {hasDisabilities && disabilityIds.length > 0 ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">
+              {t('people.healthPanel.needs')}
+            </p>
+            {needsByDisability.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('people.healthPanel.emptyNeedsForDisabilities')}
+              </p>
+            ) : (
+              needsByDisability.map((group) => (
+                <div key={group.type.id} className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {group.type.name}
+                  </p>
+                  <IdMultiSelect
+                    options={group.options}
+                    value={needIds}
+                    onChange={(next) => {
+                      const groupIds = new Set(
+                        group.options.map((option) => option.id),
+                      )
+                      const kept = needIds.filter((id) => !groupIds.has(id))
+                      setValue(p('health.needIds'), [...kept, ...next], {
+                        shouldValidate: true,
+                      })
+                    }}
+                    emptyLabel={t('people.healthPanel.noLookups')}
+                    columns={2}
+                  />
+                </div>
+              ))
+            )}
           </div>
         ) : null}
 

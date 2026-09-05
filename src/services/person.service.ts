@@ -25,6 +25,7 @@ export const personService = {
       diseaseIds: [],
       disabilityIds: [],
       specialConditions: [],
+      needIds: [],
     })
     await personRepository.hardDelete(id)
 

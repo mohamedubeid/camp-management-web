@@ -12,6 +12,7 @@ export function usePersonHealth(personId: string | undefined) {
             diseases: [],
             disabilities: [],
             specialConditions: [],
+            needs: [],
           }),
     [personId],
   )
@@ -38,6 +39,7 @@ export function usePersonHealth(personId: string | undefined) {
     diseases: linksQuery?.diseases ?? [],
     disabilities: linksQuery?.disabilities ?? [],
     specialConditions: linksQuery?.specialConditions ?? [],
+    needs: linksQuery?.needs ?? [],
     isLoading: personId != null && linksQuery === undefined,
     error,
     isSaving,
@@ -77,6 +79,16 @@ export function usePersonHealth(personId: string | undefined) {
           personId,
           specialConditionId,
         )
+      }),
+    addNeed: (needId: string) =>
+      run(() => {
+        if (!personId) return Promise.resolve()
+        return personHealthService.addNeed(personId, needId)
+      }),
+    removeNeed: (needId: string) =>
+      run(() => {
+        if (!personId) return Promise.resolve()
+        return personHealthService.removeNeed(personId, needId)
       }),
   }
 }

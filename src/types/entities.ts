@@ -118,6 +118,12 @@ export interface SpecialCondition extends SyncMeta {
   name: string
 }
 
+export interface Need extends SyncMeta {
+  id: string
+  disabilityTypeId: string
+  name: string
+}
+
 /** Composite PK: (personId, diseaseId) */
 export interface PersonDisease {
   personId: string
@@ -135,6 +141,12 @@ export interface PersonSpecialCondition {
   personId: string
   specialConditionId: string
   notes?: string | null
+}
+
+/** Composite PK: (personId, needId) */
+export interface PersonNeed {
+  personId: string
+  needId: string
 }
 
 export type AidDistributionType =

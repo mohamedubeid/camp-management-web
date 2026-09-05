@@ -25,6 +25,7 @@ const HARD_DELETE_TABLES: SyncEntityType[] = [
   'diseases',
   'disability_types',
   'special_conditions',
+  'needs',
   'aid_distributions',
   'aid_distribution_families',
 ]
@@ -33,6 +34,7 @@ const JUNCTION_TABLES: SyncEntityType[] = [
   'person_diseases',
   'person_disabilities',
   'person_special_conditions',
+  'person_needs',
 ]
 
 function isoOrNull(value: unknown): string | null {
@@ -140,6 +142,17 @@ async function replaceJunctions(
         notes: (r.notes as string | null | undefined) ?? null,
       })),
     )
+    return
+  }
+
+  if (entityType === 'person_needs') {
+    await db.person_needs.clear()
+    await db.person_needs.bulkPut(
+      rows.map((r) => ({
+        personId: String(r.personId),
+        needId: String(r.needId),
+      })),
+    )
   }
 }
 
@@ -171,9 +184,11 @@ export async function applyPullSnapshot(payload: SyncPullPayload): Promise<void>
       db.diseases,
       db.disability_types,
       db.special_conditions,
+      db.needs,
       db.person_diseases,
       db.person_disabilities,
       db.person_special_conditions,
+      db.person_needs,
       db.aid_distributions,
       db.aid_distribution_families,
     ],

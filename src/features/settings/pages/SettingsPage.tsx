@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
 import { CampsManager } from '@/features/settings/components/CampsManager'
+import { DisabilityNeedsManager } from '@/features/settings/components/DisabilityNeedsManager'
 import { GovernorateCityManager } from '@/features/settings/components/GovernorateCityManager'
 import { NamedLookupManager } from '@/features/settings/components/NamedLookupManager'
 import {
@@ -133,6 +134,10 @@ export function SettingsPage() {
           onUpdate={mutations.updateDisabilityType}
           onDelete={mutations.deleteDisabilityType}
         />
+      ) : null}
+
+      {tab === 'needs' ? (
+        <DisabilityNeedsManager mutations={mutations} />
       ) : null}
 
       {tab === 'conditions' ? (

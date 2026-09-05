@@ -16,6 +16,8 @@ export type SyncEntityType =
   | 'person_diseases'
   | 'person_disabilities'
   | 'person_special_conditions'
+  | 'needs'
+  | 'person_needs'
   | 'aid_distributions'
   | 'aid_distribution_families'
 

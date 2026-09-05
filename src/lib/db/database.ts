@@ -9,9 +9,11 @@ import type {
   Disease,
   Family,
   Governorate,
+  Need,
   Person,
   PersonDisability,
   PersonDisease,
+  PersonNeed,
   PersonSpecialCondition,
   Section,
   SpecialCondition,
@@ -30,9 +32,11 @@ export class CampManagementDB extends Dexie {
   diseases!: EntityTable<Disease, 'id'>
   disability_types!: EntityTable<DisabilityType, 'id'>
   special_conditions!: EntityTable<SpecialCondition, 'id'>
+  needs!: EntityTable<Need, 'id'>
   person_diseases!: Table<PersonDisease, [string, string]>
   person_disabilities!: Table<PersonDisability, [string, string]>
   person_special_conditions!: Table<PersonSpecialCondition, [string, string]>
+  person_needs!: Table<PersonNeed, [string, string]>
   aid_distributions!: EntityTable<AidDistribution, 'id'>
   aid_distribution_families!: EntityTable<AidDistributionFamily, 'id'>
   sync_queue!: EntityTable<SyncQueueItem, 'id'>
@@ -81,6 +85,34 @@ export class CampManagementDB extends Dexie {
         '[personId+disabilityTypeId], personId, disabilityTypeId',
       person_special_conditions:
         '[personId+specialConditionId], personId, specialConditionId',
+      aid_distributions:
+        'id, name, type, status, distributionDate, syncStatus, updatedAt, deletedAt',
+      aid_distribution_families:
+        'id, distributionId, familyId, [distributionId+familyId], status, syncStatus, updatedAt, deletedAt',
+      sync_queue: 'id, entityType, entityId, status, createdAt',
+    })
+
+    // v3 — disability needs lookup + person_needs
+    this.version(3).stores({
+      users: 'id, email, syncStatus, updatedAt, deletedAt',
+      camps: 'id, name, isActive, syncStatus, updatedAt, deletedAt',
+      sections: 'id, campId, name, code, syncStatus, updatedAt, deletedAt',
+      governorates: 'id, name, syncStatus, updatedAt, deletedAt',
+      cities: 'id, governorateId, name, syncStatus, updatedAt, deletedAt',
+      families:
+        'id, sectionId, headPersonId, phone, originalGovernorateId, originalCityId, syncStatus, updatedAt, deletedAt',
+      people:
+        'id, familyId, familyRole, nationalId, firstName, lastName, gender, isDeceased, syncStatus, updatedAt, deletedAt',
+      diseases: 'id, name, syncStatus, updatedAt, deletedAt',
+      disability_types: 'id, name, syncStatus, updatedAt, deletedAt',
+      special_conditions: 'id, name, syncStatus, updatedAt, deletedAt',
+      needs: 'id, disabilityTypeId, name, syncStatus, updatedAt, deletedAt',
+      person_diseases: '[personId+diseaseId], personId, diseaseId',
+      person_disabilities:
+        '[personId+disabilityTypeId], personId, disabilityTypeId',
+      person_special_conditions:
+        '[personId+specialConditionId], personId, specialConditionId',
+      person_needs: '[personId+needId], personId, needId',
       aid_distributions:
         'id, name, type, status, distributionDate, syncStatus, updatedAt, deletedAt',
       aid_distribution_families:

@@ -43,6 +43,7 @@ import { useAllPersonHealthLinks } from '@/hooks/useAllPersonHealthLinks'
 import {
   useDisabilityTypes,
   useDiseases,
+  useNeeds,
   useSpecialConditions,
 } from '@/hooks/useLookups'
 import { formatDateOnly, formatDateTime } from '@/lib/utils'
@@ -144,12 +145,14 @@ function MemberCard({
   isHead,
   diseaseNames,
   disabilityNames,
+  needNames,
   conditionNames,
 }: {
   member: Person
   isHead: boolean
   diseaseNames: string
   disabilityNames: string
+  needNames: string
   conditionNames: string
 }) {
   const { t, i18n } = useTranslation()
@@ -239,6 +242,9 @@ function MemberCard({
         <DetailItem label={t('people.columns.disabilities')} fullWidth>
           <ChipList text={disabilityNames} empty={dash} />
         </DetailItem>
+        <DetailItem label={t('people.columns.needs')} fullWidth>
+          <ChipList text={needNames} empty={dash} />
+        </DetailItem>
         <DetailItem label={t('people.columns.specialConditions')} fullWidth>
           <ChipList text={conditionNames} empty={dash} />
         </DetailItem>
@@ -299,10 +305,12 @@ export function FamilyDetailsDialog({
   const { diseases } = useDiseases()
   const { disabilityTypes } = useDisabilityTypes()
   const { specialConditions } = useSpecialConditions()
+  const { needs } = useNeeds()
   const {
     diseaseIdsByPerson,
     disabilityIdsByPerson,
     conditionIdsByPerson,
+    needIdsByPerson,
   } = useAllPersonHealthLinks()
   const familyId = context?.family.id
   const { items: receivedAids } = useFamilyReceivedAids(familyId)
@@ -334,6 +342,10 @@ export function FamilyDetailsDialog({
   const conditionNameById = useMemo(
     () => new Map(specialConditions.map((row) => [row.id, row.name])),
     [specialConditions],
+  )
+  const needNameById = useMemo(
+    () => new Map(needs.map((row) => [row.id, row.name])),
+    [needs],
   )
 
   if (!context) return null
@@ -530,6 +542,10 @@ export function FamilyDetailsDialog({
                     disabilityNames={joinLookupNames(
                       disabilityIdsByPerson.get(member.id),
                       disabilityNameById,
+                    )}
+                    needNames={joinLookupNames(
+                      needIdsByPerson.get(member.id),
+                      needNameById,
                     )}
                     conditionNames={joinLookupNames(
                       conditionIdsByPerson.get(member.id),

@@ -2,6 +2,7 @@ import { personHealthRepository } from '@/repositories/person-health.repository'
 import type {
   PersonDisability,
   PersonDisease,
+  PersonNeed,
   PersonSpecialCondition,
 } from '@/types/entities'
 
@@ -9,6 +10,7 @@ export type HealthLinksReplaceInput = {
   diseaseIds: string[]
   disabilityIds: string[]
   specialConditions: { specialConditionId: string; notes: string | null }[]
+  needIds: string[]
 }
 
 export const personHealthService = {
@@ -16,6 +18,7 @@ export const personHealthService = {
   listAllDisabilities: () => personHealthRepository.listAllDisabilities(),
   listAllSpecialConditions: () =>
     personHealthRepository.listAllSpecialConditions(),
+  listAllNeeds: () => personHealthRepository.listAllNeeds(),
 
   listDiseases: (personId: string) =>
     personHealthRepository.listDiseases(personId),
@@ -49,17 +52,25 @@ export const personHealthService = {
       specialConditionId,
     ),
 
+  listNeeds: (personId: string) => personHealthRepository.listNeeds(personId),
+  addNeed: (personId: string, needId: string) =>
+    personHealthRepository.addNeed({ personId, needId }),
+  removeNeed: (personId: string, needId: string) =>
+    personHealthRepository.removeNeed(personId, needId),
+
   async getLinks(personId: string): Promise<{
     diseases: PersonDisease[]
     disabilities: PersonDisability[]
     specialConditions: PersonSpecialCondition[]
+    needs: PersonNeed[]
   }> {
-    const [diseases, disabilities, specialConditions] = await Promise.all([
+    const [diseases, disabilities, specialConditions, needs] = await Promise.all([
       personHealthRepository.listDiseases(personId),
       personHealthRepository.listDisabilities(personId),
       personHealthRepository.listSpecialConditions(personId),
+      personHealthRepository.listNeeds(personId),
     ])
-    return { diseases, disabilities, specialConditions }
+    return { diseases, disabilities, specialConditions, needs }
   },
 
   async replaceLinks(
@@ -140,6 +151,19 @@ export const personHealthService = {
           specialConditionId,
           notes,
         })
+      }
+    }
+
+    const nextNeeds = new Set(input.needIds)
+    for (const row of current.needs) {
+      if (!nextNeeds.has(row.needId)) {
+        await personHealthRepository.removeNeed(personId, row.needId)
+      }
+    }
+    const existingNeeds = new Set(current.needs.map((row) => row.needId))
+    for (const needId of input.needIds) {
+      if (!existingNeeds.has(needId)) {
+        await personHealthRepository.addNeed({ personId, needId })
       }
     }
   },
