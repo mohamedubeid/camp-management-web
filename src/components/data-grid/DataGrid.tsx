@@ -99,6 +99,11 @@ interface DataGridProps<TData> {
    */
   columnVisibilityKey?: string
   /**
+   * Column ids that must stay visible (e.g. while a matching filter is on).
+   * Overrides both the initial and stored hidden state.
+   */
+  forceVisibleColumns?: readonly string[]
+  /**
    * On viewports below `md`, render rows as stacked cards instead of a table.
    * Default true for CRUD grids.
    */
@@ -272,6 +277,7 @@ export function DataGrid<TData>({
   pageSize: initialPageSize = 25,
   initialColumnVisibility,
   columnVisibilityKey,
+  forceVisibleColumns,
   mobileCards = true,
 }: DataGridProps<TData>) {
   const { t } = useTranslation()
@@ -304,6 +310,22 @@ export function DataGrid<TData>({
     if (!columnVisibilityKey) return
     writeStoredColumnVisibility(columnVisibilityKey, columnVisibility)
   }, [columnVisibility, columnVisibilityKey])
+
+  const forceVisibleKey = forceVisibleColumns?.join('|') ?? ''
+  useEffect(() => {
+    if (!forceVisibleColumns?.length) return
+    setColumnVisibility((prev) => {
+      let changed = false
+      const next = { ...prev }
+      for (const columnId of forceVisibleColumns) {
+        if (next[columnId] !== true) {
+          next[columnId] = true
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+  }, [forceVisibleKey, forceVisibleColumns])
 
   const globalFilterFn: FilterFn<TData> = (row, _columnId, filterValue) => {
     if (!getRowSearchText) return true

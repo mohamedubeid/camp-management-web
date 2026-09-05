@@ -42,6 +42,12 @@ import { personDisplayName } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
 import { AddFamiliesSheet } from '@/features/aid/components/AddFamiliesSheet'
 import {
+  MATCHING_MEMBER_NAME_COLUMNS,
+  allMatchingMemberSearchText,
+  matchingMemberNameFields,
+  type MatchingMemberNameFields,
+} from '@/features/family-query'
+import {
   AID_DISTRIBUTION_STATUSES,
   AID_DISTRIBUTION_TYPES,
   AID_ENTRY_STATUSES,
@@ -69,7 +75,8 @@ type EntryRow = {
   sectionName: string
   familySize: number
   isArchived: boolean
-}
+  memberSearchText: string
+} & MatchingMemberNameFields
 
 export function AidDistributionDetailPage() {
   const { t, i18n } = useTranslation()
@@ -140,6 +147,8 @@ export function AidDistributionDetailPage() {
         sectionName: ctx?.section?.name ?? t('common.emDash'),
         familySize: ctx?.familySize ?? 0,
         isArchived: Boolean(ctx?.family.deletedAt),
+        memberSearchText: ctx ? allMatchingMemberSearchText(ctx) : '',
+        ...matchingMemberNameFields(ctx),
       }
     })
   }, [archivedContextByFamilyId, contextByFamilyId, entries, t])
@@ -254,6 +263,14 @@ export function AidDistributionDetailPage() {
     }
   }
 
+  const visibleMemberColumns = useMemo(
+    () =>
+      MATCHING_MEMBER_NAME_COLUMNS.filter((column) =>
+        rows.some((row) => row[column.id]),
+      ),
+    [rows],
+  )
+
   function handleExport() {
     if (!distribution) return
     exportRowsToXlsx(
@@ -264,6 +281,9 @@ export function AidDistributionDetailPage() {
         phone: row.phone,
         section: row.sectionName,
         familySize: row.familySize,
+        ...Object.fromEntries(
+          visibleMemberColumns.map((column) => [column.id, row[column.id]]),
+        ),
         status: t(
           AID_ENTRY_STATUSES.find((item) => item.value === row.entry.status)
             ?.labelKey ?? row.entry.status,
@@ -279,6 +299,10 @@ export function AidDistributionDetailPage() {
         { key: 'phone', header: t('aid.columns.phone') },
         { key: 'section', header: t('aid.columns.section') },
         { key: 'familySize', header: t('aid.columns.familySize') },
+        ...visibleMemberColumns.map((column) => ({
+          key: column.id,
+          header: t(column.labelKey),
+        })),
         { key: 'status', header: t('aid.columns.entryStatus') },
         { key: 'receivedAt', header: t('aid.columns.receivedAt') },
         { key: 'receivedBy', header: t('aid.columns.receivedBy') },
@@ -361,6 +385,13 @@ export function AidDistributionDetailPage() {
         header: t('aid.columns.familySize'),
         accessorFn: (row) => row.familySize,
       },
+      ...visibleMemberColumns.map((column) => ({
+        id: column.id,
+        header: t(column.labelKey),
+        accessorFn: (row: EntryRow) => row[column.id],
+        cell: ({ row }: { row: { original: EntryRow } }) =>
+          row.original[column.id] || t('common.emDash'),
+      })),
       {
         id: 'status',
         header: t('aid.columns.entryStatus'),
@@ -439,6 +470,7 @@ export function AidDistributionDetailPage() {
       t,
       i18n.language,
       updateEntryNotes,
+      visibleMemberColumns,
     ],
   )
 
@@ -657,6 +689,11 @@ export function AidDistributionDetailPage() {
               <th className="border border-black p-1">
                 {t('aid.columns.familySize')}
               </th>
+              {visibleMemberColumns.map((column) => (
+                <th key={column.id} className="border border-black p-1">
+                  {t(column.labelKey)}
+                </th>
+              ))}
               <th className="border border-black p-1">
                 {t('aid.columns.entryStatus')}
               </th>
@@ -680,6 +717,11 @@ export function AidDistributionDetailPage() {
                 <td className="border border-black p-1">{row.phone}</td>
                 <td className="border border-black p-1">{row.sectionName}</td>
                 <td className="border border-black p-1">{row.familySize}</td>
+                {visibleMemberColumns.map((column) => (
+                  <td key={column.id} className="border border-black p-1">
+                    {row[column.id] || t('common.emDash')}
+                  </td>
+                ))}
                 <td className="border border-black p-1">
                   {t(
                     AID_ENTRY_STATUSES.find(
@@ -740,6 +782,12 @@ export function AidDistributionDetailPage() {
                 row.phone,
                 row.sectionName,
                 String(row.familySize),
+                row.disabilityNames,
+                row.chronicDiseaseNames,
+                row.pregnantOrBreastfeedingNames,
+                row.womanHeadedNames,
+                row.elderlyNames,
+                row.memberSearchText,
                 row.entry.status,
                 row.entry.notes,
                 row.entry.receivedBy,

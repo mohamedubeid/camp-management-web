@@ -1,3 +1,5 @@
+import { ELDERLY_MIN_AGE } from '@/constants/demographics'
+import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import {
   computeAgeBands,
   isWomanHeadedHousehold,
@@ -67,20 +69,33 @@ function toContext(
     ? (lookups.cityById.get(family.originalCityId) ?? null)
     : null
 
-  const disabilityCount = living.filter((person) =>
+  const disabilityMembers = living.filter((person) =>
     lookups.disabilityPersonIds.has(person.id),
-  ).length
-  const chronicDiseaseCount = living.filter((person) =>
+  )
+  const chronicDiseaseMembers = living.filter((person) =>
     lookups.diseasePersonIds.has(person.id),
-  ).length
+  )
+  const pregnantOrBreastfeedingMembers = living.filter(
+    (person) => person.isPregnant || person.isBreastfeeding,
+  )
+  const elderlyMembers = living.filter((person) => {
+    const age = ageFromBirthDate(person.birthDate ?? undefined)
+    return age != null && age >= ELDERLY_MIN_AGE
+  })
   const injuryCount = living.filter((person) =>
     lookups.injuryPersonIds.has(person.id),
   ).length
+  const disabilityCount = disabilityMembers.length
+  const chronicDiseaseCount = chronicDiseaseMembers.length
   const hasDisability = disabilityCount > 0
   const hasChronicDisease = chronicDiseaseCount > 0
-  const hasPregnantOrBreastfeeding = living.some(
-    (person) => person.isPregnant || person.isBreastfeeding,
-  )
+  const hasPregnantOrBreastfeeding = pregnantOrBreastfeedingMembers.length > 0
+  const isWomanHeaded = isWomanHeadedHousehold(head, living)
+  const womanHeadedMembers = isWomanHeaded
+    ? head
+      ? [head]
+      : living.filter((person) => person.gender === 'FEMALE')
+    : []
 
   const ageBands = computeAgeBands(living)
   const maleCount = living.filter((person) => person.gender === 'MALE').length
@@ -111,7 +126,7 @@ function toContext(
     femaleCount,
     childrenCount,
     elderlyCount,
-    hasElderly: elderlyCount > 0,
+    hasElderly: elderlyMembers.length > 0,
     ageBands,
     hasDisability,
     hasChronicDisease,
@@ -119,7 +134,12 @@ function toContext(
     disabilityCount,
     injuryCount,
     hasPregnantOrBreastfeeding,
-    isWomanHeaded: isWomanHeadedHousehold(head, living),
+    isWomanHeaded,
+    disabilityMembers,
+    chronicDiseaseMembers,
+    pregnantOrBreastfeedingMembers,
+    elderlyMembers,
+    womanHeadedMembers,
     rowIndex: 0,
   }
 }

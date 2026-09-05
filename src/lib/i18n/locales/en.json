@@ -303,7 +303,9 @@
       "minChildren": "Min children",
       "minMales": "Min males",
       "minFemales": "Min females",
-      "hasElderly": "Has elderly"
+      "hasElderly": "Has elderly",
+      "headOrMatchingName": "Head or matching member name",
+      "headOrMatchingNationalId": "Head or matching member ID"
     },
     "columns": {
       "rowNo": "No.",
@@ -375,7 +377,7 @@
     "emptyEntriesHint": "Use filters to add beneficiary families.",
     "emptyEntriesFiltered": "No families match your search.",
     "searchPlaceholder": "Search distributions…",
-    "searchEntriesPlaceholder": "Search by name, national ID, phone…",
+    "searchEntriesPlaceholder": "Search by name, national ID, phone, or beneficiary…",
     "notFound": "Distribution not found.",
     "nameRequired": "Distribution name is required",
     "saveFailed": "Could not save distribution",
@@ -425,6 +427,11 @@
       "phone": "Phone",
       "section": "Section",
       "familySize": "Family size",
+      "disabilityMembers": "Persons with disability",
+      "chronicDiseaseMembers": "Chronic disease",
+      "pregnantOrBreastfeedingMembers": "Pregnant / breastfeeding",
+      "womanHeadedMembers": "Woman heading household",
+      "elderlyMembers": "Elderly",
       "entryStatus": "Receipt status",
       "receivedAt": "Received at",
       "receivedBy": "Recorded by",

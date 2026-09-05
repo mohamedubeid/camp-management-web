@@ -11,6 +11,7 @@ import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
+import { activeYesMemberCriteriaFromState } from '@/features/family-query/matching-members'
 import {
   EMPTY_FAMILY_FILTERS,
   type FamilyFiltersState,
@@ -94,6 +95,9 @@ export function FamilyFiltersPanel({
   const filteredCities = filters.governorateId
     ? cities.filter((city) => city.governorateId === filters.governorateId)
     : cities
+
+  const memberCriteriaActive =
+    activeYesMemberCriteriaFromState(filters).length > 0
 
   function update<K extends keyof FamilyFiltersState>(
     key: K,
@@ -187,7 +191,13 @@ export function FamilyFiltersPanel({
           </select>
         </FilterField>
 
-        <FilterField label={t('reports.columns.headName')}>
+        <FilterField
+          label={t(
+            memberCriteriaActive
+              ? 'reports.filters.headOrMatchingName'
+              : 'reports.columns.headName',
+          )}
+        >
           <input
             className={filterFieldClassName}
             value={filters.headName}
@@ -196,7 +206,13 @@ export function FamilyFiltersPanel({
           />
         </FilterField>
 
-        <FilterField label={t('reports.columns.headNationalId')}>
+        <FilterField
+          label={t(
+            memberCriteriaActive
+              ? 'reports.filters.headOrMatchingNationalId'
+              : 'reports.columns.headNationalId',
+          )}
+        >
           <input
             className={filterFieldClassName}
             value={filters.headNationalId}

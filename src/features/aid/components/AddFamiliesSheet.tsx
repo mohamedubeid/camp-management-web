@@ -15,8 +15,10 @@ import { personDisplayName } from '@/constants/demographics'
 import {
   EMPTY_FAMILY_FILTERS,
   FamilyFiltersPanel,
+  activeYesMemberCriteriaFromState,
   filtersStateToFamilyFilters,
   matchesFamilyFilters,
+  matchingCriterionLines,
   type FamilyFiltersState,
 } from '@/features/family-query'
 import { useCamps } from '@/hooks/useCamps'
@@ -60,6 +62,11 @@ export function AddFamiliesSheet({
         matchesFamilyFilters(ctx, familyFilters),
     )
   }, [appliedFilters, contexts, existingFamilyIds, searched])
+
+  const activeMemberCriteria = useMemo(
+    () => activeYesMemberCriteriaFromState(appliedFilters),
+    [appliedFilters],
+  )
 
   function handleSearch() {
     setAppliedFilters(filters)
@@ -166,6 +173,11 @@ export function AddFamiliesSheet({
                       const headName = ctx.head
                         ? personDisplayName(ctx.head)
                         : t('common.emDash')
+                      const matchingLines = matchingCriterionLines(
+                        ctx,
+                        activeMemberCriteria,
+                        t,
+                      )
                       return (
                         <li key={ctx.family.id}>
                           <label
@@ -195,6 +207,21 @@ export function AddFamiliesSheet({
                                   .filter(Boolean)
                                   .join(' · ')}
                               </p>
+                              {matchingLines.length > 0 ? (
+                                <ul className="mt-1 space-y-0.5">
+                                  {matchingLines.map((line) => (
+                                    <li
+                                      key={line.field}
+                                      className="truncate text-xs text-foreground/80"
+                                    >
+                                      <span className="font-medium">
+                                        {line.label}:
+                                      </span>{' '}
+                                      {line.names}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
                             </div>
                           </label>
                         </li>

@@ -1,4 +1,9 @@
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
+import {
+  activeYesMemberCriteriaFromFilters,
+  matchingMembersForCriteria,
+  personSearchText,
+} from '@/features/family-query/matching-members'
 import type { FamilyFilter } from '@/features/family-query/types'
 
 function includesText(value: string | null | undefined, query: string) {
@@ -6,10 +11,27 @@ function includesText(value: string | null | undefined, query: string) {
   return (value ?? '').toLowerCase().includes(query.trim().toLowerCase())
 }
 
+function headDisplayName(ctx: FamilyReportContext): string {
+  if (!ctx.head) return ''
+  return [
+    ctx.head.firstName,
+    ctx.head.fatherName,
+    ctx.head.grandfatherName,
+    ctx.head.lastName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 export function matchesFamilyFilters(
   ctx: FamilyReportContext,
   filters: FamilyFilter[],
 ): boolean {
+  const matchingMembers = matchingMembersForCriteria(
+    ctx,
+    activeYesMemberCriteriaFromFilters(filters),
+  )
+
   for (const filter of filters) {
     switch (filter.field) {
       case 'campId':
@@ -85,22 +107,23 @@ export function matchesFamilyFilters(
         if (filter.value != null && ctx.femaleCount < filter.value) return false
         break
       case 'headName': {
-        const name = ctx.head
-          ? [
-              ctx.head.firstName,
-              ctx.head.fatherName,
-              ctx.head.grandfatherName,
-              ctx.head.lastName,
-            ]
-              .filter(Boolean)
-              .join(' ')
-          : ''
-        if (!includesText(name, filter.value)) return false
+        const haystack = [
+          headDisplayName(ctx),
+          ...matchingMembers.map(personSearchText),
+        ]
+          .filter(Boolean)
+          .join(' ')
+        if (!includesText(haystack, filter.value)) return false
         break
       }
-      case 'headNationalId':
-        if (!includesText(ctx.head?.nationalId, filter.value)) return false
+      case 'headNationalId': {
+        const ids = [
+          ctx.head?.nationalId,
+          ...matchingMembers.map((person) => person.nationalId),
+        ]
+        if (!ids.some((id) => includesText(id, filter.value))) return false
         break
+      }
     }
   }
   return true

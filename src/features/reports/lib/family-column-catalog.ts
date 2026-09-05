@@ -50,6 +50,16 @@ export type FamilyReportContext = {
   injuryCount: number
   hasPregnantOrBreastfeeding: boolean
   isWomanHeaded: boolean
+  /** Living members with at least one disability */
+  disabilityMembers: Person[]
+  /** Living members with at least one chronic disease */
+  chronicDiseaseMembers: Person[]
+  /** Living members who are pregnant or breastfeeding */
+  pregnantOrBreastfeedingMembers: Person[]
+  /** Living members aged 60+ */
+  elderlyMembers: Person[]
+  /** Person(s) who make the household woman-headed */
+  womanHeadedMembers: Person[]
   /** 1-based row index after filtering/sorting */
   rowIndex: number
 }

@@ -29,7 +29,9 @@ import { ROUTES } from '@/constants/routes'
 import {
   EMPTY_FAMILY_FILTERS,
   FamilyFiltersPanel,
+  activeYesMemberCriteriaFromState,
   filtersStateToFamilyFilters,
+  formatMemberNames,
   matchesFamilyFilters,
   type FamilyFiltersState,
 } from '@/features/family-query'
@@ -107,6 +109,27 @@ function YesNoBadge({ value, yesLabel, noLabel }: {
   )
 }
 
+function MemberCriterionCell({
+  value,
+  names,
+  yesLabel,
+  noLabel,
+}: {
+  value: boolean
+  names: string
+  yesLabel: string
+  noLabel: string
+}) {
+  return (
+    <div className="space-y-1">
+      <YesNoBadge value={value} yesLabel={yesLabel} noLabel={noLabel} />
+      {names ? (
+        <p className="text-xs leading-snug text-foreground/80">{names}</p>
+      ) : null}
+    </div>
+  )
+}
+
 export function FamiliesPage() {
   const { t } = useTranslation()
   const { contexts, isLoading: contextsLoading } = useFamilyReportContexts()
@@ -127,6 +150,18 @@ export function FamiliesPage() {
 
   const filtersActive = activeFilters.length > 0
   const isLoading = contextsLoading
+  const forceVisibleColumns = useMemo(() => {
+    const active = new Set(activeYesMemberCriteriaFromState(filters))
+    const ids: string[] = []
+    if (active.has('hasDisability')) ids.push('hasDisability')
+    if (active.has('hasChronicDisease')) ids.push('hasChronicDisease')
+    if (active.has('hasPregnantOrBreastfeeding')) {
+      ids.push('pregnantOrBreastfeeding')
+    }
+    if (active.has('isWomanHeaded')) ids.push('womanHeaded')
+    if (active.has('hasElderly')) ids.push('hasElderly')
+    return ids
+  }, [filters])
 
   async function handleArchive(id: string) {
     const confirmed = await confirm({
@@ -331,70 +366,102 @@ export function FamiliesPage() {
       {
         id: 'hasDisability',
         header: t('families.columns.hasDisability'),
-        accessorFn: (row) => (row.hasDisability ? t('common.yes') : t('common.no')),
+        accessorFn: (row) =>
+          [
+            row.hasDisability ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.disabilityMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
         cell: ({ row }) => (
-          <YesNoBadge
+          <MemberCriterionCell
             value={row.original.hasDisability}
+            names={formatMemberNames(row.original.disabilityMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />
         ),
-        size: 110,
+        size: 180,
       },
       {
         id: 'hasChronicDisease',
         header: t('families.columns.hasChronicDisease'),
         accessorFn: (row) =>
-          row.hasChronicDisease ? t('common.yes') : t('common.no'),
+          [
+            row.hasChronicDisease ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.chronicDiseaseMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
         cell: ({ row }) => (
-          <YesNoBadge
+          <MemberCriterionCell
             value={row.original.hasChronicDisease}
+            names={formatMemberNames(row.original.chronicDiseaseMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />
         ),
-        size: 120,
+        size: 190,
       },
       {
         id: 'pregnantOrBreastfeeding',
         header: t('families.columns.pregnantOrBreastfeeding'),
         accessorFn: (row) =>
-          row.hasPregnantOrBreastfeeding ? t('common.yes') : t('common.no'),
+          [
+            row.hasPregnantOrBreastfeeding ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.pregnantOrBreastfeedingMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
         cell: ({ row }) => (
-          <YesNoBadge
+          <MemberCriterionCell
             value={row.original.hasPregnantOrBreastfeeding}
+            names={formatMemberNames(row.original.pregnantOrBreastfeedingMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />
         ),
-        size: 140,
+        size: 200,
       },
       {
         id: 'womanHeaded',
         header: t('families.columns.womanHeaded'),
         accessorFn: (row) =>
-          row.isWomanHeaded ? t('common.yes') : t('common.no'),
+          [
+            row.isWomanHeaded ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.womanHeadedMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
         cell: ({ row }) => (
-          <YesNoBadge
+          <MemberCriterionCell
             value={row.original.isWomanHeaded}
+            names={formatMemberNames(row.original.womanHeadedMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />
         ),
-        size: 120,
+        size: 180,
       },
       {
         id: 'hasElderly',
         header: t('families.columns.hasElderly'),
-        accessorFn: (row) => (row.hasElderly ? t('common.yes') : t('common.no')),
+        accessorFn: (row) =>
+          [
+            row.hasElderly ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.elderlyMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
         cell: ({ row }) => (
-          <YesNoBadge
+          <MemberCriterionCell
             value={row.original.hasElderly}
+            names={formatMemberNames(row.original.elderlyMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />
         ),
-        size: 100,
+        size: 180,
       },
       {
         id: 'actions',
@@ -511,6 +578,7 @@ export function FamiliesPage() {
             pageSize={25}
             initialColumnVisibility={FAMILIES_TABLE_HIDDEN_BY_DEFAULT}
             columnVisibilityKey="families"
+            forceVisibleColumns={forceVisibleColumns}
           />
 
           <FamilyExportSheet
