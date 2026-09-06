@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { type ColumnDef } from '@tanstack/react-table'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -36,15 +36,21 @@ import {
 import { DateInput } from '@/components/forms/DateInput'
 import {
   fieldClassName,
+  filterFieldClassName,
   filterSelectClassName,
 } from '@/components/forms/field-styles'
 import { personDisplayName } from '@/constants/demographics'
 import { ROUTES } from '@/constants/routes'
 import { AddFamiliesSheet } from '@/features/aid/components/AddFamiliesSheet'
 import {
+  EMPTY_FAMILY_FILTERS,
   MATCHING_MEMBER_NAME_COLUMNS,
+  ageFiltersActiveFromState,
+  ageMatchColumnLabel,
   allMatchingMemberSearchText,
+  formatAgeMatchedMembers,
   matchingMemberNameFields,
+  type FamilyFiltersState,
   type MatchingMemberNameFields,
 } from '@/features/family-query'
 import {
@@ -67,6 +73,26 @@ import type {
 } from '@/types/entities'
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 
+const MATCH_FILTERS_STORAGE_PREFIX = 'aid-match-filters:'
+
+function loadStoredMatchFilters(
+  distributionId: string | undefined,
+): FamilyFiltersState {
+  if (!distributionId || typeof sessionStorage === 'undefined') {
+    return EMPTY_FAMILY_FILTERS
+  }
+  try {
+    const raw = sessionStorage.getItem(
+      `${MATCH_FILTERS_STORAGE_PREFIX}${distributionId}`,
+    )
+    if (!raw) return EMPTY_FAMILY_FILTERS
+    const parsed = JSON.parse(raw) as Partial<FamilyFiltersState>
+    return { ...EMPTY_FAMILY_FILTERS, ...parsed }
+  } catch {
+    return EMPTY_FAMILY_FILTERS
+  }
+}
+
 type EntryRow = {
   entry: AidDistributionFamily
   headName: string
@@ -76,6 +102,7 @@ type EntryRow = {
   familySize: number
   isArchived: boolean
   memberSearchText: string
+  ageMatchNames: string
 } & MatchingMemberNameFields
 
 export function AidDistributionDetailPage() {
@@ -100,11 +127,44 @@ export function AidDistributionDetailPage() {
   const [editingHeader, setEditingHeader] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [addFilters, setAddFilters] = useState<FamilyFiltersState>(() =>
+    loadStoredMatchFilters(distributionId),
+  )
+  const [matchFilters, setMatchFilters] = useState<FamilyFiltersState>(() =>
+    loadStoredMatchFilters(distributionId),
+  )
   const [name, setName] = useState('')
   const [type, setType] = useState<AidDistributionType>('FOOD')
   const [status, setStatus] = useState<AidDistributionStatus>('OPEN')
   const [distributionDate, setDistributionDate] = useState('')
   const [notes, setNotes] = useState('')
+
+  useEffect(() => {
+    const stored = loadStoredMatchFilters(distributionId)
+    setAddFilters(stored)
+    setMatchFilters(stored)
+  }, [distributionId])
+
+  useEffect(() => {
+    if (!distributionId) return
+    sessionStorage.setItem(
+      `${MATCH_FILTERS_STORAGE_PREFIX}${distributionId}`,
+      JSON.stringify(matchFilters),
+    )
+  }, [distributionId, matchFilters])
+
+  function updateMatchAgeField(
+    field: 'minAge' | 'maxAge' | 'minAgeMonths' | 'maxAgeMonths',
+    value: string,
+  ) {
+    setMatchFilters((prev) => ({ ...prev, [field]: value }))
+    setAddFilters((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const showAgeMatchColumn = ageFiltersActiveFromState(matchFilters)
+  const ageMatchHeader = showAgeMatchColumn
+    ? ageMatchColumnLabel(matchFilters, t)
+    : ''
 
   const contextByFamilyId = useMemo(() => {
     const map = new Map(contexts.map((ctx) => [ctx.family.id, ctx]))
@@ -148,10 +208,19 @@ export function AidDistributionDetailPage() {
         familySize: ctx?.familySize ?? 0,
         isArchived: Boolean(ctx?.family.deletedAt),
         memberSearchText: ctx ? allMatchingMemberSearchText(ctx) : '',
+        ageMatchNames: ctx
+          ? formatAgeMatchedMembers(ctx, matchFilters, t)
+          : '',
         ...matchingMemberNameFields(ctx),
       }
     })
-  }, [archivedContextByFamilyId, contextByFamilyId, entries, t])
+  }, [
+    archivedContextByFamilyId,
+    contextByFamilyId,
+    entries,
+    matchFilters,
+    t,
+  ])
 
   const existingFamilyIds = useMemo(
     () => new Set(entries.map((entry) => entry.familyId)),
@@ -284,6 +353,9 @@ export function AidDistributionDetailPage() {
         ...Object.fromEntries(
           visibleMemberColumns.map((column) => [column.id, row[column.id]]),
         ),
+        ...(showAgeMatchColumn
+          ? { ageMatchNames: row.ageMatchNames }
+          : {}),
         status: t(
           AID_ENTRY_STATUSES.find((item) => item.value === row.entry.status)
             ?.labelKey ?? row.entry.status,
@@ -303,6 +375,9 @@ export function AidDistributionDetailPage() {
           key: column.id,
           header: t(column.labelKey),
         })),
+        ...(showAgeMatchColumn
+          ? [{ key: 'ageMatchNames', header: ageMatchHeader }]
+          : []),
         { key: 'status', header: t('aid.columns.entryStatus') },
         { key: 'receivedAt', header: t('aid.columns.receivedAt') },
         { key: 'receivedBy', header: t('aid.columns.receivedBy') },
@@ -392,6 +467,17 @@ export function AidDistributionDetailPage() {
         cell: ({ row }: { row: { original: EntryRow } }) =>
           row.original[column.id] || t('common.emDash'),
       })),
+      ...(showAgeMatchColumn
+        ? [
+            {
+              id: 'ageMatchNames',
+              header: ageMatchHeader,
+              accessorFn: (row: EntryRow) => row.ageMatchNames,
+              cell: ({ row }: { row: { original: EntryRow } }) =>
+                row.original.ageMatchNames || t('common.emDash'),
+            },
+          ]
+        : []),
       {
         id: 'status',
         header: t('aid.columns.entryStatus'),
@@ -471,6 +557,8 @@ export function AidDistributionDetailPage() {
       i18n.language,
       updateEntryNotes,
       visibleMemberColumns,
+      showAgeMatchColumn,
+      ageMatchHeader,
     ],
   )
 
@@ -571,6 +659,69 @@ export function AidDistributionDetailPage() {
             {t('common.delete')}
           </Button>
         </div>
+      </div>
+
+      <div className="print:hidden grid gap-3 rounded-xl border border-border bg-muted/20 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="block min-w-0 space-y-1.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('reports.filters.minAge')}
+          </span>
+          <input
+            type="number"
+            min={0}
+            className={filterFieldClassName}
+            value={matchFilters.minAge}
+            onChange={(event) =>
+              updateMatchAgeField('minAge', event.target.value)
+            }
+            placeholder={t('reports.filters.ageFromPlaceholder')}
+          />
+        </label>
+        <label className="block min-w-0 space-y-1.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('reports.filters.maxAge')}
+          </span>
+          <input
+            type="number"
+            min={0}
+            className={filterFieldClassName}
+            value={matchFilters.maxAge}
+            onChange={(event) =>
+              updateMatchAgeField('maxAge', event.target.value)
+            }
+            placeholder={t('reports.filters.ageToPlaceholder')}
+          />
+        </label>
+        <label className="block min-w-0 space-y-1.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('reports.filters.minAgeMonths')}
+          </span>
+          <input
+            type="number"
+            min={0}
+            className={filterFieldClassName}
+            value={matchFilters.minAgeMonths}
+            onChange={(event) =>
+              updateMatchAgeField('minAgeMonths', event.target.value)
+            }
+            placeholder={t('reports.filters.ageMonthsFromPlaceholder')}
+          />
+        </label>
+        <label className="block min-w-0 space-y-1.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('reports.filters.maxAgeMonths')}
+          </span>
+          <input
+            type="number"
+            min={0}
+            className={filterFieldClassName}
+            value={matchFilters.maxAgeMonths}
+            onChange={(event) =>
+              updateMatchAgeField('maxAgeMonths', event.target.value)
+            }
+            placeholder={t('reports.filters.ageMonthsToPlaceholder')}
+          />
+        </label>
       </div>
 
       <Dialog open={editingHeader} onOpenChange={setEditingHeader}>
@@ -694,6 +845,9 @@ export function AidDistributionDetailPage() {
                   {t(column.labelKey)}
                 </th>
               ))}
+              {showAgeMatchColumn ? (
+                <th className="border border-black p-1">{ageMatchHeader}</th>
+              ) : null}
               <th className="border border-black p-1">
                 {t('aid.columns.entryStatus')}
               </th>
@@ -722,6 +876,11 @@ export function AidDistributionDetailPage() {
                     {row[column.id] || t('common.emDash')}
                   </td>
                 ))}
+                {showAgeMatchColumn ? (
+                  <td className="border border-black p-1">
+                    {row.ageMatchNames || t('common.emDash')}
+                  </td>
+                ) : null}
                 <td className="border border-black p-1">
                   {t(
                     AID_ENTRY_STATUSES.find(
@@ -788,6 +947,7 @@ export function AidDistributionDetailPage() {
                 row.womanHeadedNames,
                 row.elderlyNames,
                 row.childNames,
+                row.ageMatchNames,
                 row.memberSearchText,
                 row.entry.status,
                 row.entry.notes,
@@ -810,6 +970,12 @@ export function AidDistributionDetailPage() {
         onOpenChange={setAddOpen}
         existingFamilyIds={existingFamilyIds}
         onAdd={addFamilies}
+        filters={addFilters}
+        onFiltersChange={setAddFilters}
+        onFiltersApplied={(next) => {
+          setMatchFilters(next)
+          setAddFilters(next)
+        }}
       />
     </div>
   )

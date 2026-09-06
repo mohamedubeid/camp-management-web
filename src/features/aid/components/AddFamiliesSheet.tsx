@@ -31,6 +31,9 @@ type AddFamiliesSheetProps = {
   onOpenChange: (open: boolean) => void
   existingFamilyIds: Set<string>
   onAdd: (familyIds: string[]) => Promise<unknown>
+  filters: FamilyFiltersState
+  onFiltersChange: (next: FamilyFiltersState) => void
+  onFiltersApplied?: (next: FamilyFiltersState) => void
 }
 
 export function AddFamiliesSheet({
@@ -38,6 +41,9 @@ export function AddFamiliesSheet({
   onOpenChange,
   existingFamilyIds,
   onAdd,
+  filters,
+  onFiltersChange,
+  onFiltersApplied,
 }: AddFamiliesSheetProps) {
   const { t } = useTranslation()
   const { contexts, isLoading } = useFamilyReportContexts()
@@ -46,7 +52,6 @@ export function AddFamiliesSheet({
   const { governorates } = useGovernorates()
   const { cities } = useCities()
 
-  const [filters, setFilters] = useState<FamilyFiltersState>(EMPTY_FAMILY_FILTERS)
   const [searched, setSearched] = useState(false)
   const [appliedFilters, setAppliedFilters] = useState(filters)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -64,6 +69,7 @@ export function AddFamiliesSheet({
 
   function handleSearch() {
     setAppliedFilters(filters)
+    onFiltersApplied?.(filters)
     setSearched(true)
     setSelected(new Set())
   }
@@ -117,9 +123,11 @@ export function AddFamiliesSheet({
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
           <FamilyFiltersPanel
             filters={filters}
-            onChange={setFilters}
+            onChange={onFiltersChange}
             onReset={() => {
-              setFilters(EMPTY_FAMILY_FILTERS)
+              onFiltersChange(EMPTY_FAMILY_FILTERS)
+              onFiltersApplied?.(EMPTY_FAMILY_FILTERS)
+              setAppliedFilters(EMPTY_FAMILY_FILTERS)
               setSearched(false)
               setSelected(new Set())
             }}

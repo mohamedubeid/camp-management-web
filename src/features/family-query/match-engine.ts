@@ -1,7 +1,9 @@
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 import {
+  ageMonthsRangeFromFilters,
   ageRangeFromFilters,
   matchingMembersForFilters,
+  membersInAgeMonthsRange,
   membersInAgeRange,
   personSearchText,
 } from '@/features/family-query/matching-members'
@@ -30,6 +32,7 @@ export function matchesFamilyFilters(
 ): boolean {
   const matchingMembers = matchingMembersForFilters(ctx, filters)
   const ageRange = ageRangeFromFilters(filters)
+  const ageMonthsRange = ageMonthsRangeFromFilters(filters)
 
   for (const filter of filters) {
     switch (filter.field) {
@@ -112,7 +115,9 @@ export function matchesFamilyFilters(
         break
       case 'minAge':
       case 'maxAge':
-        // Applied once below after the loop via ageRange.
+      case 'minAgeMonths':
+      case 'maxAgeMonths':
+        // Applied once below after the loop via age / months ranges.
         break
       case 'headName': {
         const haystack = [
@@ -136,6 +141,13 @@ export function matchesFamilyFilters(
   }
 
   if (ageRange && membersInAgeRange(ctx, ageRange).length === 0) {
+    return false
+  }
+
+  if (
+    ageMonthsRange &&
+    membersInAgeMonthsRange(ctx, ageMonthsRange).length === 0
+  ) {
     return false
   }
 

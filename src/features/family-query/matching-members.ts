@@ -1,4 +1,8 @@
-import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import {
+  ageFromBirthDate,
+  ageInMonthsFromBirthDate,
+  formatAgeFromBirthDate,
+} from '@/features/families/schemas/household.schema'
 import { personFourPartName } from '@/features/reports/lib/family-column-catalog'
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 import type { FamilyFilter, FamilyFiltersState } from '@/features/family-query/types'
@@ -38,6 +42,11 @@ export type AgeRange = {
   maxAge: number | null
 }
 
+export type AgeMonthsRange = {
+  minAgeMonths: number | null
+  maxAgeMonths: number | null
+}
+
 export function membersForCriterion(
   ctx: FamilyReportContext,
   field: MemberCriterionField,
@@ -75,6 +84,21 @@ export function formatMemberNames(members: Person[]): string {
   return members.map(personFourPartName).filter(Boolean).join('، ')
 }
 
+export function formatMemberNamesWithAge(
+  members: Person[],
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string {
+  return members
+    .map((person) => {
+      const name = personFourPartName(person)
+      if (!name) return ''
+      const age = formatAgeFromBirthDate(person.birthDate ?? undefined, t)
+      return age ? `${name} (${age})` : name
+    })
+    .filter(Boolean)
+    .join('، ')
+}
+
 export function ageRangeFromFilters(filters: FamilyFilter[]): AgeRange | null {
   let minAge: number | null = null
   let maxAge: number | null = null
@@ -100,6 +124,39 @@ export function ageRangeFromState(state: FamilyFiltersState): AgeRange | null {
   }
 }
 
+export function ageMonthsRangeFromFilters(
+  filters: FamilyFilter[],
+): AgeMonthsRange | null {
+  let minAgeMonths: number | null = null
+  let maxAgeMonths: number | null = null
+  for (const filter of filters) {
+    if (filter.field === 'minAgeMonths' && filter.value != null) {
+      minAgeMonths = filter.value
+    }
+    if (filter.field === 'maxAgeMonths' && filter.value != null) {
+      maxAgeMonths = filter.value
+    }
+  }
+  if (minAgeMonths == null && maxAgeMonths == null) return null
+  return { minAgeMonths, maxAgeMonths }
+}
+
+export function ageMonthsRangeFromState(
+  state: FamilyFiltersState,
+): AgeMonthsRange | null {
+  const minRaw = state.minAgeMonths.trim()
+  const maxRaw = state.maxAgeMonths.trim()
+  const minAgeMonths = minRaw ? Number(minRaw) : null
+  const maxAgeMonths = maxRaw ? Number(maxRaw) : null
+  const hasMin = minAgeMonths != null && Number.isFinite(minAgeMonths)
+  const hasMax = maxAgeMonths != null && Number.isFinite(maxAgeMonths)
+  if (!hasMin && !hasMax) return null
+  return {
+    minAgeMonths: hasMin ? minAgeMonths : null,
+    maxAgeMonths: hasMax ? maxAgeMonths : null,
+  }
+}
+
 export function membersInAgeRange(
   ctx: FamilyReportContext,
   range: AgeRange,
@@ -109,6 +166,19 @@ export function membersInAgeRange(
     if (age == null) return false
     if (range.minAge != null && age < range.minAge) return false
     if (range.maxAge != null && age > range.maxAge) return false
+    return true
+  })
+}
+
+export function membersInAgeMonthsRange(
+  ctx: FamilyReportContext,
+  range: AgeMonthsRange,
+): Person[] {
+  return ctx.members.filter((person) => {
+    const months = ageInMonthsFromBirthDate(person.birthDate ?? undefined)
+    if (months == null) return false
+    if (range.minAgeMonths != null && months < range.minAgeMonths) return false
+    if (range.maxAgeMonths != null && months > range.maxAgeMonths) return false
     return true
   })
 }
@@ -137,7 +207,8 @@ export function memberNameSearchActiveFromState(
 ): boolean {
   return (
     activeYesMemberCriteriaFromState(state).length > 0 ||
-    ageRangeFromState(state) != null
+    ageRangeFromState(state) != null ||
+    ageMonthsRangeFromState(state) != null
   )
 }
 
@@ -182,6 +253,15 @@ export function matchingMembersForFilters(
     }
   }
 
+  const monthsRange = ageMonthsRangeFromFilters(filters)
+  if (monthsRange) {
+    for (const person of membersInAgeMonthsRange(ctx, monthsRange)) {
+      if (seen.has(person.id)) continue
+      seen.add(person.id)
+      members.push(person)
+    }
+  }
+
   return members
 }
 
@@ -198,6 +278,79 @@ function ageRangeLabel(
     return t('aid.columns.ageFromMembers', { age: range.minAge })
   }
   return t('aid.columns.ageToMembers', { age: range.maxAge ?? '' })
+}
+
+function ageMonthsRangeLabel(
+  range: AgeMonthsRange,
+  t: (key: string, options?: Record<string, string | number>) => string,
+): string {
+  if (range.minAgeMonths != null && range.maxAgeMonths != null) {
+    return t('aid.columns.ageMonthsRangeMembers', {
+      range: `${range.minAgeMonths}–${range.maxAgeMonths}`,
+    })
+  }
+  if (range.minAgeMonths != null) {
+    return t('aid.columns.ageMonthsFromMembers', {
+      months: range.minAgeMonths,
+    })
+  }
+  return t('aid.columns.ageMonthsToMembers', {
+    months: range.maxAgeMonths ?? '',
+  })
+}
+
+export function ageFiltersActiveFromState(state: FamilyFiltersState): boolean {
+  return (
+    ageRangeFromState(state) != null || ageMonthsRangeFromState(state) != null
+  )
+}
+
+export function membersMatchingAgeFilters(
+  ctx: FamilyReportContext,
+  state: FamilyFiltersState,
+): Person[] {
+  const seen = new Set<string>()
+  const members: Person[] = []
+  const range = ageRangeFromState(state)
+  if (range) {
+    for (const person of membersInAgeRange(ctx, range)) {
+      if (seen.has(person.id)) continue
+      seen.add(person.id)
+      members.push(person)
+    }
+  }
+  const monthsRange = ageMonthsRangeFromState(state)
+  if (monthsRange) {
+    for (const person of membersInAgeMonthsRange(ctx, monthsRange)) {
+      if (seen.has(person.id)) continue
+      seen.add(person.id)
+      members.push(person)
+    }
+  }
+  return members
+}
+
+export function ageMatchColumnLabel(
+  state: FamilyFiltersState,
+  t: (key: string, options?: Record<string, string | number>) => string,
+): string {
+  const range = ageRangeFromState(state)
+  const monthsRange = ageMonthsRangeFromState(state)
+  if (range && monthsRange) {
+    return `${ageRangeLabel(range, t)} / ${ageMonthsRangeLabel(monthsRange, t)}`
+  }
+  if (range) return ageRangeLabel(range, t)
+  if (monthsRange) return ageMonthsRangeLabel(monthsRange, t)
+  return t('aid.columns.ageMatchMembers')
+}
+
+export function formatAgeMatchedMembers(
+  ctx: FamilyReportContext,
+  state: FamilyFiltersState,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string {
+  if (!ageFiltersActiveFromState(state)) return ''
+  return formatMemberNamesWithAge(membersMatchingAgeFilters(ctx, state), t)
 }
 
 export function matchingCriterionLines(
@@ -217,7 +370,7 @@ export function matchingCriterionLines(
 export function matchingFilterNameLines(
   ctx: FamilyReportContext,
   state: FamilyFiltersState,
-  t: (key: string, options?: Record<string, string | number>) => string,
+  t: (key: string, options?: Record<string, unknown>) => string,
 ): { field: string; label: string; names: string }[] {
   const lines = matchingCriterionLines(
     ctx,
@@ -226,11 +379,28 @@ export function matchingFilterNameLines(
   )
   const range = ageRangeFromState(state)
   if (range) {
-    const names = formatMemberNames(membersInAgeRange(ctx, range))
+    const names = formatMemberNamesWithAge(
+      membersInAgeRange(ctx, range),
+      t,
+    )
     if (names) {
       lines.push({
         field: 'ageRange',
         label: ageRangeLabel(range, t),
+        names,
+      })
+    }
+  }
+  const monthsRange = ageMonthsRangeFromState(state)
+  if (monthsRange) {
+    const names = formatMemberNamesWithAge(
+      membersInAgeMonthsRange(ctx, monthsRange),
+      t,
+    )
+    if (names) {
+      lines.push({
+        field: 'ageMonthsRange',
+        label: ageMonthsRangeLabel(monthsRange, t),
         names,
       })
     }

@@ -505,6 +505,15 @@ export function ageFromBirthDate(birthDate: string | undefined): number | null {
   return parts ? parts.years : null
 }
 
+/** Total completed months since birth (years × 12 + months). */
+export function ageInMonthsFromBirthDate(
+  birthDate: string | undefined,
+): number | null {
+  const parts = agePartsFromBirthDate(birthDate)
+  if (!parts) return null
+  return parts.years * 12 + parts.months
+}
+
 /** Completed years and months since birth (Gregorian). */
 export function agePartsFromBirthDate(
   birthDate: string | undefined,

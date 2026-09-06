@@ -46,6 +46,8 @@ const ADVANCED_KEYS = [
   'hasChildren',
   'minAge',
   'maxAge',
+  'minAgeMonths',
+  'maxAgeMonths',
   'minChildren',
   'minMales',
   'minFemales',
@@ -360,6 +362,28 @@ export function FamilyFiltersPanel({
                 value={filters.maxAge}
                 onChange={(event) => update('maxAge', event.target.value)}
                 placeholder={t('reports.filters.ageToPlaceholder')}
+              />
+            </FilterField>
+
+            <FilterField label={t('reports.filters.minAgeMonths')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.minAgeMonths}
+                onChange={(event) => update('minAgeMonths', event.target.value)}
+                placeholder={t('reports.filters.ageMonthsFromPlaceholder')}
+              />
+            </FilterField>
+
+            <FilterField label={t('reports.filters.maxAgeMonths')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.maxAgeMonths}
+                onChange={(event) => update('maxAgeMonths', event.target.value)}
+                placeholder={t('reports.filters.ageMonthsToPlaceholder')}
               />
             </FilterField>
           </>

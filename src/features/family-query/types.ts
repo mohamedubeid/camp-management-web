@@ -20,6 +20,8 @@ export type FamilyFilter =
   | { field: 'minFemales'; value: number | null }
   | { field: 'minAge'; value: number | null }
   | { field: 'maxAge'; value: number | null }
+  | { field: 'minAgeMonths'; value: number | null }
+  | { field: 'maxAgeMonths'; value: number | null }
   | { field: 'headName'; value: string }
   | { field: 'headNationalId'; value: string }
 
@@ -46,6 +48,8 @@ export type FamilyFiltersState = {
   minFemales: string
   minAge: string
   maxAge: string
+  minAgeMonths: string
+  maxAgeMonths: string
   headName: string
   headNationalId: string
 }
@@ -73,6 +77,8 @@ export const EMPTY_FAMILY_FILTERS: FamilyFiltersState = {
   minFemales: '',
   minAge: '',
   maxAge: '',
+  minAgeMonths: '',
+  maxAgeMonths: '',
   headName: '',
   headNationalId: '',
 }
@@ -89,7 +95,9 @@ function pushNumberFilter(
     | 'minMales'
     | 'minFemales'
     | 'minAge'
-    | 'maxAge',
+    | 'maxAge'
+    | 'minAgeMonths'
+    | 'maxAgeMonths',
   raw: string,
 ) {
   const trimmed = raw.trim()
@@ -146,6 +154,8 @@ export function filtersStateToFamilyFilters(
   pushNumberFilter(filters, 'minFemales', state.minFemales)
   pushNumberFilter(filters, 'minAge', state.minAge)
   pushNumberFilter(filters, 'maxAge', state.maxAge)
+  pushNumberFilter(filters, 'minAgeMonths', state.minAgeMonths)
+  pushNumberFilter(filters, 'maxAgeMonths', state.maxAgeMonths)
 
   if (state.headName.trim())
     filters.push({ field: 'headName', value: state.headName })
@@ -227,6 +237,12 @@ export function familyFiltersToState(
         break
       case 'maxAge':
         if (filter.value != null) state.maxAge = String(filter.value)
+        break
+      case 'minAgeMonths':
+        if (filter.value != null) state.minAgeMonths = String(filter.value)
+        break
+      case 'maxAgeMonths':
+        if (filter.value != null) state.maxAgeMonths = String(filter.value)
         break
       case 'headName':
         state.headName = filter.value
