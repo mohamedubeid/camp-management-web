@@ -1,3 +1,4 @@
+import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import { personFourPartName } from '@/features/reports/lib/family-column-catalog'
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 import type { FamilyFilter, FamilyFiltersState } from '@/features/family-query/types'
@@ -9,6 +10,7 @@ export type MemberCriterionField =
   | 'hasPregnantOrBreastfeeding'
   | 'isWomanHeaded'
   | 'hasElderly'
+  | 'hasChildren'
 
 export const MEMBER_CRITERION_FIELDS = [
   'hasDisability',
@@ -16,6 +18,7 @@ export const MEMBER_CRITERION_FIELDS = [
   'hasPregnantOrBreastfeeding',
   'isWomanHeaded',
   'hasElderly',
+  'hasChildren',
 ] as const satisfies readonly MemberCriterionField[]
 
 export const MEMBER_CRITERION_LABEL_KEYS: Record<
@@ -27,6 +30,12 @@ export const MEMBER_CRITERION_LABEL_KEYS: Record<
   hasPregnantOrBreastfeeding: 'aid.columns.pregnantOrBreastfeedingMembers',
   isWomanHeaded: 'aid.columns.womanHeadedMembers',
   hasElderly: 'aid.columns.elderlyMembers',
+  hasChildren: 'aid.columns.childMembers',
+}
+
+export type AgeRange = {
+  minAge: number | null
+  maxAge: number | null
 }
 
 export function membersForCriterion(
@@ -44,6 +53,8 @@ export function membersForCriterion(
       return ctx.womanHeadedMembers
     case 'hasElderly':
       return ctx.elderlyMembers
+    case 'hasChildren':
+      return ctx.childMembers
   }
 }
 
@@ -62,6 +73,44 @@ export function personSearchText(person: Person): string {
 
 export function formatMemberNames(members: Person[]): string {
   return members.map(personFourPartName).filter(Boolean).join('، ')
+}
+
+export function ageRangeFromFilters(filters: FamilyFilter[]): AgeRange | null {
+  let minAge: number | null = null
+  let maxAge: number | null = null
+  for (const filter of filters) {
+    if (filter.field === 'minAge' && filter.value != null) minAge = filter.value
+    if (filter.field === 'maxAge' && filter.value != null) maxAge = filter.value
+  }
+  if (minAge == null && maxAge == null) return null
+  return { minAge, maxAge }
+}
+
+export function ageRangeFromState(state: FamilyFiltersState): AgeRange | null {
+  const minRaw = state.minAge.trim()
+  const maxRaw = state.maxAge.trim()
+  const minAge = minRaw ? Number(minRaw) : null
+  const maxAge = maxRaw ? Number(maxRaw) : null
+  const hasMin = minAge != null && Number.isFinite(minAge)
+  const hasMax = maxAge != null && Number.isFinite(maxAge)
+  if (!hasMin && !hasMax) return null
+  return {
+    minAge: hasMin ? minAge : null,
+    maxAge: hasMax ? maxAge : null,
+  }
+}
+
+export function membersInAgeRange(
+  ctx: FamilyReportContext,
+  range: AgeRange,
+): Person[] {
+  return ctx.members.filter((person) => {
+    const age = ageFromBirthDate(person.birthDate ?? undefined)
+    if (age == null) return false
+    if (range.minAge != null && age < range.minAge) return false
+    if (range.maxAge != null && age > range.maxAge) return false
+    return true
+  })
 }
 
 export function activeYesMemberCriteriaFromFilters(
@@ -83,6 +132,15 @@ export function activeYesMemberCriteriaFromState(
   return MEMBER_CRITERION_FIELDS.filter((field) => state[field] === 'yes')
 }
 
+export function memberNameSearchActiveFromState(
+  state: FamilyFiltersState,
+): boolean {
+  return (
+    activeYesMemberCriteriaFromState(state).length > 0 ||
+    ageRangeFromState(state) != null
+  )
+}
+
 export function matchingMembersForCriteria(
   ctx: FamilyReportContext,
   criteria: readonly MemberCriterionField[],
@@ -99,11 +157,54 @@ export function matchingMembersForCriteria(
   return members
 }
 
+export function matchingMembersForFilters(
+  ctx: FamilyReportContext,
+  filters: FamilyFilter[],
+): Person[] {
+  const seen = new Set<string>()
+  const members: Person[] = []
+
+  for (const person of matchingMembersForCriteria(
+    ctx,
+    activeYesMemberCriteriaFromFilters(filters),
+  )) {
+    if (seen.has(person.id)) continue
+    seen.add(person.id)
+    members.push(person)
+  }
+
+  const range = ageRangeFromFilters(filters)
+  if (range) {
+    for (const person of membersInAgeRange(ctx, range)) {
+      if (seen.has(person.id)) continue
+      seen.add(person.id)
+      members.push(person)
+    }
+  }
+
+  return members
+}
+
+function ageRangeLabel(
+  range: AgeRange,
+  t: (key: string, options?: Record<string, string | number>) => string,
+): string {
+  if (range.minAge != null && range.maxAge != null) {
+    return t('aid.columns.ageRangeMembers', {
+      range: `${range.minAge}–${range.maxAge}`,
+    })
+  }
+  if (range.minAge != null) {
+    return t('aid.columns.ageFromMembers', { age: range.minAge })
+  }
+  return t('aid.columns.ageToMembers', { age: range.maxAge ?? '' })
+}
+
 export function matchingCriterionLines(
   ctx: FamilyReportContext,
   criteria: readonly MemberCriterionField[],
-  t: (key: string) => string,
-): { field: MemberCriterionField; label: string; names: string }[] {
+  t: (key: string, options?: Record<string, string | number>) => string,
+): { field: string; label: string; names: string }[] {
   return criteria
     .map((field) => ({
       field,
@@ -111,6 +212,30 @@ export function matchingCriterionLines(
       names: formatMemberNames(membersForCriterion(ctx, field)),
     }))
     .filter((line) => line.names.length > 0)
+}
+
+export function matchingFilterNameLines(
+  ctx: FamilyReportContext,
+  state: FamilyFiltersState,
+  t: (key: string, options?: Record<string, string | number>) => string,
+): { field: string; label: string; names: string }[] {
+  const lines = matchingCriterionLines(
+    ctx,
+    activeYesMemberCriteriaFromState(state),
+    t,
+  )
+  const range = ageRangeFromState(state)
+  if (range) {
+    const names = formatMemberNames(membersInAgeRange(ctx, range))
+    if (names) {
+      lines.push({
+        field: 'ageRange',
+        label: ageRangeLabel(range, t),
+        names,
+      })
+    }
+  }
+  return lines
 }
 
 export function allMatchingMemberSearchText(ctx: FamilyReportContext): string {
@@ -125,6 +250,7 @@ export type MatchingMemberNameFields = {
   pregnantOrBreastfeedingNames: string
   womanHeadedNames: string
   elderlyNames: string
+  childNames: string
 }
 
 export const MATCHING_MEMBER_NAME_COLUMNS: {
@@ -157,6 +283,11 @@ export const MATCHING_MEMBER_NAME_COLUMNS: {
     field: 'hasElderly',
     labelKey: MEMBER_CRITERION_LABEL_KEYS.hasElderly,
   },
+  {
+    id: 'childNames',
+    field: 'hasChildren',
+    labelKey: MEMBER_CRITERION_LABEL_KEYS.hasChildren,
+  },
 ]
 
 export function matchingMemberNameFields(
@@ -172,5 +303,6 @@ export function matchingMemberNameFields(
       : '',
     womanHeadedNames: ctx ? formatMemberNames(ctx.womanHeadedMembers) : '',
     elderlyNames: ctx ? formatMemberNames(ctx.elderlyMembers) : '',
+    childNames: ctx ? formatMemberNames(ctx.childMembers) : '',
   }
 }

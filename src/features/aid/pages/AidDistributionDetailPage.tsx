@@ -787,6 +787,7 @@ export function AidDistributionDetailPage() {
                 row.pregnantOrBreastfeedingNames,
                 row.womanHeadedNames,
                 row.elderlyNames,
+                row.childNames,
                 row.memberSearchText,
                 row.entry.status,
                 row.entry.notes,

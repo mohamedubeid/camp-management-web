@@ -12,11 +12,14 @@ export type FamilyFilter =
   | { field: 'hasPregnantOrBreastfeeding'; value: boolean | null }
   | { field: 'isWomanHeaded'; value: boolean | null }
   | { field: 'hasElderly'; value: boolean | null }
+  | { field: 'hasChildren'; value: boolean | null }
   | { field: 'minFamilySize'; value: number | null }
   | { field: 'maxFamilySize'; value: number | null }
   | { field: 'minChildren'; value: number | null }
   | { field: 'minMales'; value: number | null }
   | { field: 'minFemales'; value: number | null }
+  | { field: 'minAge'; value: number | null }
+  | { field: 'maxAge'; value: number | null }
   | { field: 'headName'; value: string }
   | { field: 'headNationalId'; value: string }
 
@@ -35,11 +38,14 @@ export type FamilyFiltersState = {
   hasPregnantOrBreastfeeding: '' | 'yes' | 'no'
   isWomanHeaded: '' | 'yes' | 'no'
   hasElderly: '' | 'yes' | 'no'
+  hasChildren: '' | 'yes' | 'no'
   minFamilySize: string
   maxFamilySize: string
   minChildren: string
   minMales: string
   minFemales: string
+  minAge: string
+  maxAge: string
   headName: string
   headNationalId: string
 }
@@ -59,11 +65,14 @@ export const EMPTY_FAMILY_FILTERS: FamilyFiltersState = {
   hasPregnantOrBreastfeeding: '',
   isWomanHeaded: '',
   hasElderly: '',
+  hasChildren: '',
   minFamilySize: '',
   maxFamilySize: '',
   minChildren: '',
   minMales: '',
   minFemales: '',
+  minAge: '',
+  maxAge: '',
   headName: '',
   headNationalId: '',
 }
@@ -78,7 +87,9 @@ function pushNumberFilter(
     | 'maxFamilySize'
     | 'minChildren'
     | 'minMales'
-    | 'minFemales',
+    | 'minFemales'
+    | 'minAge'
+    | 'maxAge',
   raw: string,
 ) {
   const trimmed = raw.trim()
@@ -123,12 +134,18 @@ export function filtersStateToFamilyFilters(
     filters.push({ field: 'hasElderly', value: true })
   if (state.hasElderly === 'no')
     filters.push({ field: 'hasElderly', value: false })
+  if (state.hasChildren === 'yes')
+    filters.push({ field: 'hasChildren', value: true })
+  if (state.hasChildren === 'no')
+    filters.push({ field: 'hasChildren', value: false })
 
   pushNumberFilter(filters, 'minFamilySize', state.minFamilySize)
   pushNumberFilter(filters, 'maxFamilySize', state.maxFamilySize)
   pushNumberFilter(filters, 'minChildren', state.minChildren)
   pushNumberFilter(filters, 'minMales', state.minMales)
   pushNumberFilter(filters, 'minFemales', state.minFemales)
+  pushNumberFilter(filters, 'minAge', state.minAge)
+  pushNumberFilter(filters, 'maxAge', state.maxAge)
 
   if (state.headName.trim())
     filters.push({ field: 'headName', value: state.headName })
@@ -186,6 +203,10 @@ export function familyFiltersToState(
         if (filter.value === true) state.hasElderly = 'yes'
         else if (filter.value === false) state.hasElderly = 'no'
         break
+      case 'hasChildren':
+        if (filter.value === true) state.hasChildren = 'yes'
+        else if (filter.value === false) state.hasChildren = 'no'
+        break
       case 'minFamilySize':
         if (filter.value != null) state.minFamilySize = String(filter.value)
         break
@@ -200,6 +221,12 @@ export function familyFiltersToState(
         break
       case 'minFemales':
         if (filter.value != null) state.minFemales = String(filter.value)
+        break
+      case 'minAge':
+        if (filter.value != null) state.minAge = String(filter.value)
+        break
+      case 'maxAge':
+        if (filter.value != null) state.maxAge = String(filter.value)
         break
       case 'headName':
         state.headName = filter.value

@@ -15,10 +15,9 @@ import { personDisplayName } from '@/constants/demographics'
 import {
   EMPTY_FAMILY_FILTERS,
   FamilyFiltersPanel,
-  activeYesMemberCriteriaFromState,
   filtersStateToFamilyFilters,
   matchesFamilyFilters,
-  matchingCriterionLines,
+  matchingFilterNameLines,
   type FamilyFiltersState,
 } from '@/features/family-query'
 import { useCamps } from '@/hooks/useCamps'
@@ -62,11 +61,6 @@ export function AddFamiliesSheet({
         matchesFamilyFilters(ctx, familyFilters),
     )
   }, [appliedFilters, contexts, existingFamilyIds, searched])
-
-  const activeMemberCriteria = useMemo(
-    () => activeYesMemberCriteriaFromState(appliedFilters),
-    [appliedFilters],
-  )
 
   function handleSearch() {
     setAppliedFilters(filters)
@@ -173,9 +167,9 @@ export function AddFamiliesSheet({
                       const headName = ctx.head
                         ? personDisplayName(ctx.head)
                         : t('common.emDash')
-                      const matchingLines = matchingCriterionLines(
+                      const matchingLines = matchingFilterNameLines(
                         ctx,
-                        activeMemberCriteria,
+                        appliedFilters,
                         t,
                       )
                       return (

@@ -3,6 +3,9 @@ import type { FamilyRole, Gender, MaritalStatus } from '@/types/entities'
 /** Completed years at which a living person counts as elderly (كبار السن). */
 export const ELDERLY_MIN_AGE = 60
 
+/** Inclusive max completed years for a living person to count as a child (أطفال). */
+export const CHILD_MAX_AGE = 18
+
 export const FAMILY_ROLE_OPTIONS: {
   value: FamilyRole
   labelKey: string

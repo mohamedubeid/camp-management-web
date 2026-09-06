@@ -37,6 +37,7 @@ export type FamilyReportContext = {
   femaleCount: number
   /** Living members in age bands 0–18 */
   childrenCount: number
+  hasChildren: boolean
   elderlyCount: number
   hasElderly: boolean
   ageBands: Record<AgeBandKey, AgeBandCounts>
@@ -56,6 +57,8 @@ export type FamilyReportContext = {
   chronicDiseaseMembers: Person[]
   /** Living members who are pregnant or breastfeeding */
   pregnantOrBreastfeedingMembers: Person[]
+  /** Living members aged 0–18 */
+  childMembers: Person[]
   /** Living members aged 60+ */
   elderlyMembers: Person[]
   /** Person(s) who make the household woman-headed */

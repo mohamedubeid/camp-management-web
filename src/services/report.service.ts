@@ -1,4 +1,4 @@
-import { ELDERLY_MIN_AGE } from '@/constants/demographics'
+import { CHILD_MAX_AGE, ELDERLY_MIN_AGE } from '@/constants/demographics'
 import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
 import {
   computeAgeBands,
@@ -78,6 +78,10 @@ function toContext(
   const pregnantOrBreastfeedingMembers = living.filter(
     (person) => person.isPregnant || person.isBreastfeeding,
   )
+  const childMembers = living.filter((person) => {
+    const age = ageFromBirthDate(person.birthDate ?? undefined)
+    return age != null && age <= CHILD_MAX_AGE
+  })
   const elderlyMembers = living.filter((person) => {
     const age = ageFromBirthDate(person.birthDate ?? undefined)
     return age != null && age >= ELDERLY_MIN_AGE
@@ -125,6 +129,7 @@ function toContext(
     maleCount,
     femaleCount,
     childrenCount,
+    hasChildren: childMembers.length > 0,
     elderlyCount,
     hasElderly: elderlyMembers.length > 0,
     ageBands,
@@ -138,6 +143,7 @@ function toContext(
     disabilityMembers,
     chronicDiseaseMembers,
     pregnantOrBreastfeedingMembers,
+    childMembers,
     elderlyMembers,
     womanHeadedMembers,
     rowIndex: 0,

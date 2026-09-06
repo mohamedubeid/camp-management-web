@@ -58,6 +58,7 @@ const FAMILIES_TABLE_HIDDEN_BY_DEFAULT = {
   maleCount: false,
   femaleCount: false,
   hasElderly: false,
+  hasChildren: false,
   pregnantOrBreastfeeding: false,
   hasDisability: false,
   hasChronicDisease: false,
@@ -160,6 +161,7 @@ export function FamiliesPage() {
     }
     if (active.has('isWomanHeaded')) ids.push('womanHeaded')
     if (active.has('hasElderly')) ids.push('hasElderly')
+    if (active.has('hasChildren')) ids.push('hasChildren')
     return ids
   }, [filters])
 
@@ -457,6 +459,26 @@ export function FamiliesPage() {
           <MemberCriterionCell
             value={row.original.hasElderly}
             names={formatMemberNames(row.original.elderlyMembers)}
+            yesLabel={t('common.yes')}
+            noLabel={t('common.no')}
+          />
+        ),
+        size: 180,
+      },
+      {
+        id: 'hasChildren',
+        header: t('families.columns.hasChildren'),
+        accessorFn: (row) =>
+          [
+            row.hasChildren ? t('common.yes') : t('common.no'),
+            formatMemberNames(row.childMembers),
+          ]
+            .filter(Boolean)
+            .join(' '),
+        cell: ({ row }) => (
+          <MemberCriterionCell
+            value={row.original.hasChildren}
+            names={formatMemberNames(row.original.childMembers)}
             yesLabel={t('common.yes')}
             noLabel={t('common.no')}
           />

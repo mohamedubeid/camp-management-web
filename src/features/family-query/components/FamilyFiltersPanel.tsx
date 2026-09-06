@@ -11,7 +11,7 @@ import {
   GENDER_OPTIONS,
   MARITAL_STATUS_OPTIONS,
 } from '@/constants/demographics'
-import { activeYesMemberCriteriaFromState } from '@/features/family-query/matching-members'
+import { memberNameSearchActiveFromState } from '@/features/family-query/matching-members'
 import {
   EMPTY_FAMILY_FILTERS,
   type FamilyFiltersState,
@@ -43,6 +43,9 @@ const ADVANCED_KEYS = [
   'hasPregnantOrBreastfeeding',
   'isWomanHeaded',
   'hasElderly',
+  'hasChildren',
+  'minAge',
+  'maxAge',
   'minChildren',
   'minMales',
   'minFemales',
@@ -96,8 +99,7 @@ export function FamilyFiltersPanel({
     ? cities.filter((city) => city.governorateId === filters.governorateId)
     : cities
 
-  const memberCriteriaActive =
-    activeYesMemberCriteriaFromState(filters).length > 0
+  const memberCriteriaActive = memberNameSearchActiveFromState(filters)
 
   function update<K extends keyof FamilyFiltersState>(
     key: K,
@@ -316,6 +318,7 @@ export function FamilyFiltersPanel({
                 ],
                 ['isWomanHeaded', 'reports.columns.womanHeaded'],
                 ['hasElderly', 'reports.filters.hasElderly'],
+                ['hasChildren', 'reports.filters.hasChildren'],
               ] as const
             ).map(([key, labelKey]) => (
               <FilterField key={key} label={t(labelKey)}>
@@ -337,6 +340,28 @@ export function FamilyFiltersPanel({
                 </select>
               </FilterField>
             ))}
+
+            <FilterField label={t('reports.filters.minAge')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.minAge}
+                onChange={(event) => update('minAge', event.target.value)}
+                placeholder={t('reports.filters.ageFromPlaceholder')}
+              />
+            </FilterField>
+
+            <FilterField label={t('reports.filters.maxAge')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.maxAge}
+                onChange={(event) => update('maxAge', event.target.value)}
+                placeholder={t('reports.filters.ageToPlaceholder')}
+              />
+            </FilterField>
           </>
         ) : null}
       </div>

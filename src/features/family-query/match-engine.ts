@@ -1,7 +1,8 @@
 import type { FamilyReportContext } from '@/features/reports/lib/family-column-catalog'
 import {
-  activeYesMemberCriteriaFromFilters,
-  matchingMembersForCriteria,
+  ageRangeFromFilters,
+  matchingMembersForFilters,
+  membersInAgeRange,
   personSearchText,
 } from '@/features/family-query/matching-members'
 import type { FamilyFilter } from '@/features/family-query/types'
@@ -27,10 +28,8 @@ export function matchesFamilyFilters(
   ctx: FamilyReportContext,
   filters: FamilyFilter[],
 ): boolean {
-  const matchingMembers = matchingMembersForCriteria(
-    ctx,
-    activeYesMemberCriteriaFromFilters(filters),
-  )
+  const matchingMembers = matchingMembersForFilters(ctx, filters)
+  const ageRange = ageRangeFromFilters(filters)
 
   for (const filter of filters) {
     switch (filter.field) {
@@ -89,6 +88,11 @@ export function matchesFamilyFilters(
           return false
         }
         break
+      case 'hasChildren':
+        if (filter.value != null && ctx.hasChildren !== filter.value) {
+          return false
+        }
+        break
       case 'minFamilySize':
         if (filter.value != null && ctx.familySize < filter.value) return false
         break
@@ -105,6 +109,10 @@ export function matchesFamilyFilters(
         break
       case 'minFemales':
         if (filter.value != null && ctx.femaleCount < filter.value) return false
+        break
+      case 'minAge':
+      case 'maxAge':
+        // Applied once below after the loop via ageRange.
         break
       case 'headName': {
         const haystack = [
@@ -126,5 +134,10 @@ export function matchesFamilyFilters(
       }
     }
   }
+
+  if (ageRange && membersInAgeRange(ctx, ageRange).length === 0) {
+    return false
+  }
+
   return true
 }
