@@ -135,7 +135,7 @@ export function formatMonthYear(
   value: string | Date,
   locale: string,
 ): string {
-  let date: Date | null = null
+  let date: Date | null
   if (value instanceof Date) {
     date = Number.isNaN(value.getTime()) ? null : value
   } else {
