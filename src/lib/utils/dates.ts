@@ -86,8 +86,7 @@ export function toDateInputValue(
 }
 
 /**
- * Format a stored date-only value with Gregorian month names.
- * Arabic locale → Arabic month names; English locale → English month names.
+ * Format a stored date-only value with numeric Gregorian day/month/year.
  */
 export function formatDateOnly(
   value: string | null | undefined,
@@ -107,8 +106,8 @@ export function formatGregorianDate(
   if (Number.isNaN(date.getTime())) return ''
   return gregorianFormat(locale, {
     weekday: options?.weekday,
-    day: 'numeric',
-    month: 'long',
+    day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
   }).format(date)
 }
@@ -123,15 +122,15 @@ export function formatDateTime(
   const parsed = new Date(trimmed)
   if (Number.isNaN(parsed.getTime())) return ''
   return gregorianFormat(locale, {
-    day: 'numeric',
-    month: 'short',
+    day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
   }).format(parsed)
 }
 
-/** Format a `YYYY-MM` key or Date as Gregorian month + year. */
+/** Format a `YYYY-MM` key or Date as numeric Gregorian month + year. */
 export function formatMonthYear(
   value: string | Date,
   locale: string,
@@ -149,7 +148,7 @@ export function formatMonthYear(
   }
   if (!date) return typeof value === 'string' ? value : ''
   return gregorianFormat(locale, {
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
   }).format(date)
 }
