@@ -4,6 +4,10 @@ import type { ReportCellValue } from '@/features/reports/types/report-definition
 
 const SHEET_PATH = 'xl/worksheets/sheet1.xml'
 const SHARED_STRINGS_PATH = 'xl/sharedStrings.xml'
+const WORKBOOK_PATH = 'xl/workbook.xml'
+const WORKBOOK_RELS_PATH = 'xl/_rels/workbook.xml.rels'
+const CONTENT_TYPES_PATH = '[Content_Types].xml'
+const CALC_CHAIN_PATH = 'xl/calcChain.xml'
 
 export type XlsxTemplateFillInput = {
   templateUrl: string
@@ -14,6 +18,8 @@ export type XlsxTemplateFillInput = {
   /** 1-based columns whose template cells (formulas) must be kept. */
   preserveColumns?: readonly number[]
   extraCells?: { ref: string; value: ReportCellValue }[]
+  /** Skip fetch — used by tests / local verification. */
+  templateBuffer?: ArrayBuffer
 }
 
 function colLetter(col: number): string {
@@ -85,6 +91,73 @@ function extractCellStyle(cellXml: string): string | undefined {
   return cellXml.match(/\bs="(\d+)"/)?.[1]
 }
 
+/** Keep a formula cell, but replace its cached `<v>` so Excel shows the right number before recalc. */
+function withCachedValue(
+  cellXml: string,
+  ref: string,
+  value: ReportCellValue,
+): string {
+  const xml = cellXml.replace(/\br="[A-Z]+\d+"/, `r="${ref}"`)
+  const cached =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'boolean'
+        ? value
+          ? 1
+          : 0
+        : null
+  if (cached === null) return xml
+  if (/<v>[\s\S]*?<\/v>/.test(xml)) {
+    return xml.replace(/<v>[\s\S]*?<\/v>/, `<v>${cached}</v>`)
+  }
+  if (xml.includes('</c>')) {
+    return xml.replace('</c>', `<v>${cached}</v></c>`)
+  }
+  return xml
+}
+
+function enableFullCalcOnLoad(workbookXml: string): string {
+  if (/\bfullCalcOnLoad=/.test(workbookXml)) {
+    return workbookXml.replace(/\bfullCalcOnLoad="[^"]*"/, 'fullCalcOnLoad="1"')
+  }
+  if (/<calcPr\b/.test(workbookXml)) {
+    return workbookXml.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"')
+  }
+  return workbookXml.replace(
+    '</workbook>',
+    '<calcPr fullCalcOnLoad="1"/></workbook>',
+  )
+}
+
+/**
+ * Drop the cached formula chain. We overwrite template formulas with values,
+ * and a stale calcChain.xml makes Excel show the "found a problem" repair dialog.
+ */
+async function stripCalcChain(zip: JSZip): Promise<void> {
+  zip.remove(CALC_CHAIN_PATH)
+
+  const typesFile = zip.file(CONTENT_TYPES_PATH)
+  if (typesFile) {
+    const xml = await typesFile.async('string')
+    zip.file(
+      CONTENT_TYPES_PATH,
+      xml.replace(
+        /<Override[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/g,
+        '',
+      ),
+    )
+  }
+
+  const relsFile = zip.file(WORKBOOK_RELS_PATH)
+  if (relsFile) {
+    const xml = await relsFile.async('string')
+    zip.file(
+      WORKBOOK_RELS_PATH,
+      xml.replace(/<Relationship[^>]*calcChain[^>]*\/>/g, ''),
+    )
+  }
+}
+
 function buildValueCell(
   ref: string,
   style: string | undefined,
@@ -147,7 +220,11 @@ function rebuildDataRow(
     const templateCell = byCol.get(col)
 
     if (preserveColumns.has(col)) {
-      if (templateCell) cells.push(templateCell.xml)
+      if (templateCell) {
+        const key = columnKeys[col - 1]
+        const value = data && key ? data[key] : null
+        cells.push(withCachedValue(templateCell.xml, ref, value))
+      }
       continue
     }
 
@@ -228,19 +305,23 @@ function replaceSheetCell(
   return sheetXml.replace(re, next)
 }
 
-/**
- * Fills an .xlsx template in-place (ZIP/XML), preserving styles, merges,
- * drawings, and formula cells that a full rewrite would strip.
- */
-export async function fillXlsxTemplate(
-  input: XlsxTemplateFillInput,
-): Promise<void> {
+async function loadTemplateZip(input: XlsxTemplateFillInput): Promise<JSZip> {
+  if (input.templateBuffer) {
+    return JSZip.loadAsync(input.templateBuffer)
+  }
+
   const response = await fetch(input.templateUrl)
   if (!response.ok) {
     throw new Error(`Failed to load Excel template (${response.status})`)
   }
+  return JSZip.loadAsync(await response.arrayBuffer())
+}
 
-  const zip = await JSZip.loadAsync(await response.arrayBuffer())
+/** Builds a filled workbook buffer without triggering a browser download. */
+export async function buildFilledXlsxBuffer(
+  input: XlsxTemplateFillInput,
+): Promise<ArrayBuffer> {
+  const zip = await loadTemplateZip(input)
   const sheetFile = zip.file(SHEET_PATH)
   const sstFile = zip.file(SHARED_STRINGS_PATH)
   if (!sheetFile || !sstFile) {
@@ -276,9 +357,29 @@ export async function fillXlsxTemplate(
   zip.file(SHEET_PATH, sheetXml)
   zip.file(SHARED_STRINGS_PATH, sstXml)
 
-  const buffer = await zip.generateAsync({
+  const workbookFile = zip.file(WORKBOOK_PATH)
+  if (workbookFile) {
+    zip.file(
+      WORKBOOK_PATH,
+      enableFullCalcOnLoad(await workbookFile.async('string')),
+    )
+  }
+
+  await stripCalcChain(zip)
+
+  return zip.generateAsync({
     type: 'arraybuffer',
     compression: 'DEFLATE',
   })
+}
+
+/**
+ * Fills an .xlsx template in-place (ZIP/XML), preserving styles, merges,
+ * drawings, and formula cells that a full rewrite would strip.
+ */
+export async function fillXlsxTemplate(
+  input: XlsxTemplateFillInput,
+): Promise<void> {
+  const buffer = await buildFilledXlsxBuffer(input)
   downloadWorkbookBuffer(buffer, input.fileName)
 }

@@ -8,12 +8,10 @@ export const BLDA_TEMPLATE_URL = '/templates/blda-nominations.xlsx'
 /** First data row in the template (1-based). Rows 1–2 are headers. */
 const DATA_START_ROW = 3
 
-/** Column L — keep the template SUM formula; do not overwrite. */
-const FAMILY_SIZE_COL = BLDA_COLUMN_KEYS.indexOf('family_size') + 1
-
 /**
  * Fills the official BLDA Excel template in-place (ZIP/XML), preserving
- * styles, merges, drawings, and formulas that a full rewrite would strip.
+ * styles, merges, and drawings. Family size is written as a number — the
+ * template SUM formula is cached at 0, which made every row show 0.
  */
 export async function exportBldaFromTemplate(
   rows: Record<string, ReportCellValue>[],
@@ -26,6 +24,5 @@ export async function exportBldaFromTemplate(
     columnKeys: BLDA_COLUMN_KEYS,
     dataStartRow: DATA_START_ROW,
     rows,
-    preserveColumns: [FAMILY_SIZE_COL],
   })
 }
