@@ -45,6 +45,8 @@ const ADVANCED_KEYS = [
   'maritalStatus',
   'minAge',
   'maxAge',
+  'minAgeMonths',
+  'maxAgeMonths',
   'occupation',
   'student',
   'isPregnant',
@@ -323,6 +325,32 @@ export function PeopleFiltersPanel({
                 value={filters.maxAge}
                 onChange={(event) => update('maxAge', event.target.value)}
                 placeholder="120"
+              />
+            </FilterField>
+
+            <FilterField label={t('people.filters.minAgeMonths')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.minAgeMonths}
+                onChange={(event) =>
+                  update('minAgeMonths', event.target.value)
+                }
+                placeholder={t('reports.filters.ageMonthsFromPlaceholder')}
+              />
+            </FilterField>
+
+            <FilterField label={t('people.filters.maxAgeMonths')}>
+              <input
+                type="number"
+                min={0}
+                className={filterFieldClassName}
+                value={filters.maxAgeMonths}
+                onChange={(event) =>
+                  update('maxAgeMonths', event.target.value)
+                }
+                placeholder={t('reports.filters.ageMonthsToPlaceholder')}
               />
             </FilterField>
 

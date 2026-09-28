@@ -747,6 +747,8 @@
     "filters": {
       "minAge": "العمر من",
       "maxAge": "العمر إلى",
+      "minAgeMonths": "العمر من (أشهر)",
+      "maxAgeMonths": "العمر إلى (أشهر)",
       "orphans": "الأيتام",
       "orphanNoFather": "بلا أب",
       "orphanNoMother": "بلا أم",

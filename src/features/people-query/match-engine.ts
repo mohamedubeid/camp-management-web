@@ -1,4 +1,7 @@
-import { ageFromBirthDate } from '@/features/families/schemas/household.schema'
+import {
+  ageFromBirthDate,
+  ageInMonthsFromBirthDate,
+} from '@/features/families/schemas/household.schema'
 import type {
   OrphanStatusFilter,
   PersonFiltersState,
@@ -99,6 +102,15 @@ export function matchesPersonFilters(
   }
   if (maxAge != null) {
     if (age == null || age > maxAge) return false
+  }
+
+  const minAgeMonths = parseAgeBound(filters.minAgeMonths)
+  const maxAgeMonths = parseAgeBound(filters.maxAgeMonths)
+  if (minAgeMonths != null || maxAgeMonths != null) {
+    const months = ageInMonthsFromBirthDate(ctx.person.birthDate ?? undefined)
+    if (months == null) return false
+    if (minAgeMonths != null && months < minAgeMonths) return false
+    if (maxAgeMonths != null && months > maxAgeMonths) return false
   }
 
   if (

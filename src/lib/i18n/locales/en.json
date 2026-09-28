@@ -735,6 +735,8 @@
     "filters": {
       "minAge": "Min age",
       "maxAge": "Max age",
+      "minAgeMonths": "Min age (months)",
+      "maxAgeMonths": "Max age (months)",
       "orphans": "Orphans",
       "orphanNoFather": "No father",
       "orphanNoMother": "No mother",

@@ -21,6 +21,8 @@ export type PersonFiltersState = {
   orphanStatus: OrphanStatusFilter
   minAge: string
   maxAge: string
+  minAgeMonths: string
+  maxAgeMonths: string
   occupation: string
   student: YesNoAny
   isPregnant: YesNoAny
@@ -46,6 +48,8 @@ export const EMPTY_PERSON_FILTERS: PersonFiltersState = {
   orphanStatus: '',
   minAge: '',
   maxAge: '',
+  minAgeMonths: '',
+  maxAgeMonths: '',
   occupation: '',
   student: '',
   isPregnant: '',
